@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "phase": "switch",
+  "phase": "exclude",
   "manifest_sha256": "40a0f46a94674d75041f71416985a3521294e9dbbd8450b456d57af29645508b",
   "documents": {
     "facebook-instapaper/taegee.min/6227401300623589.html": {
@@ -34,6 +34,10 @@
       "sha1": "dcab9a0062e0097ac1b47faa476684379d8bfd7f"
     }
   ],
-  "budget_date": "2026-11-29",
-  "request_id": "a23c83fd204e41909fab1e20c3dde44dbe267be6475cde0c6eaa30d0262b0940"
+  "request_id": "d17615f674e1f983e3e4d9b02634bdf1ce4c08e98e7afffa6fac2f3624c7c0f8",
+  "excluded_paths": [
+    "facebook-instapaper/taegee.min/6227401300623589/ead960ae9a2d4422c82fa5631d9fc20591480991dd907dd9e006e27c972ef2f3.jpg",
+    "facebook-instapaper/taegee.min/7316458355051206/fa54b1c9d1d1863b2231c6a4a3722c12edb2e5fe2ce38cc0f2ba1992a5f9a277.jpg"
+  ],
+  "budget_date": "2026-11-29"
 }
