@@ -63,11 +63,23 @@
 #facebook-profile-timeline{--queued:#416c9d;--running:#976b12;--succeeded:#207363;--failed:#b33b28;--continued:#7c6094;--deferred:#886535;--skipped:#666967;--unknown:#515052}
 #profile-legend{margin:0 0 12px}
 #profile-legend .key{width:15px;height:5px;border-radius:1px;vertical-align:middle}
-#profile-chart{background:var(--panel);padding:6px 10px}
-.profile-row{display:grid;grid-template-columns:clamp(86px,15vw,170px) minmax(0,1fr);align-items:center;gap:12px}
-.profile-row.selected{background:var(--paper)}
-.profile-name{color:var(--ink);background:none;border:0;padding:5px 0;text-align:left;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+#profile-legend .unlock-key{width:1px;height:13px;margin-inline:7px;border-left:2px dashed var(--muted)}
+#profile-chart{--name-width:clamp(96px,14vw,150px);--purpose-width:112px;--gap:10px;--label-width:calc(var(--name-width) + var(--gap) + var(--purpose-width));background:var(--panel);padding:6px 10px}
+.profile-axis,.profile-group,.profile-row{display:grid;align-items:center;gap:var(--gap)}
+.profile-axis{grid-template-columns:var(--label-width) minmax(0,1fr)}
+.profile-group{grid-template-columns:var(--name-width) minmax(0,1fr);border-top:1px solid var(--line)}
+.profile-group.selected{background:var(--paper)}
+.profile-row{grid-template-columns:var(--purpose-width) minmax(0,1fr);position:relative}
+.profile-purpose{font-size:11px;color:var(--muted);line-height:1.2;overflow-wrap:anywhere}
+.profile-name{color:var(--ink);background:none;border:0;padding:5px 0;text-align:left;font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .profile-name:hover,.profile-name[aria-expanded=true]{text-decoration:underline}
+.profile-body{position:relative;isolation:isolate}
+.profile-unlocks{position:absolute;pointer-events:none;inset:0 4px 0 calc(var(--label-width) + var(--gap) + 4px);z-index:1}
+.profile-unlocks i{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted);opacity:.72}
+.profile-unlocks i::before{content:"";position:absolute;top:0;left:-3.5px;border:3px solid transparent;border-top:4px solid var(--muted)}
+.profile-body:has(.profile-unlocks){padding-top:7px;min-height:24px}
+.profile-row svg{position:relative;z-index:2}
+#profile-unlock-times ul{display:flex;gap:4px 18px;flex-wrap:wrap;list-style:none;padding:0;font-variant-numeric:tabular-nums}
 .profile-scale,.profile-plot{margin-inline:4px}
 .profile-scale{position:relative;height:34px;font-size:10px;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
 .profile-scale time{position:absolute;text-align:center;transform:translateX(-50%);white-space:nowrap}
@@ -83,7 +95,11 @@
 .profile-inspector select{min-width:0;max-width:100%;font-size:12px;padding:4px}
 .profile-times{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 0;font-size:12px}
 .profile-times div{display:grid}.profile-times dt{color:var(--muted)}.profile-times dd{margin:0;font-variant-numeric:tabular-nums}
-@media(max-width:600px){.profile-row{grid-template-columns:88px minmax(0,1fr);gap:5px}#profile-chart{padding:6px 4px}.profile-inspector label{width:100%}}
+@media(max-width:600px){
+ #profile-chart{--purpose-width:92px;--label-width:var(--purpose-width);--gap:5px;padding:6px 4px}
+ .profile-group{display:block}.profile-name{padding-bottom:1px}.profile-purpose{padding-left:6px}
+ .profile-inspector label{width:100%}
+}
 </style>
 </head>
 <body>
@@ -110,9 +126,10 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">Blue shows time in the queue. At worker start the line changes to the result colour and ends at finish. A dot marks a single recorded time. Select a profile or mark to inspect a request.</p>
+  <p class="caption">Under each profile, each row shows one purpose. Blue shows time in the queue. At worker start the line changes to the result colour and ends at finish. A dot marks a single recorded time. Select a profile or mark to inspect a request.</p>
   <div id="profile-legend" class="legend"></div><div id="profile-chart"></div>
   <p class="readout" id="profile-coverage"></p>
+  <details id="profile-unlock-times" hidden><summary>Screen unlock times (UTC)</summary><ul></ul></details>
   <div id="profile-detail" aria-live="polite"></div>
  </section>
  <section class="panel wide" id="instapaper-usage">
@@ -732,11 +749,16 @@ function requestPhases(request,snapshot){
  return phases;
 }
 
-function profileTimeline(profiles,purpose,begin,end,snapshot){
+function comparePurposes(a,b){
+ const rank=p=>p.startsWith("List ")?0:p==="Scroll"?1:2;
+ return rank(a)-rank(b)||a.localeCompare(b);
+}
+
+function profileTimeline(profiles,purpose,begin,end,snapshot,screenUnlocks=[]){
  let from=Infinity,to=-Infinity;
  const lanes=[],stages=new Set();
  for(const profile of profiles){
-  const entries=[];
+  const entries=[],byPurpose=new Map();
   for(const request of profile.requests){
    if(purpose&&request.purpose!==purpose)continue;
    const phases=requestPhases(request,snapshot).filter(p=>p.to>=begin&&p.from<=end);
@@ -745,11 +767,17 @@ function profileTimeline(profiles,purpose,begin,end,snapshot){
     from=Math.min(from,Math.max(p.from,begin));to=Math.max(to,Math.min(p.to,end));
     stages.add(p.stage);
    }
-   entries.push({request,phases});
+   const entry={request,phases,index:entries.length};
+   entries.push(entry);
+   if(!byPurpose.has(request.purpose))byPurpose.set(request.purpose,[]);
+   byPurpose.get(request.purpose).push(entry);
   }
-  if(entries.length)lanes.push({profile,entries});
+  const tracks=[...byPurpose.keys()].sort(comparePurposes).map(p=>({purpose:p,entries:byPurpose.get(p)}));
+  if(entries.length)lanes.push({profile,entries,tracks});
  }
- return {lanes,stages,from,to};
+ const unlocks=screenUnlocks.filter(at=>Number.isFinite(at)&&at>=begin&&at<=end&&(!purpose||(at>=from&&at<=to)));
+ for(const at of unlocks){from=Math.min(from,at);to=Math.max(to,at);}
+ return {lanes,stages,from,to,unlocks};
 }
 
 function profileDuration(seconds){
@@ -810,7 +838,7 @@ function drawProfileTrack(plot,entries,from,to){
   const shape=a===b?`<circle cx="${left}" cy="20" r="3.2"/>`
    :`<rect x="${left}" y="17" width="${Math.max(2,length)}" height="6"/>`;
   const title=`${entries[index].request.purpose} · ${profileStages[stage]} · ${profileStamp(a)}${a===b?" UTC":" – "+profileStamp(b)+" UTC · "+duration}`;
-  return `<g data-request="${index}" fill="${colour}"><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
+  return `<g data-request="${entries[index].index??index}" fill="${colour}"><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
  }).join("");
  plot.innerHTML=shapes+labels.map(l=>l.html).join("");
 }
@@ -845,27 +873,40 @@ function showProfileRequest(detail,lane,index,snapshot){
 function renderProfileTimeline(){
  const target=$("profile-chart"), detail=$("profile-detail"), purpose=$("profile-purpose");
  const profiles=(data.facebook_profiles||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
- const purposes=[...new Set(profiles.flatMap(p=>p.requests.map(r=>r.purpose)))].sort(), selected=purpose.value;
+ const purposes=[...new Set(profiles.flatMap(p=>p.requests.map(r=>r.purpose)))].sort(comparePurposes), selected=purpose.value;
  purpose.replaceChildren(new Option("All purposes",""),...purposes.map(p=>new Option(p,p)));
  purpose.value=purposes.includes(selected)?selected:"";
  const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start()+"T00:00:00Z")/1000;
- const {lanes,stages,from,to}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot);
+ const {lanes,stages,from,to,unlocks}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,data.screen_unlocks);
  $("profile-legend").innerHTML=Object.entries(profileStages).filter(([stage])=>stages.has(stage)).map(([stage,label])=>
-  `<span><i class="key" style="background:var(--${stage})"></i>${label}</span>`).join("");
+  `<span><i class="key" style="background:var(--${stage})"></i>${label}</span>`).join("")+
+  '<span><i class="key unlock-key"></i>Screen unlock</span>';
+ const times=$("profile-unlock-times");
+ times.hidden=!unlocks.length;
+ times.querySelector("ul").innerHTML=unlocks.map(at=>{
+  const stamp=profileStamp(at);
+  return `<li><time datetime="${stamp.replace(" ","T")}Z">${stamp}</time></li>`;
+ }).join("");
  detail.replaceChildren();
- if(!lanes.length){
+ if(!lanes.length&&!unlocks.length){
   profileSelection=null;target.innerHTML='<p class="caption">No matching requests in this period.</p>';
   $("profile-coverage").textContent="";return;
  }
- target.innerHTML=`<div class="profile-row"><span class="profile-utc">Profile / UTC</span><div class="profile-scale"></div></div>`+
-  lanes.map(({profile},i)=>`<div class="profile-row" data-lane="${i}"><button type="button" class="profile-name" aria-controls="profile-detail" aria-expanded="false">${esc(profile.name)}</button><svg class="profile-plot" role="img" aria-label="${esc(profile.name)} requests"></svg></div>`).join("");
+ const markers=unlocks.map(at=>`<i style="left:${profilePosition(at,from,to)}%"></i>`).join("");
+ target.innerHTML=`<div class="profile-axis"><span class="profile-utc">Time (UTC)</span><div class="profile-scale"></div></div>
+  <div class="profile-body">${markers?`<div class="profile-unlocks" aria-hidden="true">${markers}</div>`:""}
+  ${lanes.map(({profile,tracks},i)=>`<div class="profile-group" data-lane="${i}">
+   <button type="button" class="profile-name" aria-controls="profile-detail" aria-expanded="false">${esc(profile.name)}</button>
+   <div>${tracks.map(({purpose:p})=>`<div class="profile-row"><span class="profile-purpose">${esc(p)}</span><svg class="profile-plot" role="img" aria-label="${esc(profile.name+" · "+p)}"></svg></div>`).join("")}</div>
+  </div>`).join("")}</div>`;
  const scale=target.querySelector(".profile-scale");
  scale.innerHTML=profileAxis(from,to,scale.clientWidth);
  const rows=[...target.querySelectorAll("[data-lane]")];
- rows.forEach((row,i)=>drawProfileTrack(row.querySelector("svg"),lanes[i].entries,from,to));
+ rows.forEach((row,i)=>row.querySelectorAll("svg").forEach((plot,j)=>drawProfileTrack(plot,lanes[i].tracks[j].entries,from,to)));
  const count=lanes.reduce((n,lane)=>n+lane.entries.length,0);
  const open=lanes.some(l=>l.entries.some(e=>e.request.open));
- $("profile-coverage").textContent=`${count===1?"1 request":num(count)+" requests"} across ${lanes.length===1?"1 profile":num(lanes.length)+" profiles"}.`+
+ $("profile-coverage").textContent=(count?`${count===1?"1 request":num(count)+" requests"} across ${lanes.length===1?"1 profile":num(lanes.length)+" profiles"}.`:"No requests in this period.")+
+  (unlocks.length?` ${num(unlocks.length)} recorded screen unlock${unlocks.length===1?"":"s"}.`:" No screen unlocks recorded in this view.")+
   (open?" Open requests extend to the snapshot at "+profileStamp(snapshot)+" UTC.":"");
  function select(lane,index){
   rows.forEach((row,i)=>{
