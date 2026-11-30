@@ -60,12 +60,12 @@
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
-#facebook-profile-timeline{--failed:#b33b28}
+#facebook-profile-timeline{--failed:#be1640}
 .profile-row,.profile-command-key{
- --queued:color-mix(in srgb,var(--command) 68%,white);--succeeded:var(--command);
- --running:color-mix(in srgb,var(--command) 85%,white);--continued:color-mix(in srgb,var(--command) 72%,black);
- --deferred:color-mix(in srgb,var(--command) 55%,#aaa);--skipped:color-mix(in srgb,var(--command) 40%,#666);
- --unknown:color-mix(in srgb,var(--command) 25%,#444)
+ --queued:color-mix(in srgb,var(--command) 74%,white);--succeeded:var(--command);
+ --running:color-mix(in srgb,var(--command) 87%,white);--continued:color-mix(in srgb,var(--command) 72%,black);
+ --deferred:color-mix(in srgb,var(--command) 82%,#aaa);--skipped:color-mix(in srgb,var(--command) 78%,#666);
+ --unknown:color-mix(in srgb,var(--command) 76%,#444)
 }
 #profile-legend{margin:0 0 12px}
 #profile-legend .key{width:15px;height:5px;border-radius:1px;vertical-align:middle}
@@ -730,9 +730,9 @@ function renderKindle(){
 }
 const profileStages = {queued:"Queued",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
 const profileCommandColours = new Map([
- ["List posts","#386ba4"],["List posts · Cypher","#a3417e"],["Scroll","#16704c"],
- ["Fetch post","#946800"],["Fetch post · Cypher","#636f22"],["Fetch post · history","#7852a0"],
- ["Fetch linked post","#137e8c"],["Fetch note","#705243"]
+ ["List posts","#086aa2"],["List posts · Cypher","#0808e8"],["Scroll","#244e24"],
+ ["Fetch post","#a24e08"],["Fetch post · Cypher","#240894"],["Fetch post · history","#cc16e8"],
+ ["Fetch linked post","#6a085c"],["Fetch note","#784e6a"]
 ]);
 const profileTriggers = {"screen-unlock":"Screen unlock","acquisition-cli":"Acquisition CLI","service-start":"systemctl start","graphical-login":"Graphical login","auth-recovery":"bootstrap-auth"};
 
