@@ -103,6 +103,7 @@
 .profile-utc{font-size:11px;color:var(--muted)}
 .profile-plot{display:block;width:calc(100% - 8px);height:29px;overflow:visible}
 .profile-duration{font:10px "Trebuchet MS",sans-serif;fill:var(--muted);pointer-events:none;text-anchor:middle}
+.profile-result{stroke:var(--panel);stroke-width:3px;paint-order:stroke}
 @media(max-width:600px){
  #profile-chart{--purpose-width:92px;--label-width:var(--purpose-width);--gap:5px;padding:6px 4px}
  .profile-group{display:block}.profile-name{padding-bottom:1px}.profile-purpose{padding-left:6px}
@@ -133,7 +134,7 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">Queued and Succeeded share each command’s colour. Red marks a failure. Hover over a segment for its status and UTC times. A dot marks a single recorded time. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
+  <p class="caption">Queued and Succeeded share each command’s colour. A circle marks the finish of a request. Red marks a failure. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
   <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-zoom-in">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
@@ -762,9 +763,9 @@ function requestPhases(request,snapshot){
  }
  if(Number.isFinite(started)){
   const end=ran?finished:open?snapshot:started;
-  phases.push({from:started,to:Math.max(started,end),stage:ran?result:open?"running":"unknown"});
+  phases.push({from:started,to:Math.max(started,end),stage:ran?result:open?"running":"unknown",hasResult:ran});
  }
- if(Number.isFinite(finished)&&!ran)phases.push({from:finished,to:finished,stage:result});
+ if(Number.isFinite(finished)&&!ran)phases.push({from:finished,to:finished,stage:result,hasResult:true});
  return phases;
 }
 
@@ -808,11 +809,13 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  const bounds={from,to}, range=clampProfileZoom(bounds,zoom), view=range??bounds;
  const overlaps=(a,b)=>b>=view.from&&a<=view.to;
  const lanes=[],stagesByPurpose=new Map();
+ let finishCount=0;
  for(const group of groups){
   const entries=[],byPurpose=new Map();
   for(const {request,phases} of group.entries){
    const visible=range?phases.filter(p=>overlaps(p.from,p.to)):phases;
    if(!visible.length)continue;
+   if(Number.isFinite(request.finished)&&overlaps(request.finished,request.finished))finishCount++;
    const p=request.purpose,entry={request,phases:visible};
    entries.push(entry);
    if(!byPurpose.has(p))byPurpose.set(p,[]);
@@ -823,7 +826,7 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
   const tracks=[...byPurpose.keys()].sort(comparePurposes).map(p=>({purpose:p,entries:byPurpose.get(p)}));
   if(entries.length)lanes.push({profile:group.profile,entries,tracks});
  }
- return {lanes,stagesByPurpose,...view,bounds,zoom:range,
+ return {lanes,stagesByPurpose,finishCount,...view,bounds,zoom:range,
   triggers:triggers.filter(e=>overlaps(e.at,e.at)),runs:runs.filter(r=>overlaps(r.started,r.finished??r.started))};
 }
 
@@ -909,7 +912,8 @@ function drawProfileTrack(plot,entries,from,to){
  // Draw short requests last so that a long wait leaves them visible.
  marks.sort((a,b)=>(b.right-b.left)-(a.right-a.left)||Number(a.stage==="failed")-Number(b.stage==="failed"));
  const labels=[];
- const shapes=marks.map(({index,from:a,to:b,stage,left,right},i)=>{
+ const shapes=marks.map(({index,from:a,to:b,stage,left,right,hasResult},i)=>{
+  if(hasResult&&a===b)return "";
   const length=right-left,mid=(left+right)/2,colour=`var(--${stage})`,duration=profileDuration(b-a);
   const labelWidth=duration.length*6+10;
   if(a>=from&&b<=to&&(length>=Math.max(62,labelWidth)||(b-a>=3600&&length>=5))){
@@ -919,12 +923,17 @@ function drawProfileTrack(plot,entries,from,to){
     labels.push({centre,width:labelWidth,html:`<text class="profile-duration" x="${centre}" y="11">${duration}</text>`});
    }
   }
-  const shape=a===b?`<circle cx="${left}" cy="20" r="3.2"/>`
-   :`<rect x="${left}" y="17" width="${Math.max(2,length)}" height="6"/>`;
+  const shape=`<rect x="${a===b?left-1:left}" y="17" width="${Math.max(2,length)}" height="6"/>`;
   const title=`${entries[index].request.purpose} · ${profileStages[stage]} · ${profileStamp(a)}${a===b?" UTC":" – "+profileStamp(b)+" UTC · "+duration}`;
   return `<g fill="${colour}"><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
  }).join("");
- plot.innerHTML=shapes+labels.map(l=>l.html).join("");
+ const results=marks.filter(m=>m.hasResult&&m.to>=from&&m.to<=to)
+  .sort((a,b)=>Number(a.stage==="failed")-Number(b.stage==="failed"))
+  .map(({index,stage,from:a,to:b,right})=>{
+   const title=`${entries[index].request.purpose} · ${profileStages[stage]} · Finished ${profileStamp(b)} UTC${a<b?" · "+profileDuration(b-a):""}`;
+   return `<circle class="profile-result" cx="${right}" cy="20" r="4.5" fill="var(--${stage})"><title>${esc(title)}</title></circle>`;
+  }).join("");
+ plot.innerHTML=shapes+results+labels.map(l=>l.html).join("");
 }
 
 let profileBounds=null,profileZoom=null;
@@ -937,7 +946,7 @@ function renderProfileTimeline(){
  purpose.value=purposes.includes(selected)?selected:"";
  const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start()+"T00:00:00Z")/1000;
  const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
- const {lanes,stagesByPurpose,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[],profileZoom);
+ const {lanes,stagesByPurpose,finishCount,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[],profileZoom);
  profileBounds=bounds;profileZoom=zoom;
  $("profile-navigation").hidden=!(bounds.to>bounds.from);
  $("profile-zoom-in").disabled=Math.round((to-from)*1000)<=1;
@@ -978,6 +987,7 @@ function renderProfileTimeline(){
  const count=lanes.reduce((n,lane)=>n+lane.entries.length,0);
  const open=lanes.some(l=>l.entries.some(e=>e.request.open));
  $("profile-coverage").textContent=(count?`${count===1?"1 request":num(count)+" requests"} across ${lanes.length===1?"1 profile":num(lanes.length)+" profiles"}.`:"No requests in this view.")+
+  (count?` ${num(finishCount)} finished in view.`:"")+
   (triggers.length?` ${num(triggers.length)} recorded trigger${triggers.length===1?"":"s"}.`:" No triggers recorded in this view.")+
   (open?" Open requests extend to the snapshot at "+profileStamp(snapshot)+" UTC.":"");
 }
