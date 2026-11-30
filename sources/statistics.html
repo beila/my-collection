@@ -60,6 +60,27 @@
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
+#facebook-profile-timeline{--queued:#3d6794;--started:#926d24;--succeeded:#217565;--failed:#b13b28;--other:#77618c}
+.profile-map{overflow-x:auto;margin-top:12px}
+.profile-map table{table-layout:fixed;min-width:290px}
+.profile-map th,.profile-map td{padding:0;border:0;min-width:0}
+.profile-map th:first-child{width:clamp(94px,18vw,185px);text-align:left}
+.profile-map thead th{font-weight:400;vertical-align:bottom;height:26px}
+.profile-map thead th span{display:block;width:max-content;font-size:10px}
+.profile-map thead th:last-child span{margin-left:auto}
+.profile-map tbody th{padding:3px 8px 3px 0;white-space:normal;line-height:1.2;font-size:12px;color:var(--ink);font-weight:500}
+.profile-map tbody tr{height:27px;border-top:1px solid var(--line)}
+.profile-map td{padding:2px 0;border-left:1px solid var(--line);background:var(--panel)}
+.profile-map td.unobserved{background:var(--paper);border-left-color:transparent}
+.profile-map button{display:grid;grid-template-rows:repeat(5,1fr);width:100%;height:22px;border:0;border-radius:0;padding:0;background:transparent}
+.profile-map button:is(:focus-visible,[aria-pressed=true]){outline:2px solid var(--ink);outline-offset:-1px;position:relative;z-index:1}
+.profile-map .legend{margin-bottom:10px}
+.profile-map .key{border-radius:1px;width:14px;height:5px;vertical-align:middle}
+#profile-detail h3{font-size:14px;margin:16px 0 4px}
+#profile-detail td{font-variant-numeric:tabular-nums}
+.attempt-time{min-width:135px;width:22%}.attempt-axis{display:flex;justify-content:space-between;gap:12px;font-weight:400;font-size:10px}
+.attempt-track{display:block;position:relative;height:12px;border-inline:1px solid var(--line);background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.attempt-track i{position:absolute;top:4px;height:4px}.attempt-track b{position:absolute;top:2px;width:3px;height:8px;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -69,7 +90,7 @@
 <p id="sync" class="sync" role="status">Loading recorded activity…</p>
 <p id="error" role="alert"></p>
 <div class="filters" aria-label="Statistics filters">
- <label>Period<select id="period"><option value="all" selected>All recorded time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select></label>
+ <label>Period<select id="period"><option value="all">All recorded time</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select></label>
  <label>Interval<select id="interval"><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select></label>
  <label>Group activity by<select id="group"><option value="group">Monitoring cadence</option><option value="destination" selected>Destination</option><option value="source">Individual source</option></select></label>
  <label>Destination<select id="destination"><option value="">All destinations</option></select></label>
@@ -84,6 +105,13 @@
  <section class="panel wide" id="api-github"><h2>GitHub requests by feature</h2><p class="caption" id="access-github-caption"></p><div id="access-github-chart" class="chart"></div><div id="access-github-legend" class="legend"></div><div id="access-github-readout" class="readout" aria-live="polite"></div><details><summary>GitHub values</summary><div id="access-github-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="api-backblaze"><div class="panel-head"><h2>Backblaze transactions by feature</h2><select id="access-backblaze-kind" aria-label="Backblaze transaction type"><option value="download">Downloads · Class B</option><option value="upload" selected>Uploads · Class A</option></select></div><p class="caption" id="access-backblaze-caption"></p><div id="access-backblaze-chart" class="chart"></div><div id="access-backblaze-legend" class="legend"></div><div id="access-backblaze-readout" class="readout" aria-live="polite"></div><details><summary>Backblaze values</summary><div id="access-backblaze-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
+ <section class="panel wide" id="facebook-profile-timeline">
+  <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
+  <p class="caption">Each row follows one profile in UTC. Select a colored cell for individual requests and their exact times. Darker bands mean more events.</p>
+  <div class="profile-map"><div id="profile-legend" class="legend"></div><div id="profile-chart"></div></div>
+  <p class="readout" id="profile-coverage"></p>
+  <div id="profile-detail" aria-live="polite"></div>
+ </section>
  <section class="panel wide" id="instapaper-usage">
   <h2>Folder cloud</h2><p class="caption">Circle area shows folder size. Select a folder to see its bookmark count and history.</p>
   <div class="folder-tools" id="cloud-tools" hidden>
@@ -681,6 +709,125 @@ function renderKindle(){
   (d.status==="sent"?sentDay(d):d.day)+" #"+(d.sequence||1),d.status,d.reason,optional(d,"articles"),optional(d,"candidates"),optional(d,"skipped"),optional(d,"bytes",n=>(n/1048576).toFixed(2)),optional(d,"images"),optional(d,"words"),optional(d,"headings"),optional(d,"repeated"),optional(d,"build_seconds",n=>n.toFixed(1))
  ]),["UTC date","Status","Trigger","Articles","Candidates","Skipped","MiB","Images","Words","Headings","Repeated","Build seconds"]):'<p class="caption">No digest records in this period.</p>';
 }
+const profileStages = [
+ ["queued","Enqueued"],["started","Dequeued / scroll start"],["succeeded","Succeeded"],["failed","Failed"],["other","Continued, deferred or skipped"]
+];
+const profileResult = {succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped"};
+let profileSelection = null;
+
+function profileEvents(request){
+ return [[request.queued,"queued"],[request.started,"started"],[request.finished,["succeeded","failed"].includes(request.result)?request.result:"other"]]
+  .filter(([at])=>Number.isFinite(at));
+}
+
+function profileColumns(first,last,width){
+ const daysByInterval=new Map();
+ for(let at=Date.parse(first+"T00:00:00Z");at<=Date.parse(last+"T00:00:00Z");at+=86400000){
+  const day=dayOf(at), key=bucket(day);
+  if(!daysByInterval.has(key))daysByInterval.set(key,[]);
+  daysByInterval.get(key).push(day);
+ }
+ const intervals=[...daysByInterval.values()], columns=[];
+ const capacity=Math.max(7,Math.min(90,Math.floor((width-135)/13)));
+ const step=Math.max(1,Math.ceil(intervals.length/capacity));
+ for(let i=0;i<intervals.length;i+=step){
+  const group=intervals.slice(i,i+step);
+  columns.push({from:group[0][0],to:group.at(-1).at(-1)});
+ }
+ return columns;
+}
+
+function requestTrack(request,from,to){
+ const position=at=>Math.max(0,Math.min(100,(at-from)*100/(to-from)));
+ const line=(a,b,stage)=>Number.isFinite(a)&&Number.isFinite(b)&&b>=from&&a<=to
+  ?`<i style="left:${position(a)}%;width:${Math.max(0,position(b)-position(a))}%;background:var(--${stage})"></i>`:"";
+ const marks=profileEvents(request).filter(([at])=>at>=from&&at<to).map(([at,stage])=>
+  `<b style="left:${position(at)}%;background:var(--${stage})"></b>`).join("");
+ return `<span class="attempt-track" aria-hidden="true">${line(request.queued,request.started,"queued")}${line(request.started,request.finished,"started")}${marks}</span>`;
+}
+
+function renderProfileTimeline(){
+ const target=$("profile-chart"), detail=$("profile-detail"), purpose=$("profile-purpose");
+ const profiles=(data.facebook_profiles||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+ const requests=profiles.flatMap(p=>p.requests), selectedPurpose=purpose.value;
+ const purposes=[...new Set(requests.map(r=>r.purpose))].sort();
+ purpose.replaceChildren(new Option("All purposes",""),...purposes.map(p=>new Option(p,p)));
+ purpose.value=purposes.includes(selectedPurpose)?selectedPurpose:"";
+ const last=dayOf(Date.now());
+ const firstObserved=dayOf(requests.reduce((min,r)=>profileEvents(r).reduce((n,[at])=>Math.min(n,at*1000),min),Date.now()));
+ const first=$("period").value==="all"?firstObserved:start();
+ const columns=profileColumns(first,last,target.clientWidth);
+ const columnByDay=new Map();
+ columns.forEach(({from,to},i)=>{
+  for(let at=Date.parse(from+"T00:00:00Z");dayOf(at)<=to;at+=86400000)columnByDay.set(dayOf(at),i);
+ });
+ const stamp=at=>Number.isFinite(at)?new Date(at*1000).toISOString().slice(0,19).replace("T"," "):"—";
+ const span=c=>c.from===c.to?c.from:c.from+" – "+c.to;
+ const cells=new Map();
+ let earliestStart=null;
+ const rows=profiles.map((p,lane)=>{
+  const buckets=new Map();
+  for(const r of p.requests){
+   if(r.purpose!=="Scroll"&&Number.isFinite(r.started))earliestStart=earliestStart===null?r.started:Math.min(earliestStart,r.started);
+   if(purpose.value&&purpose.value!==r.purpose)continue;
+   for(const [at,stage] of profileEvents(r)){
+    const column=columnByDay.get(dayOf(at*1000));
+    if(column===undefined)continue;
+    if(!buckets.has(column))buckets.set(column,{counts:{},requests:new Set()});
+    const cell=buckets.get(column);
+    cell.counts[stage]=(cell.counts[stage]||0)+1;
+    cell.requests.add(r);
+   }
+  }
+  const marks=columns.map((c,i)=>{
+   const cell=buckets.get(i);
+   if(!cell)return c.to<firstObserved?'<td class="unobserved"></td>':"<td></td>";
+   const key=lane+"-"+i, selected=profileSelection?.id===p.id&&profileSelection?.from===c.from;
+   cells.set(key,{cell,profile:p,column:c});
+   const counts=profileStages.filter(([s])=>cell.counts[s]).map(([s,label])=>label+" "+num(cell.counts[s])).join(", ");
+   const text=esc(p.name+" · "+span(c)+" UTC · "+counts);
+   const bands=profileStages.map(([s])=>{
+    const n=cell.counts[s]||0, opacity=n?Math.min(1,.46+.14*Math.log2(n)):0;
+    return `<span style="background:var(--${s});opacity:${opacity}"></span>`;
+   }).join("");
+   return `<td><button type="button" data-cell="${key}" aria-pressed="${selected}" aria-label="${text}" title="${text}">${bands}</button></td>`;
+  }).join("");
+  return `<tr><th scope="row">${esc(p.name)}</th>${marks}</tr>`;
+ }).join("");
+ $("profile-legend").innerHTML=profileStages.map(([s,label])=>`<span><i class="key" style="background:var(--${s})"></i>${esc(label)}</span>`).join("");
+ const tickCount=target.clientWidth<480?2:Math.min(8,Math.floor(target.clientWidth/105));
+ const tickStep=Math.max(1,Math.ceil((columns.length-1)/Math.max(1,tickCount-1)));
+ const ticks=columns.map((c,i)=>{
+  const end=i===columns.length-1, visible=end||i===0||(i%tickStep===0&&columns.length-1-i>=tickStep/2);
+  const label=end?c.to:c.from;
+  return `<th scope="col" aria-label="${esc(span(c))}">${visible?"<span>"+esc(label)+"</span>":""}</th>`;
+ }).join("");
+ target.innerHTML=profiles.length?`<table aria-label="Facebook profile request timeline"><thead><tr><th scope="col">Profile / UTC</th>${ticks}</tr></thead><tbody>${rows}</tbody></table>`:"";
+ const coverage=(requests.length?"First recorded activity "+firstObserved+". ":"")+(earliestStart===null?"Historical attempts may have only an outcome.":"Worker starts recorded since "+stamp(earliestStart).slice(0,10)+". Earlier attempts can have only an outcome.");
+ $("profile-coverage").textContent=(cells.size?"":"No matching events in this period. ")+coverage+" A dequeue is the worker starting a queued request. A scroll runs inside a list request.";
+ function show(key){
+  const hit=cells.get(key);
+  if(!hit){detail.replaceChildren();return;}
+  const {cell,profile,column}=hit;
+  profileSelection={id:profile.id,from:column.from};
+  const entries=[...cell.requests].sort((a,b)=>(b.finished??b.started??b.queued)-(a.finished??a.started??a.queued));
+  const from=Date.parse(column.from+"T00:00:00Z")/1000, to=Date.parse(column.to+"T00:00:00Z")/1000+86400;
+  const records=entries.map(r=>{
+   const values=[stamp(r.queued),stamp(r.started),stamp(r.finished),profileResult[r.result]||(Number.isFinite(r.started)?"Outcome unrecorded":"Enqueued")];
+   return `<tr><td>${esc(r.purpose)}</td><td class="attempt-time">${requestTrack(r,from,to)}</td>${values.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`;
+  }).join("");
+  const axis=column.from===column.to?["00:00","24:00"]:[column.from,column.to+" 24:00"];
+  detail.innerHTML=`<h3>${esc(profile.name)} · ${esc(span(column))} UTC</h3><div class="table-wrap"><table><thead><tr><th>Purpose</th><th class="attempt-time">Request timeline<span class="attempt-axis"><span>${axis[0]}</span><span>${axis[1]}</span></span></th><th>Enqueued (UTC)</th><th>Dequeued / scroll start (UTC)</th><th>Finished (UTC)</th><th>Result</th></tr></thead><tbody>${records}</tbody></table></div>`;
+ }
+ target.onclick=e=>{
+  const button=e.target.closest("button[data-cell]");
+  if(!button)return;
+  target.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+  button.setAttribute("aria-pressed","true");
+  show(button.dataset.cell);
+ };
+ show(target.querySelector('[aria-pressed="true"]')?.dataset.cell);
+}
 function render(){
  const rows=data.activity.filter(r=>inPeriod(r.day)), filtered=rows.filter(matches), accesses=(data.accesses?.history||[]).filter(r=>inPeriod(r.day)&&["instapaper","facebook"].includes(r.service));
  const sum=(a,fn)=>a.reduce((n,r)=>n+fn(r),0), checks=filtered.filter(r=>r.metric==="checks"), added=filtered.filter(r=>r.metric==="bookmarks"&&r.status!=="conversion"), failed=sum(checks,r=>r.status==="failed"?r.count:0), last=data.queue.at(-1);
@@ -707,6 +854,7 @@ function render(){
  $("queue-detail").innerHTML=last?table([["Post jobs",num(last.posts)],["Profile jobs",num(last.profiles)],["Oldest ready work",last.oldest_ready_hours.toFixed(1)+" hours"],["Sampled",new Date(last.at*1000).toLocaleString("en-GB",{timeZone:"UTC"})+" UTC"]],["Metric","Latest value"]):'<p class="caption">No observations yet.</p>';
  $("coverage").textContent=data.recording_started?"Activity recording began "+new Date(data.recording_started*1000).toLocaleString("en-GB",{timeZone:"UTC"})+" UTC. Each source's history begins when its recorder was enabled. Earlier arrivals are partial retained feed history. Blank checks and queue history mean unknown, not zero.":"Recording has not started. History will appear after the next instrumented scheduler run.";
  renderSources(filtered);
+ renderProfileTimeline();
  renderAccesses();
  renderInstapaper();
  renderKindle();
@@ -798,6 +946,7 @@ async function refresh(){
 }
 ["period","interval","group","destination","source","measure","sort","kindle-measure","access-measure","access-backblaze-kind","access-agents-agent"].forEach(id=>$(id).addEventListener("change",()=>data&&render()));
 $("pages-size-measure").addEventListener("change",renderCollection);
+$("profile-purpose").addEventListener("change",()=>data&&renderProfileTimeline());
 $("pages-size").addEventListener("toggle",()=>{if($("pages-size").open)renderCollection()});
 $("search").addEventListener("input",()=>data&&render());$("clear").onclick=()=>{$("search").value="";if(data)render();$("search").focus();};
 $("reset").onclick=()=>{$("source").value="";$("destination").value="";$("search").value="";if(data)render();};
