@@ -137,7 +137,7 @@
   <p class="caption">Queued and Succeeded share each command’s colour. A circle marks the finish of a request. Red marks a failure. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
   <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
-   <button type="button" id="profile-zoom-in">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
+   <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
    <button type="button" id="profile-earlier">Earlier</button><button type="button" id="profile-later">Later</button>
    <button type="button" id="profile-fit">Fit activity</button><output id="profile-span"></output>
   </div>
@@ -994,15 +994,21 @@ function renderProfileTimeline(){
 function bindProfileNavigation(){
  const chart=$("profile-chart");
  const show=range=>{profileZoom=range;renderProfileTimeline();};
- const step=(scale,shift)=>{
-  const {from,to}=profileZoom??profileBounds,span=to-from,width=span*scale;
-  const start=from+(span-width)/2+span*shift;
-  show({from:start,to:start+width});
+ const view=()=>profileZoom??profileBounds;
+ const pan=direction=>{
+  const {from,to}=view(),offset=direction*(to-from)/2;
+  show({from:from+offset,to:to+offset});
  };
- $("profile-zoom-in").onclick=()=>step(.5,0);
- $("profile-zoom-out").onclick=()=>step(2,0);
- $("profile-earlier").onclick=()=>step(1,-.5);
- $("profile-later").onclick=()=>step(1,.5);
+ $("profile-zoom-in").onclick=()=>{
+  const {from,to}=view();
+  show({from:to-Math.max(.001,(to-from)/2),to});
+ };
+ $("profile-zoom-out").onclick=()=>{
+  const {from,to}=view(),margin=(to-from)/2;
+  show({from:from-margin,to:to+margin});
+ };
+ $("profile-earlier").onclick=()=>pan(-1);
+ $("profile-later").onclick=()=>pan(1);
  $("profile-fit").onclick=()=>show(null);
 
  let drag=null;
@@ -1010,7 +1016,7 @@ function bindProfileNavigation(){
   if(!e.isPrimary||e.button!==0||$("profile-zoom-in").disabled||!e.target.closest(".profile-scale,.profile-executors,.profile-plot"))return;
   const scale=chart.querySelector(".profile-scale"),rect=scale.getBoundingClientRect();
   if(!rect.width||e.clientX<rect.left||e.clientX>rect.right)return;
-  drag={id:e.pointerId,start:e.clientX,scale,rect,view:profileZoom??profileBounds};
+  drag={id:e.pointerId,start:e.clientX,scale,rect,view:view()};
   chart.setPointerCapture(e.pointerId);
  });
  const endX=x=>Math.max(drag.rect.left,Math.min(x,drag.rect.right));
