@@ -70,11 +70,9 @@
 .profile-axis,.profile-group,.profile-row{display:grid;align-items:center;gap:var(--gap)}
 .profile-axis{grid-template-columns:var(--label-width) minmax(0,1fr)}
 .profile-group{grid-template-columns:var(--name-width) minmax(0,1fr);border-top:1px solid var(--line)}
-.profile-group.selected{background:var(--paper)}
 .profile-row{grid-template-columns:var(--purpose-width) minmax(0,1fr);position:relative}
 .profile-purpose{font-size:11px;color:var(--muted);line-height:1.2;overflow-wrap:anywhere}
-.profile-name{color:var(--ink);background:none;border:0;padding:5px 0;text-align:left;font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.profile-name:hover,.profile-name[aria-expanded=true]{text-decoration:underline}
+.profile-name{display:block;padding:5px 0;font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .profile-body{position:relative;isolation:isolate}
 .profile-markers{position:absolute;pointer-events:none;inset:0 4px 0 calc(var(--label-width) + var(--gap) + 4px);z-index:1}
 .profile-markers i{position:absolute;top:0;bottom:0;opacity:.7}
@@ -90,18 +88,10 @@
 .profile-scale time span{display:block}
 .profile-utc{font-size:11px;color:var(--muted)}
 .profile-plot{display:block;width:calc(100% - 8px);height:29px;overflow:visible}
-.profile-plot [data-request]{cursor:pointer}
 .profile-duration{font:10px "Trebuchet MS",sans-serif;pointer-events:none;text-anchor:middle}
-#profile-detail:not(:empty){border-top:1px solid var(--line);padding:12px 10px;background:var(--panel)}
-.profile-inspector{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}
-.profile-inspector h3{font-size:14px;margin:0}.profile-inspector label{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px}
-.profile-inspector select{min-width:0;max-width:100%;font-size:12px;padding:4px}
-.profile-times{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 0;font-size:12px}
-.profile-times div{display:grid}.profile-times dt{color:var(--muted)}.profile-times dd{margin:0;font-variant-numeric:tabular-nums}
 @media(max-width:600px){
  #profile-chart{--purpose-width:92px;--label-width:var(--purpose-width);--gap:5px;padding:6px 4px}
  .profile-group{display:block}.profile-name{padding-bottom:1px}.profile-purpose{padding-left:6px}
- .profile-inspector label{width:100%}
 }
 </style>
 </head>
@@ -133,7 +123,6 @@
   <div id="profile-legend" class="legend"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div><div id="profile-chart"></div>
   <p class="readout" id="profile-coverage"></p>
   <details id="profile-trigger-times" hidden><summary>Trigger times (UTC)</summary><ul></ul></details>
-  <div id="profile-detail" aria-live="polite"></div>
  </section>
  <section class="panel wide" id="instapaper-usage">
   <h2>Folder cloud</h2><p class="caption">Circle area shows folder size. Select a folder to see its bookmark count and history.</p>
@@ -734,7 +723,6 @@ function renderKindle(){
 }
 const profileStages = {queued:"Queued",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
 const profileTriggers = {"screen-unlock":"Screen unlock","acquisition-cli":"Acquisition CLI","service-start":"systemctl start","graphical-login":"Graphical login","auth-recovery":"bootstrap-auth"};
-let profileSelection = null;
 
 function requestPhases(request,snapshot){
  const {queued,started,finished}=request, phases=[];
@@ -771,7 +759,7 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
     from=Math.min(from,Math.max(p.from,begin));to=Math.max(to,Math.min(p.to,end));
     stages.add(p.stage);
    }
-   const entry={request,phases,index:entries.length};
+   const entry={request,phases};
    entries.push(entry);
    if(!byPurpose.has(request.purpose))byPurpose.set(request.purpose,[]);
    byPurpose.get(request.purpose).push(entry);
@@ -867,40 +855,13 @@ function drawProfileTrack(plot,entries,from,to){
   const shape=a===b?`<circle cx="${left}" cy="20" r="3.2"/>`
    :`<rect x="${left}" y="17" width="${Math.max(2,length)}" height="6"/>`;
   const title=`${entries[index].request.purpose} · ${profileStages[stage]} · ${profileStamp(a)}${a===b?" UTC":" – "+profileStamp(b)+" UTC · "+duration}`;
-  return `<g data-request="${entries[index].index??index}" fill="${colour}"><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
+  return `<g fill="${colour}"><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
  }).join("");
  plot.innerHTML=shapes+labels.map(l=>l.html).join("");
 }
 
-function showProfileRequest(detail,lane,index,snapshot){
- const {profile,entries}=lane, {request}=entries[index];
- profileSelection={id:profile.id,request};
- const phases=requestPhases(request,snapshot);
- const from=Math.min(...phases.map(p=>p.from)),to=Math.max(...phases.map(p=>p.to));
- const open=request.open&&!Number.isFinite(request.finished);
- const status=r=>profileStages[r.result]||(r.open?(Number.isFinite(r.started)?"Running":"Queued"):"Outcome unknown");
- const last=r=>r.finished??r.started??r.queued;
- const options=entries.map(({request:r},i)=>({r,i})).sort((a,b)=>last(b.r)-last(a.r)).map(({r,i})=>
-  `<option value="${i}" ${i===index?"selected":""}>${esc(profileStamp(last(r))+" · "+r.purpose+" · "+status(r))}</option>`).join("");
- const values=[
-  ["Enqueued",profileStamp(request.queued)],[request.purpose==="Scroll"?"Scroll start":"Dequeued",profileStamp(request.started)],["Finished",profileStamp(request.finished)],
-  ["Time in queue",profileDuration((request.started??(open?snapshot:NaN))-request.queued)],
-  ["Execution time",profileDuration((request.finished??(open?snapshot:NaN))-request.started)]
- ];
- detail.innerHTML=`<div class="profile-inspector"><h3>${esc(profile.name)}</h3><label>Request <select id="profile-request">${options}</select></label></div>
-  <div class="profile-scale"></div><svg class="profile-plot" aria-label="Selected request, UTC" role="img"></svg>
-  <dl class="profile-times">${values.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
- const scale=detail.querySelector(".profile-scale");
- scale.innerHTML=profileAxis(from,to,scale.clientWidth);
- drawProfileTrack(detail.querySelector(".profile-plot"),[{request,phases}],from,to);
- $("profile-request").onchange=e=>{
-  showProfileRequest(detail,lane,Number(e.target.value),snapshot);
-  $("profile-request").focus({preventScroll:true});
- };
-}
-
 function renderProfileTimeline(){
- const target=$("profile-chart"), detail=$("profile-detail"), purpose=$("profile-purpose");
+ const target=$("profile-chart"), purpose=$("profile-purpose");
  const profiles=(data.facebook_profiles||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
  const purposes=[...new Set(profiles.flatMap(p=>p.requests.map(r=>r.purpose)))].sort(comparePurposes), selected=purpose.value;
  purpose.replaceChildren(new Option("All purposes",""),...purposes.map(p=>new Option(p,p)));
@@ -918,9 +879,8 @@ function renderProfileTimeline(){
   const stamp=profileStamp(at);
   return `<li><i class="trigger-key ${kind}"></i><time datetime="${stamp.replace(" ","T")}Z">${stamp}</time> · ${profileTriggers[kind]}${notes.has(at)?" · "+notes.get(at):""}</li>`;
  }).join("");
- detail.replaceChildren();
  if(!lanes.length&&!triggers.length&&!runs.length){
-  profileSelection=null;target.innerHTML='<p class="caption">No matching activity in this period.</p>';
+  target.innerHTML='<p class="caption">No matching activity in this period.</p>';
   $("profile-coverage").textContent="";return;
  }
  const markers=triggers.map(({kind,at})=>`<i class="${kind}" style="left:${profilePosition(at,from,to)}%"></i>`).join("");
@@ -931,42 +891,19 @@ function renderProfileTimeline(){
  target.innerHTML=`<div class="profile-axis"><span class="profile-utc">Time (UTC)</span><div class="profile-scale"></div></div>
   <div class="profile-body">${markers?`<div class="profile-markers" aria-hidden="true">${markers}</div>`:""}
   <div class="profile-axis"><span class="profile-utc">Executor runs</span><div class="profile-executors" role="img" aria-label="Recorded executor runs">${executorBars}</div></div>
-  ${lanes.map(({profile,tracks},i)=>`<div class="profile-group" data-lane="${i}">
-   <button type="button" class="profile-name" aria-controls="profile-detail" aria-expanded="false">${esc(profile.name)}</button>
+  ${lanes.map(({profile,tracks})=>`<div class="profile-group">
+   <span class="profile-name">${esc(profile.name)}</span>
    <div>${tracks.map(({purpose:p})=>`<div class="profile-row"><span class="profile-purpose">${esc(p)}</span><svg class="profile-plot" role="img" aria-label="${esc(profile.name+" · "+p)}"></svg></div>`).join("")}</div>
   </div>`).join("")}</div>`;
  const scale=target.querySelector(".profile-scale");
  scale.innerHTML=profileAxis(from,to,scale.clientWidth);
- const rows=[...target.querySelectorAll("[data-lane]")];
+ const rows=target.querySelectorAll(".profile-group");
  rows.forEach((row,i)=>row.querySelectorAll("svg").forEach((plot,j)=>drawProfileTrack(plot,lanes[i].tracks[j].entries,from,to)));
  const count=lanes.reduce((n,lane)=>n+lane.entries.length,0);
  const open=lanes.some(l=>l.entries.some(e=>e.request.open));
  $("profile-coverage").textContent=(count?`${count===1?"1 request":num(count)+" requests"} across ${lanes.length===1?"1 profile":num(lanes.length)+" profiles"}.`:"No requests in this period.")+
   (triggers.length?` ${num(triggers.length)} recorded trigger${triggers.length===1?"":"s"}.`:" No triggers recorded in this view.")+
   (open?" Open requests extend to the snapshot at "+profileStamp(snapshot)+" UTC.":"");
- function select(lane,index){
-  rows.forEach((row,i)=>{
-   row.classList.toggle("selected",i===lane);
-   row.querySelector("button").setAttribute("aria-expanded",String(i===lane));
-  });
-  if(lane<0){profileSelection=null;detail.replaceChildren();return;}
-  const entries=lanes[lane].entries;
-  if(index<0){
-   const latest=({request:r})=>r.finished??r.started??r.queued;
-   index=entries.reduce((best,e,i)=>latest(e)>=latest(entries[best])?i:best,0);
-  }
-  showProfileRequest(detail,lanes[lane],index,snapshot);
- }
- target.onclick=e=>{
-  const row=e.target.closest("[data-lane]"),mark=e.target.closest("[data-request]");
-  if(!row||(!mark&&!e.target.closest("button")))return;
-  const lane=Number(row.dataset.lane);
-  select(!mark&&profileSelection?.id===lanes[lane].profile.id?-1:lane,mark?Number(mark.dataset.request):-1);
-  if(profileSelection)detail.scrollIntoView({block:"nearest"});
- };
- const lane=lanes.findIndex(l=>l.profile.id===profileSelection?.id);
- if(lane<0)profileSelection=null;
- else select(lane,lanes[lane].entries.findIndex(e=>e.request===profileSelection.request));
 }
 function render(){
  const rows=data.activity.filter(r=>inPeriod(r.day)), filtered=rows.filter(matches), accesses=(data.accesses?.history||[]).filter(r=>inPeriod(r.day)&&["instapaper","facebook"].includes(r.service));
