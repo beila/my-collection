@@ -807,6 +807,26 @@ function profilePosition(at,from,to){
  return from===to?50:Math.min(100,Math.max(0,(at-from)*100/(to-from)));
 }
 
+function profileTriggerNotes(events,runs){
+ const notes=new Map();
+ if(!runs)return notes;
+ const times=[...new Set(events.map(e=>e.at))].sort((a,b)=>a-b);
+ const ordered=runs.slice().sort((a,b)=>a.started-b.started);
+ let cursor=0,activeUntil=-Infinity;
+ for(const [i,at] of times.entries()){
+  while(cursor<ordered.length&&ordered[cursor].started<at){
+   activeUntil=Math.max(activeUntil,ordered[cursor++].finished??-Infinity);
+  }
+  const next=ordered[cursor]?.started,following=times[i+1];
+  let note;
+  if(next===at)note="Executor started at the same recorded time";
+  else if(next!==undefined&&(following===undefined||next<following))note=`Next recorded start ${profileDuration(next-at)} later`;
+  else note=following===undefined?"No later executor start recorded":"No executor start before the next trigger";
+  notes.set(at,activeUntil>at?"Executor already running · "+note:note);
+ }
+ return notes;
+}
+
 function profileAxis(from,to,width){
  const ticks=[from];
  if(from<to){
@@ -893,9 +913,10 @@ function renderProfileTimeline(){
  $("profile-trigger-legend").innerHTML=Object.entries(profileTriggers).map(([kind,label])=>`<span><i class="trigger-key ${kind}"></i>${label}</span>`).join("");
  const times=$("profile-trigger-times");
  times.hidden=!triggers.length;
+ const notes=profileTriggerNotes(events,data.facebook_executor_runs);
  times.querySelector("ul").innerHTML=triggers.map(({at,kind})=>{
   const stamp=profileStamp(at);
-  return `<li><i class="trigger-key ${kind}"></i><time datetime="${stamp.replace(" ","T")}Z">${stamp}</time> · ${profileTriggers[kind]}</li>`;
+  return `<li><i class="trigger-key ${kind}"></i><time datetime="${stamp.replace(" ","T")}Z">${stamp}</time> · ${profileTriggers[kind]}${notes.has(at)?" · "+notes.get(at):""}</li>`;
  }).join("");
  detail.replaceChildren();
  if(!lanes.length&&!triggers.length&&!runs.length){
