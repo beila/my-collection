@@ -60,27 +60,30 @@
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
-#facebook-profile-timeline{--queued:#3d6794;--started:#926d24;--succeeded:#217565;--failed:#b13b28;--other:#77618c}
-.profile-map{overflow-x:auto;margin-top:12px}
-.profile-map table{table-layout:fixed;min-width:290px}
-.profile-map th,.profile-map td{padding:0;border:0;min-width:0}
-.profile-map th:first-child{width:clamp(94px,18vw,185px);text-align:left}
-.profile-map thead th{font-weight:400;vertical-align:bottom;height:26px}
-.profile-map thead th span{display:block;width:max-content;font-size:10px}
-.profile-map thead th:last-child span{margin-left:auto}
-.profile-map tbody th{padding:3px 8px 3px 0;white-space:normal;line-height:1.2;font-size:12px;color:var(--ink);font-weight:500}
-.profile-map tbody tr{height:27px;border-top:1px solid var(--line)}
-.profile-map td{padding:2px 0;border-left:1px solid var(--line);background:var(--panel)}
-.profile-map td.unobserved{background:var(--paper);border-left-color:transparent}
-.profile-map button{display:grid;grid-template-rows:repeat(5,1fr);width:100%;height:22px;border:0;border-radius:0;padding:0;background:transparent}
-.profile-map button:is(:focus-visible,[aria-pressed=true]){outline:2px solid var(--ink);outline-offset:-1px;position:relative;z-index:1}
-.profile-map .legend{margin-bottom:10px}
-.profile-map .key{border-radius:1px;width:14px;height:5px;vertical-align:middle}
-#profile-detail h3{font-size:14px;margin:16px 0 4px}
-#profile-detail td{font-variant-numeric:tabular-nums}
-.attempt-time{min-width:135px;width:22%}.attempt-axis{display:flex;justify-content:space-between;gap:12px;font-weight:400;font-size:10px}
-.attempt-track{display:block;position:relative;height:12px;border-inline:1px solid var(--line);background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
-.attempt-track i{position:absolute;top:4px;height:4px}.attempt-track b{position:absolute;top:2px;width:3px;height:8px;transform:translateX(-50%)}
+#facebook-profile-timeline{--queued:#416c9d;--running:#976b12;--succeeded:#207363;--failed:#b33b28;--continued:#7c6094;--deferred:#886535;--skipped:#666967;--unknown:#515052}
+#profile-legend{margin:0 0 12px}
+#profile-legend .key{width:15px;height:5px;border-radius:1px;vertical-align:middle}
+#profile-chart{background:var(--panel);padding:6px 10px}
+.profile-row{display:grid;grid-template-columns:clamp(86px,15vw,170px) minmax(0,1fr);align-items:center;gap:12px}
+.profile-row.selected{background:var(--paper)}
+.profile-name{color:var(--ink);background:none;border:0;padding:5px 0;text-align:left;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+.profile-name:hover,.profile-name[aria-expanded=true]{text-decoration:underline}
+.profile-scale,.profile-plot{margin-inline:4px}
+.profile-scale{position:relative;height:34px;font-size:10px;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
+.profile-scale time{position:absolute;text-align:center;transform:translateX(-50%);white-space:nowrap}
+.profile-scale .first{transform:none;text-align:left}.profile-scale .last{transform:translateX(-100%);text-align:right}
+.profile-scale time span{display:block}
+.profile-utc{font-size:11px;color:var(--muted)}
+.profile-plot{display:block;width:calc(100% - 8px);height:29px;overflow:visible}
+.profile-plot [data-request]{cursor:pointer}
+.profile-duration{font:10px "Trebuchet MS",sans-serif;pointer-events:none;text-anchor:middle}
+#profile-detail:not(:empty){border-top:1px solid var(--line);padding:12px 10px;background:var(--panel)}
+.profile-inspector{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}
+.profile-inspector h3{font-size:14px;margin:0}.profile-inspector label{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px}
+.profile-inspector select{min-width:0;max-width:100%;font-size:12px;padding:4px}
+.profile-times{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 0;font-size:12px}
+.profile-times div{display:grid}.profile-times dt{color:var(--muted)}.profile-times dd{margin:0;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.profile-row{grid-template-columns:88px minmax(0,1fr);gap:5px}#profile-chart{padding:6px 4px}.profile-inspector label{width:100%}}
 </style>
 </head>
 <body>
@@ -107,8 +110,8 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">Each row follows one profile in UTC. Select a colored cell for individual requests and their exact times. Darker bands mean more events.</p>
-  <div class="profile-map"><div id="profile-legend" class="legend"></div><div id="profile-chart"></div></div>
+  <p class="caption">Blue shows time in the queue. At worker start the line changes to the result colour and ends at finish. A dot marks a single recorded time. Select a profile or mark to inspect a request.</p>
+  <div id="profile-legend" class="legend"></div><div id="profile-chart"></div>
   <p class="readout" id="profile-coverage"></p>
   <div id="profile-detail" aria-live="polite"></div>
  </section>
@@ -709,124 +712,184 @@ function renderKindle(){
   (d.status==="sent"?sentDay(d):d.day)+" #"+(d.sequence||1),d.status,d.reason,optional(d,"articles"),optional(d,"candidates"),optional(d,"skipped"),optional(d,"bytes",n=>(n/1048576).toFixed(2)),optional(d,"images"),optional(d,"words"),optional(d,"headings"),optional(d,"repeated"),optional(d,"build_seconds",n=>n.toFixed(1))
  ]),["UTC date","Status","Trigger","Articles","Candidates","Skipped","MiB","Images","Words","Headings","Repeated","Build seconds"]):'<p class="caption">No digest records in this period.</p>';
 }
-const profileStages = [
- ["queued","Enqueued"],["started","Dequeued / scroll start"],["succeeded","Succeeded"],["failed","Failed"],["other","Continued, deferred or skipped"]
-];
-const profileResult = {succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped"};
+const profileStages = {queued:"Queued",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
 let profileSelection = null;
 
-function profileEvents(request){
- return [[request.queued,"queued"],[request.started,"started"],[request.finished,["succeeded","failed"].includes(request.result)?request.result:"other"]]
-  .filter(([at])=>Number.isFinite(at));
+function requestPhases(request,snapshot){
+ const {queued,started,finished}=request, phases=[];
+ const open=request.open===true&&!Number.isFinite(finished)&&Number.isFinite(snapshot);
+ const result=Object.hasOwn(profileStages,request.result)?request.result:"unknown";
+ const ran=Number.isFinite(started)&&Number.isFinite(finished)&&started<=finished;
+ if(Number.isFinite(queued)){
+  const end=Number.isFinite(started)?started:open?snapshot:queued;
+  phases.push({from:queued,to:Math.max(queued,end),stage:"queued"});
+ }
+ if(Number.isFinite(started)){
+  const end=ran?finished:open?snapshot:started;
+  phases.push({from:started,to:Math.max(started,end),stage:ran?result:open?"running":"unknown"});
+ }
+ if(Number.isFinite(finished)&&!ran)phases.push({from:finished,to:finished,stage:result});
+ return phases;
 }
 
-function profileColumns(first,last,width){
- const daysByInterval=new Map();
- for(let at=Date.parse(first+"T00:00:00Z");at<=Date.parse(last+"T00:00:00Z");at+=86400000){
-  const day=dayOf(at), key=bucket(day);
-  if(!daysByInterval.has(key))daysByInterval.set(key,[]);
-  daysByInterval.get(key).push(day);
+function profileTimeline(profiles,purpose,begin,end,snapshot){
+ let from=Infinity,to=-Infinity;
+ const lanes=[],stages=new Set();
+ for(const profile of profiles){
+  const entries=[];
+  for(const request of profile.requests){
+   if(purpose&&request.purpose!==purpose)continue;
+   const phases=requestPhases(request,snapshot).filter(p=>p.to>=begin&&p.from<=end);
+   if(!phases.length)continue;
+   for(const p of phases){
+    from=Math.min(from,Math.max(p.from,begin));to=Math.max(to,Math.min(p.to,end));
+    stages.add(p.stage);
+   }
+   entries.push({request,phases});
+  }
+  if(entries.length)lanes.push({profile,entries});
  }
- const intervals=[...daysByInterval.values()], columns=[];
- const capacity=Math.max(7,Math.min(90,Math.floor((width-135)/13)));
- const step=Math.max(1,Math.ceil(intervals.length/capacity));
- for(let i=0;i<intervals.length;i+=step){
-  const group=intervals.slice(i,i+step);
-  columns.push({from:group[0][0],to:group.at(-1).at(-1)});
- }
- return columns;
+ return {lanes,stages,from,to};
 }
 
-function requestTrack(request,from,to){
- const position=at=>Math.max(0,Math.min(100,(at-from)*100/(to-from)));
- const line=(a,b,stage)=>Number.isFinite(a)&&Number.isFinite(b)&&b>=from&&a<=to
-  ?`<i style="left:${position(a)}%;width:${Math.max(0,position(b)-position(a))}%;background:var(--${stage})"></i>`:"";
- const marks=profileEvents(request).filter(([at])=>at>=from&&at<to).map(([at,stage])=>
-  `<b style="left:${position(at)}%;background:var(--${stage})"></b>`).join("");
- return `<span class="attempt-track" aria-hidden="true">${line(request.queued,request.started,"queued")}${line(request.started,request.finished,"started")}${marks}</span>`;
+function profileDuration(seconds){
+ if(!Number.isFinite(seconds)||seconds<0)return "—";
+ const ms=Math.round(seconds*1000);
+ if(ms>0&&ms<1000)return ms+"ms";
+ if(ms>=1000&&ms<10000)return Number((ms/1000).toFixed(2))+"s";
+ const d=Math.floor(seconds/86400),h=Math.floor(seconds/3600)%24,m=Math.floor(seconds/60)%60,s=Math.floor(seconds)%60;
+ const parts=d?[d+"d",h&&h+"h"]:h?[h+"h",m&&m+"m"]:m?[m+"m",s&&s+"s"]:[s+"s"];
+ return parts.filter(Boolean).join(" ");
+}
+
+function profileStamp(at){
+ return Number.isFinite(at)?new Date(Math.round(at*1000)).toISOString().replace(/(?:\.000)?Z$/,"").replace("T"," "):"—";
+}
+
+function profilePosition(at,from,to){
+ return from===to?50:Math.min(100,Math.max(0,(at-from)*100/(to-from)));
+}
+
+function profileAxis(from,to,width){
+ const ticks=[from];
+ if(from<to){
+  const spacing=(to-from)*1000*94/Math.max(1,width);
+  const steps=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,15,30,60,120,300,600,900,1800,3600,7200,10800,21600,43200,86400,172800,604800,1209600,2592000,7776000,31536000];
+  const step=steps.find(s=>s*1000>=spacing)*1000;
+  if(step){
+   for(let t=Math.ceil((from*1000+spacing)/step)*step;t<=to*1000-spacing;t+=step)ticks.push(t/1000);
+  }
+  ticks.push(to);
+ }
+ return ticks.map((at,i)=>{
+  const stamp=profileStamp(at),edge=ticks.length===1?"":i===0?"first":i===ticks.length-1?"last":"";
+  const date=edge||ticks.length===1||stamp.slice(0,10)!==profileStamp(ticks[i-1]).slice(0,10)?stamp.slice(0,10):"";
+  return `<time class="${edge}" style="left:${profilePosition(at,from,to)}%" datetime="${stamp.replace(" ","T")}Z" title="${stamp} UTC">${date||"&nbsp;"}<span>${stamp.slice(11,to-from<10?undefined:19)}</span></time>`;
+ }).join("");
+}
+
+function drawProfileTrack(plot,entries,from,to){
+ const width=plot.getBoundingClientRect().width;
+ if(width<=0)return;
+ plot.setAttribute("viewBox",`0 0 ${width} 29`);
+ const x=at=>profilePosition(at,from,to)*width/100;
+ const marks=entries.flatMap(({phases},index)=>phases.map(p=>({...p,index,left:x(p.from),right:x(p.to)})));
+ // Draw short requests last so that a long wait leaves them visible.
+ marks.sort((a,b)=>(b.right-b.left)-(a.right-a.left)||Number(a.stage==="failed")-Number(b.stage==="failed"));
+ const labels=[];
+ const shapes=marks.map(({index,from:a,to:b,stage,left,right},i)=>{
+  const length=right-left,mid=(left+right)/2,colour=`var(--${stage})`,duration=profileDuration(b-a);
+  const labelWidth=duration.length*6+10;
+  if(a>=from&&b<=to&&(length>=Math.max(62,labelWidth)||(b-a>=3600&&length>=5))){
+   const centre=Math.max(labelWidth/2,Math.min(width-labelWidth/2,mid));
+   const hidden=marks.slice(i+1).some(m=>m.left<=left&&m.right>=right);
+   if(!hidden&&!labels.some(l=>Math.abs(l.centre-centre)<(l.width+labelWidth)/2)){
+    labels.push({centre,width:labelWidth,html:`<text class="profile-duration" x="${centre}" y="11" fill="${colour}">${duration}</text>`});
+   }
+  }
+  const shape=a===b?`<circle cx="${left}" cy="20" r="3.2"/>`
+   :`<rect x="${left}" y="17" width="${Math.max(2,length)}" height="6"/>`;
+  const title=`${entries[index].request.purpose} · ${profileStages[stage]} · ${profileStamp(a)}${a===b?" UTC":" – "+profileStamp(b)+" UTC · "+duration}`;
+  return `<g data-request="${index}" fill="${colour}"><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
+ }).join("");
+ plot.innerHTML=shapes+labels.map(l=>l.html).join("");
+}
+
+function showProfileRequest(detail,lane,index,snapshot){
+ const {profile,entries}=lane, {request}=entries[index];
+ profileSelection={id:profile.id,request};
+ const phases=requestPhases(request,snapshot);
+ const from=Math.min(...phases.map(p=>p.from)),to=Math.max(...phases.map(p=>p.to));
+ const open=request.open&&!Number.isFinite(request.finished);
+ const status=r=>profileStages[r.result]||(r.open?(Number.isFinite(r.started)?"Running":"Queued"):"Outcome unknown");
+ const last=r=>r.finished??r.started??r.queued;
+ const options=entries.map(({request:r},i)=>({r,i})).sort((a,b)=>last(b.r)-last(a.r)).map(({r,i})=>
+  `<option value="${i}" ${i===index?"selected":""}>${esc(profileStamp(last(r))+" · "+r.purpose+" · "+status(r))}</option>`).join("");
+ const values=[
+  ["Enqueued",profileStamp(request.queued)],[request.purpose==="Scroll"?"Scroll start":"Dequeued",profileStamp(request.started)],["Finished",profileStamp(request.finished)],
+  ["Time in queue",profileDuration((request.started??(open?snapshot:NaN))-request.queued)],
+  ["Execution time",profileDuration((request.finished??(open?snapshot:NaN))-request.started)]
+ ];
+ detail.innerHTML=`<div class="profile-inspector"><h3>${esc(profile.name)}</h3><label>Request <select id="profile-request">${options}</select></label></div>
+  <div class="profile-scale"></div><svg class="profile-plot" aria-label="Selected request, UTC" role="img"></svg>
+  <dl class="profile-times">${values.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
+ const scale=detail.querySelector(".profile-scale");
+ scale.innerHTML=profileAxis(from,to,scale.clientWidth);
+ drawProfileTrack(detail.querySelector(".profile-plot"),[{request,phases}],from,to);
+ $("profile-request").onchange=e=>{
+  showProfileRequest(detail,lane,Number(e.target.value),snapshot);
+  $("profile-request").focus({preventScroll:true});
+ };
 }
 
 function renderProfileTimeline(){
  const target=$("profile-chart"), detail=$("profile-detail"), purpose=$("profile-purpose");
  const profiles=(data.facebook_profiles||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
- const requests=profiles.flatMap(p=>p.requests), selectedPurpose=purpose.value;
- const purposes=[...new Set(requests.map(r=>r.purpose))].sort();
+ const purposes=[...new Set(profiles.flatMap(p=>p.requests.map(r=>r.purpose)))].sort(), selected=purpose.value;
  purpose.replaceChildren(new Option("All purposes",""),...purposes.map(p=>new Option(p,p)));
- purpose.value=purposes.includes(selectedPurpose)?selectedPurpose:"";
- const last=dayOf(Date.now());
- const firstObserved=dayOf(requests.reduce((min,r)=>profileEvents(r).reduce((n,[at])=>Math.min(n,at*1000),min),Date.now()));
- const first=$("period").value==="all"?firstObserved:start();
- const columns=profileColumns(first,last,target.clientWidth);
- const columnByDay=new Map();
- columns.forEach(({from,to},i)=>{
-  for(let at=Date.parse(from+"T00:00:00Z");dayOf(at)<=to;at+=86400000)columnByDay.set(dayOf(at),i);
- });
- const stamp=at=>Number.isFinite(at)?new Date(at*1000).toISOString().slice(0,19).replace("T"," "):"—";
- const span=c=>c.from===c.to?c.from:c.from+" – "+c.to;
- const cells=new Map();
- let earliestStart=null;
- const rows=profiles.map((p,lane)=>{
-  const buckets=new Map();
-  for(const r of p.requests){
-   if(r.purpose!=="Scroll"&&Number.isFinite(r.started))earliestStart=earliestStart===null?r.started:Math.min(earliestStart,r.started);
-   if(purpose.value&&purpose.value!==r.purpose)continue;
-   for(const [at,stage] of profileEvents(r)){
-    const column=columnByDay.get(dayOf(at*1000));
-    if(column===undefined)continue;
-    if(!buckets.has(column))buckets.set(column,{counts:{},requests:new Set()});
-    const cell=buckets.get(column);
-    cell.counts[stage]=(cell.counts[stage]||0)+1;
-    cell.requests.add(r);
-   }
+ purpose.value=purposes.includes(selected)?selected:"";
+ const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start()+"T00:00:00Z")/1000;
+ const {lanes,stages,from,to}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot);
+ $("profile-legend").innerHTML=Object.entries(profileStages).filter(([stage])=>stages.has(stage)).map(([stage,label])=>
+  `<span><i class="key" style="background:var(--${stage})"></i>${label}</span>`).join("");
+ detail.replaceChildren();
+ if(!lanes.length){
+  profileSelection=null;target.innerHTML='<p class="caption">No matching requests in this period.</p>';
+  $("profile-coverage").textContent="";return;
+ }
+ target.innerHTML=`<div class="profile-row"><span class="profile-utc">Profile / UTC</span><div class="profile-scale"></div></div>`+
+  lanes.map(({profile},i)=>`<div class="profile-row" data-lane="${i}"><button type="button" class="profile-name" aria-controls="profile-detail" aria-expanded="false">${esc(profile.name)}</button><svg class="profile-plot" role="img" aria-label="${esc(profile.name)} requests"></svg></div>`).join("");
+ const scale=target.querySelector(".profile-scale");
+ scale.innerHTML=profileAxis(from,to,scale.clientWidth);
+ const rows=[...target.querySelectorAll("[data-lane]")];
+ rows.forEach((row,i)=>drawProfileTrack(row.querySelector("svg"),lanes[i].entries,from,to));
+ const count=lanes.reduce((n,lane)=>n+lane.entries.length,0);
+ const open=lanes.some(l=>l.entries.some(e=>e.request.open));
+ $("profile-coverage").textContent=`${count===1?"1 request":num(count)+" requests"} across ${lanes.length===1?"1 profile":num(lanes.length)+" profiles"}.`+
+  (open?" Open requests extend to the snapshot at "+profileStamp(snapshot)+" UTC.":"");
+ function select(lane,index){
+  rows.forEach((row,i)=>{
+   row.classList.toggle("selected",i===lane);
+   row.querySelector("button").setAttribute("aria-expanded",String(i===lane));
+  });
+  if(lane<0){profileSelection=null;detail.replaceChildren();return;}
+  const entries=lanes[lane].entries;
+  if(index<0){
+   const latest=({request:r})=>r.finished??r.started??r.queued;
+   index=entries.reduce((best,e,i)=>latest(e)>=latest(entries[best])?i:best,0);
   }
-  const marks=columns.map((c,i)=>{
-   const cell=buckets.get(i);
-   if(!cell)return c.to<firstObserved?'<td class="unobserved"></td>':"<td></td>";
-   const key=lane+"-"+i, selected=profileSelection?.id===p.id&&profileSelection?.from===c.from;
-   cells.set(key,{cell,profile:p,column:c});
-   const counts=profileStages.filter(([s])=>cell.counts[s]).map(([s,label])=>label+" "+num(cell.counts[s])).join(", ");
-   const text=esc(p.name+" · "+span(c)+" UTC · "+counts);
-   const bands=profileStages.map(([s])=>{
-    const n=cell.counts[s]||0, opacity=n?Math.min(1,.46+.14*Math.log2(n)):0;
-    return `<span style="background:var(--${s});opacity:${opacity}"></span>`;
-   }).join("");
-   return `<td><button type="button" data-cell="${key}" aria-pressed="${selected}" aria-label="${text}" title="${text}">${bands}</button></td>`;
-  }).join("");
-  return `<tr><th scope="row">${esc(p.name)}</th>${marks}</tr>`;
- }).join("");
- $("profile-legend").innerHTML=profileStages.map(([s,label])=>`<span><i class="key" style="background:var(--${s})"></i>${esc(label)}</span>`).join("");
- const tickCount=target.clientWidth<480?2:Math.min(8,Math.floor(target.clientWidth/105));
- const tickStep=Math.max(1,Math.ceil((columns.length-1)/Math.max(1,tickCount-1)));
- const ticks=columns.map((c,i)=>{
-  const end=i===columns.length-1, visible=end||i===0||(i%tickStep===0&&columns.length-1-i>=tickStep/2);
-  const label=end?c.to:c.from;
-  return `<th scope="col" aria-label="${esc(span(c))}">${visible?"<span>"+esc(label)+"</span>":""}</th>`;
- }).join("");
- target.innerHTML=profiles.length?`<table aria-label="Facebook profile request timeline"><thead><tr><th scope="col">Profile / UTC</th>${ticks}</tr></thead><tbody>${rows}</tbody></table>`:"";
- const coverage=(requests.length?"First recorded activity "+firstObserved+". ":"")+(earliestStart===null?"Historical attempts may have only an outcome.":"Worker starts recorded since "+stamp(earliestStart).slice(0,10)+". Earlier attempts can have only an outcome.");
- $("profile-coverage").textContent=(cells.size?"":"No matching events in this period. ")+coverage+" A dequeue is the worker starting a queued request. A scroll runs inside a list request.";
- function show(key){
-  const hit=cells.get(key);
-  if(!hit){detail.replaceChildren();return;}
-  const {cell,profile,column}=hit;
-  profileSelection={id:profile.id,from:column.from};
-  const entries=[...cell.requests].sort((a,b)=>(b.finished??b.started??b.queued)-(a.finished??a.started??a.queued));
-  const from=Date.parse(column.from+"T00:00:00Z")/1000, to=Date.parse(column.to+"T00:00:00Z")/1000+86400;
-  const records=entries.map(r=>{
-   const values=[stamp(r.queued),stamp(r.started),stamp(r.finished),profileResult[r.result]||(Number.isFinite(r.started)?"Outcome unrecorded":"Enqueued")];
-   return `<tr><td>${esc(r.purpose)}</td><td class="attempt-time">${requestTrack(r,from,to)}</td>${values.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`;
-  }).join("");
-  const axis=column.from===column.to?["00:00","24:00"]:[column.from,column.to+" 24:00"];
-  detail.innerHTML=`<h3>${esc(profile.name)} · ${esc(span(column))} UTC</h3><div class="table-wrap"><table><thead><tr><th>Purpose</th><th class="attempt-time">Request timeline<span class="attempt-axis"><span>${axis[0]}</span><span>${axis[1]}</span></span></th><th>Enqueued (UTC)</th><th>Dequeued / scroll start (UTC)</th><th>Finished (UTC)</th><th>Result</th></tr></thead><tbody>${records}</tbody></table></div>`;
+  showProfileRequest(detail,lanes[lane],index,snapshot);
  }
  target.onclick=e=>{
-  const button=e.target.closest("button[data-cell]");
-  if(!button)return;
-  target.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
-  button.setAttribute("aria-pressed","true");
-  show(button.dataset.cell);
+  const row=e.target.closest("[data-lane]"),mark=e.target.closest("[data-request]");
+  if(!row||(!mark&&!e.target.closest("button")))return;
+  const lane=Number(row.dataset.lane);
+  select(!mark&&profileSelection?.id===lanes[lane].profile.id?-1:lane,mark?Number(mark.dataset.request):-1);
+  if(profileSelection)detail.scrollIntoView({block:"nearest"});
  };
- show(target.querySelector('[aria-pressed="true"]')?.dataset.cell);
+ const lane=lanes.findIndex(l=>l.profile.id===profileSelection?.id);
+ if(lane<0)profileSelection=null;
+ else select(lane,lanes[lane].entries.findIndex(e=>e.request===profileSelection.request));
 }
 function render(){
  const rows=data.activity.filter(r=>inPeriod(r.day)), filtered=rows.filter(matches), accesses=(data.accesses?.history||[]).filter(r=>inPeriod(r.day)&&["instapaper","facebook"].includes(r.service));
