@@ -62,7 +62,7 @@
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
 #facebook-profile-timeline{--failed:#be1640}
 .profile-row,.profile-command-key{
- --queued:color-mix(in srgb,var(--command) 74%,white);--succeeded:var(--command);
+ --queued:var(--command);--succeeded:var(--command);
  --running:color-mix(in srgb,var(--command) 87%,white);--continued:color-mix(in srgb,var(--command) 72%,black);
  --deferred:color-mix(in srgb,var(--command) 82%,#aaa);--skipped:color-mix(in srgb,var(--command) 78%,#666);
  --unknown:color-mix(in srgb,var(--command) 76%,#444)
@@ -126,7 +126,7 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">Each command has its own colour. A lighter shade shows time in the queue. The result colour spans worker start to finish. Red means failure for every command. A dot marks a single recorded time. Vertical lines mark triggers. The “Executor runs” row shows when a worker ran.</p>
+  <p class="caption">Queued and Succeeded share each command’s colour. Red marks a failure. Hover over a segment for its status and UTC times. A dot marks a single recorded time. Vertical lines mark triggers. The “Executor runs” row shows when a worker ran.</p>
   <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div><div id="profile-chart"></div>
   <p class="readout" id="profile-coverage"></p>
   <details id="profile-trigger-times" hidden><summary>Trigger times (UTC)</summary><ul></ul></details>
@@ -731,7 +731,7 @@ function renderKindle(){
 const profileStages = {queued:"Queued",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
 const profileCommandColours = new Map([
  ["List posts","#326aa2"],["List posts · Cypher","#4e08f6"],["Scroll","#164016"],
- ["Fetch post","#b04e08"],["Fetch post · Cypher","#080894"],["Fetch post · history","#be24da"],
+ ["Fetch post","#828200"],["Fetch post · Cypher","#080894"],["Fetch post · history","#be24da"],
  ["Fetch linked post","#24084e"],["Fetch note","#944e6a"]
 ]);
 const profileTriggers = {"screen-unlock":"Screen unlock","acquisition-cli":"Acquisition CLI","service-start":"systemctl start","graphical-login":"Graphical login","auth-recovery":"bootstrap-auth"};
@@ -793,11 +793,14 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
 }
 
 function profileCommandLegend(stagesByPurpose){
- const key=stage=>`<span><i class="key" style="background:var(--${stage})"></i>${profileStages[stage]}</span>`;
+ const key=(stage,label=profileStages[stage])=>`<span><i class="key" style="background:var(--${stage})"></i>${label}</span>`;
  const groups=[];
  for(const purpose of [...stagesByPurpose.keys()].sort(comparePurposes)){
-  const stages=Object.keys(profileStages).filter(s=>s!=="failed"&&stagesByPurpose.get(purpose).has(s));
-  if(stages.length)groups.push(`<span class="profile-command-key" style="--command:${profileCommandColour(purpose)}"><strong>${esc(purpose)}</strong>${stages.map(key).join("")}</span>`);
+  const seen=stagesByPurpose.get(purpose), shared=seen.has("queued")&&seen.has("succeeded");
+  const keys=Object.keys(profileStages)
+   .filter(s=>seen.has(s)&&s!=="failed"&&!(shared&&s==="succeeded"))
+   .map(s=>key(s,shared&&s==="queued"?"Queued / Succeeded":profileStages[s]));
+  if(keys.length)groups.push(`<span class="profile-command-key" style="--command:${profileCommandColour(purpose)}"><strong>${esc(purpose)}</strong>${keys.join("")}</span>`);
  }
  if([...stagesByPurpose.values()].some(stages=>stages.has("failed")))groups.push(key("failed"));
  return groups.join("");
