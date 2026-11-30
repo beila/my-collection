@@ -69,6 +69,7 @@
 }
 #profile-legend{display:grid;gap:6px;margin:0 0 12px}
 #profile-legend .key{width:15px;height:5px;border-radius:1px;vertical-align:middle}
+#profile-legend .scroll-key{width:7px;height:7px;border-radius:50%}
 .profile-legend-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 #profile-trigger-legend{margin:0 0 12px}.trigger-key{display:inline-block;height:13px;vertical-align:middle;margin:0 7px}
 .screen-unlock{--marker:#625e59;--stroke:dashed}.acquisition-cli{--marker:#8844a1;--stroke:solid}.service-start{--marker:#324c85;--stroke:dotted}.graphical-login{--marker:#247873;--stroke:double}.auth-recovery{--marker:#a55224;--stroke:dashed}
@@ -134,7 +135,7 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">Queued and Succeeded share each command’s colour. A circle marks the finish of a request. Red marks a failure. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
+  <p class="caption">Queued and Succeeded share each command’s colour. A circle marks the finish of a request. Small circles on a List posts line mark its scroll results. Red marks a failure. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
   <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
@@ -756,6 +757,7 @@ function requestPhases(request,snapshot){
  const {queued,started,finished}=request, phases=[];
  const open=request.open===true&&!Number.isFinite(finished)&&Number.isFinite(snapshot);
  const result=Object.hasOwn(profileStages,request.result)?request.result:"unknown";
+ if(request.purpose==="Scroll")return Number.isFinite(finished)?[{from:finished,to:finished,stage:result,hasResult:true}]:[];
  const ran=Number.isFinite(started)&&Number.isFinite(finished)&&started<=finished;
  if(Number.isFinite(queued)){
   const end=Number.isFinite(started)?started:open?snapshot:queued;
@@ -774,6 +776,15 @@ function comparePurposes(a,b){
  return rank(a)-rank(b)||a.localeCompare(b);
 }
 
+function profileTrackPurpose(request,requests){
+ if(request.purpose!=="Scroll")return request.purpose;
+ if(request.list_purpose)return request.list_purpose;
+ // Older snapshots lack the scan type. Use the execution times when they identify one type.
+ const candidates=new Set(requests.filter(r=>r.purpose.startsWith("List posts")&&Number.isFinite(r.started)&&r.started<=request.started&&
+  (r.finished>=request.finished||r.open===true)).map(r=>r.purpose));
+ return candidates.size===1?[...candidates][0]:"List posts (type unknown)";
+}
+
 function clampProfileZoom(bounds,zoom){
  if(!zoom)return null;
  const span=Math.max(.001,zoom.to-zoom.from);
@@ -789,13 +800,14 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  for(const profile of profiles){
   const entries=[];
   for(const request of profile.requests){
-   if(purpose&&request.purpose!==purpose)continue;
+   const track=profileTrackPurpose(request,profile.requests);
+   if(purpose&&request.purpose!==purpose&&track!==purpose)continue;
    const phases=requestPhases(request,snapshot).filter(p=>p.to>=begin&&p.from<=end);
    if(!phases.length)continue;
    for(const p of phases){
     from=Math.min(from,Math.max(p.from,begin));to=Math.max(to,Math.min(p.to,end));
    }
-   entries.push({request,phases});
+   entries.push({request,phases,track});
   }
   if(entries.length)groups.push({profile,entries});
  }
@@ -811,19 +823,19 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  const lanes=[],stagesByPurpose=new Map();
  let finishCount=0;
  for(const group of groups){
-  const entries=[],byPurpose=new Map();
-  for(const {request,phases} of group.entries){
+  const entries=[],byTrack=new Map();
+  for(const {request,phases,track} of group.entries){
    const visible=range?phases.filter(p=>overlaps(p.from,p.to)):phases;
    if(!visible.length)continue;
    if(Number.isFinite(request.finished)&&overlaps(request.finished,request.finished))finishCount++;
    const p=request.purpose,entry={request,phases:visible};
    entries.push(entry);
-   if(!byPurpose.has(p))byPurpose.set(p,[]);
-   byPurpose.get(p).push(entry);
+   if(!byTrack.has(track))byTrack.set(track,[]);
+   byTrack.get(track).push(entry);
    if(!stagesByPurpose.has(p))stagesByPurpose.set(p,new Set());
    for(const phase of visible)stagesByPurpose.get(p).add(phase.stage);
   }
-  const tracks=[...byPurpose.keys()].sort(comparePurposes).map(p=>({purpose:p,entries:byPurpose.get(p)}));
+  const tracks=[...byTrack.keys()].sort(comparePurposes).map(p=>({purpose:p,entries:byTrack.get(p)}));
   if(entries.length)lanes.push({profile:group.profile,entries,tracks});
  }
  return {lanes,stagesByPurpose,finishCount,...view,bounds,zoom:range,
@@ -831,7 +843,7 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
 }
 
 function profileCommandLegend(stagesByPurpose){
- const purposes=[...stagesByPurpose.keys()].sort(comparePurposes);
+ const purposes=[...stagesByPurpose.keys()].filter(p=>p!=="Scroll").sort(comparePurposes);
  const groups=[];
  for(const [stage,label] of Object.entries(profileStages)){
   if(stage==="succeeded"||stage==="failed")continue;
@@ -843,7 +855,8 @@ function profileCommandLegend(stagesByPurpose){
   const keys=commands.map(p=>`<span class="profile-command-key" style="--command:${profileCommandColour(p)}"><i class="key" style="background:var(--${stage})"></i>${esc(p)}</span>`);
   groups.push(`<div class="profile-legend-row"><strong>${stage==="queued"?"Queued / Succeeded":label}</strong>${keys.join("")}</div>`);
  }
- if(purposes.some(p=>stagesByPurpose.get(p).has("failed")))groups.push('<div><i class="key" style="background:var(--failed)"></i>Failed (all commands)</div>');
+ if(stagesByPurpose.get("Scroll")?.has("succeeded"))groups.push(`<div><i class="key scroll-key" style="background:${profileCommandColour("Scroll")}"></i>Scroll succeeded</div>`);
+ if([...stagesByPurpose.values()].some(stages=>stages.has("failed")))groups.push('<div><i class="key" style="background:var(--failed)"></i>Failed (all commands)</div>');
  return groups.join("");
 }
 
@@ -908,7 +921,7 @@ function drawProfileTrack(plot,entries,from,to){
  if(width<=0)return;
  plot.setAttribute("viewBox",`0 0 ${width} 29`);
  const x=at=>profilePosition(at,from,to)*width/100;
- const marks=entries.flatMap(({phases},index)=>phases.map(p=>({...p,index,left:x(p.from),right:x(p.to)})));
+ const marks=entries.flatMap(({request,phases},index)=>phases.map(p=>({...p,index,scroll:request.purpose==="Scroll",left:x(p.from),right:x(p.to)})));
  // Draw short requests last so that a long wait leaves them visible.
  marks.sort((a,b)=>(b.right-b.left)-(a.right-a.left)||Number(a.stage==="failed")-Number(b.stage==="failed"));
  const labels=[];
@@ -928,10 +941,12 @@ function drawProfileTrack(plot,entries,from,to){
   return `<g fill="${colour}"><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
  }).join("");
  const results=marks.filter(m=>m.hasResult&&m.to>=from&&m.to<=to)
-  .sort((a,b)=>Number(a.stage==="failed")-Number(b.stage==="failed"))
-  .map(({index,stage,from:a,to:b,right})=>{
-   const title=`${entries[index].request.purpose} · ${profileStages[stage]} · Finished ${profileStamp(b)} UTC${a<b?" · "+profileDuration(b-a):""}`;
-   return `<circle class="profile-result" cx="${right}" cy="20" r="4.5" fill="var(--${stage})"><title>${esc(title)}</title></circle>`;
+  .sort((a,b)=>Number(a.stage==="failed")-Number(b.stage==="failed")||Number(a.scroll)-Number(b.scroll))
+  .map(({index,stage,scroll,to:b,right})=>{
+   const {purpose,started}=entries[index].request;
+   const title=`${purpose} · ${profileStages[stage]} · Finished ${profileStamp(b)} UTC${Number.isFinite(started)&&started<b?" · "+profileDuration(b-started):""}`;
+   const fill=scroll&&stage==="succeeded"?profileCommandColour("Scroll"):`var(--${stage})`;
+   return `<circle class="profile-result" cx="${right}" cy="20" r="${scroll?3:4.5}"${scroll?' style="stroke-width:1px"':""} fill="${fill}"><title>${esc(title)}</title></circle>`;
   }).join("");
  plot.innerHTML=shapes+results+labels.map(l=>l.html).join("");
 }
