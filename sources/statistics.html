@@ -60,9 +60,16 @@
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
-#facebook-profile-timeline{--queued:#416c9d;--running:#976b12;--succeeded:#207363;--failed:#b33b28;--continued:#7c6094;--deferred:#886535;--skipped:#666967;--unknown:#515052}
+#facebook-profile-timeline{--failed:#b33b28}
+.profile-row,.profile-command-key{
+ --queued:color-mix(in srgb,var(--command) 68%,white);--succeeded:var(--command);
+ --running:color-mix(in srgb,var(--command) 85%,white);--continued:color-mix(in srgb,var(--command) 72%,black);
+ --deferred:color-mix(in srgb,var(--command) 55%,#aaa);--skipped:color-mix(in srgb,var(--command) 40%,#666);
+ --unknown:color-mix(in srgb,var(--command) 25%,#444)
+}
 #profile-legend{margin:0 0 12px}
 #profile-legend .key{width:15px;height:5px;border-radius:1px;vertical-align:middle}
+.profile-command-key{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:0 7px}
 #profile-trigger-legend{margin:0 0 12px}.trigger-key{display:inline-block;height:13px;vertical-align:middle;margin:0 7px}
 .screen-unlock{--marker:#625e59;--stroke:dashed}.acquisition-cli{--marker:#8844a1;--stroke:solid}.service-start{--marker:#324c85;--stroke:dotted}.graphical-login{--marker:#247873;--stroke:double}.auth-recovery{--marker:#a55224;--stroke:dashed}
 .trigger-key,.profile-markers i{border-left:2px var(--stroke) var(--marker)}.graphical-login.trigger-key,.profile-markers .graphical-login{border-left-width:3px}
@@ -88,7 +95,7 @@
 .profile-scale time span{display:block}
 .profile-utc{font-size:11px;color:var(--muted)}
 .profile-plot{display:block;width:calc(100% - 8px);height:29px;overflow:visible}
-.profile-duration{font:10px "Trebuchet MS",sans-serif;pointer-events:none;text-anchor:middle}
+.profile-duration{font:10px "Trebuchet MS",sans-serif;fill:var(--muted);pointer-events:none;text-anchor:middle}
 @media(max-width:600px){
  #profile-chart{--purpose-width:92px;--label-width:var(--purpose-width);--gap:5px;padding:6px 4px}
  .profile-group{display:block}.profile-name{padding-bottom:1px}.profile-purpose{padding-left:6px}
@@ -119,8 +126,8 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">Vertical lines mark triggers as they happen. Compare them with the horizontal “Executor runs” row to see when a worker actually ran. Under each profile, blue shows time in the queue and the result colour runs from worker start to finish. A dot marks a single recorded time.</p>
-  <div id="profile-legend" class="legend"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div><div id="profile-chart"></div>
+  <p class="caption">Each command has its own colour. A lighter shade shows time in the queue. The result colour spans worker start to finish. Red means failure for every command. A dot marks a single recorded time. Vertical lines mark triggers. The “Executor runs” row shows when a worker ran.</p>
+  <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div><div id="profile-chart"></div>
   <p class="readout" id="profile-coverage"></p>
   <details id="profile-trigger-times" hidden><summary>Trigger times (UTC)</summary><ul></ul></details>
  </section>
@@ -722,7 +729,14 @@ function renderKindle(){
  ]),["UTC date","Status","Trigger","Articles","Candidates","Skipped","MiB","Images","Words","Headings","Repeated","Build seconds"]):'<p class="caption">No digest records in this period.</p>';
 }
 const profileStages = {queued:"Queued",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
+const profileCommandColours = new Map([
+ ["List posts","#386ba4"],["List posts · Cypher","#a3417e"],["Scroll","#16704c"],
+ ["Fetch post","#946800"],["Fetch post · Cypher","#636f22"],["Fetch post · history","#7852a0"],
+ ["Fetch linked post","#137e8c"],["Fetch note","#705243"]
+]);
 const profileTriggers = {"screen-unlock":"Screen unlock","acquisition-cli":"Acquisition CLI","service-start":"systemctl start","graphical-login":"Graphical login","auth-recovery":"bootstrap-auth"};
+
+function profileCommandColour(purpose){return profileCommandColours.get(purpose)??"#58636a";}
 
 function requestPhases(request,snapshot){
  const {queued,started,finished}=request, phases=[];
@@ -748,16 +762,17 @@ function comparePurposes(a,b){
 
 function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[]){
  let from=Infinity,to=-Infinity;
- const lanes=[],stages=new Set();
+ const lanes=[],stagesByPurpose=new Map();
  for(const profile of profiles){
   const entries=[],byPurpose=new Map();
   for(const request of profile.requests){
    if(purpose&&request.purpose!==purpose)continue;
    const phases=requestPhases(request,snapshot).filter(p=>p.to>=begin&&p.from<=end);
    if(!phases.length)continue;
+   if(!stagesByPurpose.has(request.purpose))stagesByPurpose.set(request.purpose,new Set());
    for(const p of phases){
     from=Math.min(from,Math.max(p.from,begin));to=Math.max(to,Math.min(p.to,end));
-    stages.add(p.stage);
+    stagesByPurpose.get(request.purpose).add(p.stage);
    }
    const entry={request,phases};
    entries.push(entry);
@@ -774,7 +789,18 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  for(const r of runs){
   from=Math.min(from,Math.max(left,r.started));to=Math.max(to,Math.min(right,r.finished??r.started));
  }
- return {lanes,stages,from,to,triggers,runs};
+ return {lanes,stagesByPurpose,from,to,triggers,runs};
+}
+
+function profileCommandLegend(stagesByPurpose){
+ const key=stage=>`<span><i class="key" style="background:var(--${stage})"></i>${profileStages[stage]}</span>`;
+ const groups=[];
+ for(const purpose of [...stagesByPurpose.keys()].sort(comparePurposes)){
+  const stages=Object.keys(profileStages).filter(s=>s!=="failed"&&stagesByPurpose.get(purpose).has(s));
+  if(stages.length)groups.push(`<span class="profile-command-key" style="--command:${profileCommandColour(purpose)}"><strong>${esc(purpose)}</strong>${stages.map(key).join("")}</span>`);
+ }
+ if([...stagesByPurpose.values()].some(stages=>stages.has("failed")))groups.push(key("failed"));
+ return groups.join("");
 }
 
 function profileDuration(seconds){
@@ -849,7 +875,7 @@ function drawProfileTrack(plot,entries,from,to){
    const centre=Math.max(labelWidth/2,Math.min(width-labelWidth/2,mid));
    const hidden=marks.slice(i+1).some(m=>m.left<=left&&m.right>=right);
    if(!hidden&&!labels.some(l=>Math.abs(l.centre-centre)<(l.width+labelWidth)/2)){
-    labels.push({centre,width:labelWidth,html:`<text class="profile-duration" x="${centre}" y="11" fill="${colour}">${duration}</text>`});
+    labels.push({centre,width:labelWidth,html:`<text class="profile-duration" x="${centre}" y="11">${duration}</text>`});
    }
   }
   const shape=a===b?`<circle cx="${left}" cy="20" r="3.2"/>`
@@ -868,9 +894,8 @@ function renderProfileTimeline(){
  purpose.value=purposes.includes(selected)?selected:"";
  const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start()+"T00:00:00Z")/1000;
  const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
- const {lanes,stages,from,to,triggers,runs}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[]);
- $("profile-legend").innerHTML=Object.entries(profileStages).filter(([stage])=>stages.has(stage)).map(([stage,label])=>
-  `<span><i class="key" style="background:var(--${stage})"></i>${label}</span>`).join("");
+ const {lanes,stagesByPurpose,from,to,triggers,runs}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[]);
+ $("profile-legend").innerHTML=profileCommandLegend(stagesByPurpose);
  $("profile-trigger-legend").innerHTML=Object.entries(profileTriggers).map(([kind,label])=>`<span><i class="trigger-key ${kind}"></i>${label}</span>`).join("");
  const times=$("profile-trigger-times");
  times.hidden=!triggers.length;
@@ -893,7 +918,7 @@ function renderProfileTimeline(){
   <div class="profile-axis"><span class="profile-utc">Executor runs</span><div class="profile-executors" role="img" aria-label="Recorded executor runs">${executorBars}</div></div>
   ${lanes.map(({profile,tracks})=>`<div class="profile-group">
    <span class="profile-name">${esc(profile.name)}</span>
-   <div>${tracks.map(({purpose:p})=>`<div class="profile-row"><span class="profile-purpose">${esc(p)}</span><svg class="profile-plot" role="img" aria-label="${esc(profile.name+" · "+p)}"></svg></div>`).join("")}</div>
+   <div>${tracks.map(({purpose:p})=>`<div class="profile-row" style="--command:${profileCommandColour(p)}"><span class="profile-purpose">${esc(p)}</span><svg class="profile-plot" role="img" aria-label="${esc(profile.name+" · "+p)}"></svg></div>`).join("")}</div>
   </div>`).join("")}</div>`;
  const scale=target.querySelector(".profile-scale");
  scale.innerHTML=profileAxis(from,to,scale.clientWidth);
