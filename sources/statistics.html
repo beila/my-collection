@@ -67,9 +67,9 @@
  --deferred:color-mix(in srgb,var(--command) 82%,#aaa);--skipped:color-mix(in srgb,var(--command) 78%,#666);
  --unknown:color-mix(in srgb,var(--command) 76%,#444)
 }
-#profile-legend{margin:0 0 12px}
+#profile-legend{display:grid;gap:6px;margin:0 0 12px}
 #profile-legend .key{width:15px;height:5px;border-radius:1px;vertical-align:middle}
-.profile-command-key{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:0 7px}
+.profile-legend-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 #profile-trigger-legend{margin:0 0 12px}.trigger-key{display:inline-block;height:13px;vertical-align:middle;margin:0 7px}
 .screen-unlock{--marker:#625e59;--stroke:dashed}.acquisition-cli{--marker:#8844a1;--stroke:solid}.service-start{--marker:#324c85;--stroke:dotted}.graphical-login{--marker:#247873;--stroke:double}.auth-recovery{--marker:#a55224;--stroke:dashed}
 .trigger-key,.profile-markers i{border-left:2px var(--stroke) var(--marker)}.graphical-login.trigger-key,.profile-markers .graphical-login{border-left-width:3px}
@@ -828,16 +828,19 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
 }
 
 function profileCommandLegend(stagesByPurpose){
- const key=(stage,label=profileStages[stage])=>`<span><i class="key" style="background:var(--${stage})"></i>${label}</span>`;
+ const purposes=[...stagesByPurpose.keys()].sort(comparePurposes);
  const groups=[];
- for(const purpose of [...stagesByPurpose.keys()].sort(comparePurposes)){
-  const seen=stagesByPurpose.get(purpose), shared=seen.has("queued")&&seen.has("succeeded");
-  const keys=Object.keys(profileStages)
-   .filter(s=>seen.has(s)&&s!=="failed"&&!(shared&&s==="succeeded"))
-   .map(s=>key(s,shared&&s==="queued"?"Queued / Succeeded":profileStages[s]));
-  if(keys.length)groups.push(`<span class="profile-command-key" style="--command:${profileCommandColour(purpose)}"><strong>${esc(purpose)}</strong>${keys.join("")}</span>`);
+ for(const [stage,label] of Object.entries(profileStages)){
+  if(stage==="succeeded"||stage==="failed")continue;
+  const commands=purposes.filter(p=>{
+   const seen=stagesByPurpose.get(p);
+   return seen.has(stage)||(stage==="queued"&&seen.has("succeeded"));
+  });
+  if(!commands.length)continue;
+  const keys=commands.map(p=>`<span class="profile-command-key" style="--command:${profileCommandColour(p)}"><i class="key" style="background:var(--${stage})"></i>${esc(p)}</span>`);
+  groups.push(`<div class="profile-legend-row"><strong>${stage==="queued"?"Queued / Succeeded":label}</strong>${keys.join("")}</div>`);
  }
- if([...stagesByPurpose.values()].some(stages=>stages.has("failed")))groups.push(key("failed"));
+ if(purposes.some(p=>stagesByPurpose.get(p).has("failed")))groups.push('<div><i class="key" style="background:var(--failed)"></i>Failed (all commands)</div>');
  return groups.join("");
 }
 
