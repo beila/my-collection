@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T00:17:27.673321+00:00",
+  "generated_at": "2026-12-01T00:39:02.778308+00:00",
   "sources": [
     {
       "id": "frequent:bluesky-capcold",
@@ -13,7 +13,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:19.197605+00:00",
+      "cached_at": "2026-12-01T00:17:35.780506+00:00",
       "url": "https://bsky.app/profile/capcold.bsky.social",
       "error": "",
       "previews": [
@@ -55,7 +55,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:22.268758+00:00",
+      "cached_at": "2026-12-01T00:17:38.881519+00:00",
       "url": "https://coffeepot.me/rss",
       "error": "",
       "previews": [
@@ -95,7 +95,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-01T00:08:23.940333+00:00",
+      "cached_at": "2026-12-01T00:17:40.384450+00:00",
       "url": "https://kill-the-newsletter.com/feeds/j50w0hwaltovoqbe.xml",
       "error": "",
       "previews": [
@@ -135,7 +135,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-01T00:08:24.429198+00:00",
+      "cached_at": "2026-12-01T00:17:40.928983+00:00",
       "url": "https://kill-the-newsletter.com/feeds/x65bw2k2if80qbp6jk0n.xml",
       "error": "",
       "previews": [
@@ -177,7 +177,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:25.292492+00:00",
+      "cached_at": "2026-12-01T00:17:41.693314+00:00",
       "url": "https://kill-the-newsletter.com/feeds/la1dwxu6ovmqf6gn.xml",
       "error": "",
       "previews": [
@@ -219,10 +219,18 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:25.743736+00:00",
+      "cached_at": "2026-12-01T00:17:42.347322+00:00",
       "url": "https://blog.outsider.ne.kr/atom",
       "error": "",
       "previews": [
+        {
+          "title": "기술 뉴스 #307 : 2026-12-01",
+          "published": "2026-12-01T09:02:06+09:00",
+          "summary": "그 밖의 개발 관련 Building always-on agents : 상태를 유지하고 선제적으로 활동하는 Always-on 에이전트가 관심을 모으면서 Anthropic이 그 구조를 설명한 글이다. Always-on 에이전트는 평소에는 잠들어 있다가 주기적으로 깨어나 작업을 실행한다. 이 아키텍처에는 이벤트 인박스, 타이머, 메모리, 권한, 아웃박스라는 5가지 핵심 구성 요소가 있다.(영어) 이벤트 인박스는 이벤트를 인박스에 보관해 두고 워커가 이를 가져가게 한다. 타이머는 에이전트가 스스로 설정한 시간이나 반복되는 작업을 위해 시점을 지정하고 이에 따라 작업을 수행한다. 메모리는 여러 실행에 걸쳐 연속성을 유지하는 데 쓰인다. 에이전트가 다시 찾아볼 수 없는 내용만 별도 저장소에 기록해야 한다. 권한 관리는 에이전트가 안전하게 동작하는 데 중…",
+          "author": "Outsider",
+          "origin": "Cached feed",
+          "url": "https://blog.outsider.ne.kr/1821"
+        },
         {
           "title": "[Side Project] PodTrans: 영어 팟캐스트를 한국어로 듣기",
           "published": "2026-11-29T17:46:03+09:00",
@@ -238,14 +246,6 @@
           "author": "Outsider",
           "origin": "Cached feed",
           "url": "https://blog.outsider.ne.kr/1819"
-        },
-        {
-          "title": "Mac GPU와 Kubernetes로 LLM 운영 기초 살펴보기",
-          "published": "2026-11-15T17:51:11+09:00",
-          "summary": "로컬 LLM을 띄울 장비도 없고 사실 관심도 크진 않지만, 인프라 입장에서도 GPU 운영이 점점 중요해지고 있다. 그래서 GPU를 사용한 LLM 운영을 어느 정도 알 필요가 있었다. 실제로 운영한다면 LLM 모델의 성능도 중요하겠지만 나는 LLM 인프라 운영을 좀 배워보고 싶었기에 모델의 성능은 별로 중요하지 않았다. 이는 로컬 LLM을 돌리기 위한 구성이 아니라 간단한 로컬 구성을 통해 실제로 Kubernetes 클러스터에서 LLM을 운영할 때 어떻게 동작하고 어떤 부분을 고려해야 하는지 전체 흐름을 이해하기 위함이다 . LLM 모델 운영을 위한 구성 LLM 모델을 띄우기 위해 간단히 Kubernetes 환경을 구성했다. 로컬 Mac 환경이지만 최대한 현실에 가깝게 Kubernetes 클러스터에서 운영하기 위해 kiac 이라는 프로젝트를 운…",
-          "author": "Outsider",
-          "origin": "Cached feed",
-          "url": "https://blog.outsider.ne.kr/1818"
         }
       ]
     },
@@ -261,7 +261,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:27.624724+00:00",
+      "cached_at": "2026-12-01T00:17:44.225310+00:00",
       "url": "http://feeds.feedburner.com/Economic_View",
       "error": "",
       "previews": [
@@ -303,7 +303,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:28.129721+00:00",
+      "cached_at": "2026-12-01T00:17:44.755307+00:00",
       "url": "https://fenews.substack.com/feed",
       "error": "",
       "previews": [
@@ -345,7 +345,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:28.786717+00:00",
+      "cached_at": "2026-12-01T00:17:45.421303+00:00",
       "url": "https://unchartedterritories.tomaspueyo.com/feed",
       "error": "",
       "previews": [
@@ -387,7 +387,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:29.563712+00:00",
+      "cached_at": "2026-12-01T00:17:46.234298+00:00",
       "url": "https://blog.instapaper.com/rss",
       "error": "",
       "previews": [
@@ -429,7 +429,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:29.971134+00:00",
+      "cached_at": "2026-12-01T00:17:46.738570+00:00",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbbQalJ4OaC0oQ0AqRaOJ9g",
       "error": "",
       "previews": [
@@ -471,7 +471,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:08:30.662705+00:00",
+      "cached_at": "2026-12-01T00:17:47.375291+00:00",
       "url": "https://podcasts.files.bbci.co.uk/p02pc9zn.rss",
       "error": "",
       "previews": [
@@ -555,7 +555,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:13.841433+00:00",
+      "cached_at": "2026-12-01T00:18:14.745127+00:00",
       "url": "https://hnrss.org/newest?points=1000",
       "error": "",
       "previews": [
@@ -597,7 +597,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:14.543428+00:00",
+      "cached_at": "2026-12-01T00:18:15.722121+00:00",
       "url": "https://haskellweekly.news/newsletter.atom",
       "error": "",
       "previews": [
@@ -639,7 +639,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:17.138152+00:00",
+      "cached_at": "2026-12-01T00:18:18.742103+00:00",
       "url": "https://sovidence.tistory.com/rss",
       "error": "",
       "previews": [
@@ -681,7 +681,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:18.046407+00:00",
+      "cached_at": "2026-12-01T00:18:19.738097+00:00",
       "url": "https://ciechanow.ski/atom.xml",
       "error": "",
       "previews": [
@@ -715,7 +715,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:18.382404+00:00",
+      "cached_at": "2026-12-01T00:18:19.982096+00:00",
       "url": "https://blog.ploeh.dk/rss.xml",
       "error": "",
       "previews": [
@@ -757,7 +757,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:19.243399+00:00",
+      "cached_at": "2026-12-01T00:18:20.865091+00:00",
       "url": "https://www.stephendiehl.com/feed.xml",
       "error": "",
       "previews": [
@@ -799,7 +799,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:22.963376+00:00",
+      "cached_at": "2026-12-01T00:18:24.637068+00:00",
       "url": "https://registerspill.thorstenball.com/feed",
       "error": "",
       "previews": [
@@ -841,7 +841,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:23.749371+00:00",
+      "cached_at": "2026-12-01T00:18:25.647062+00:00",
       "url": "https://meetingcpp.com/feed.xml",
       "error": "",
       "previews": [
@@ -883,7 +883,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:26.304534+00:00",
+      "cached_at": "2026-12-01T00:18:28.356194+00:00",
       "url": "https://rss.blog.naver.com/xqon1.xml",
       "error": "",
       "previews": [
@@ -925,7 +925,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:29.278042+00:00",
+      "cached_at": "2026-12-01T00:18:31.884025+00:00",
       "url": "https://rss.blog.naver.com/pamina7776.xml",
       "error": "",
       "previews": [
@@ -967,7 +967,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:32.261529+00:00",
+      "cached_at": "2026-12-01T00:18:34.967999+00:00",
       "url": "https://rss.blog.naver.com/indizio.xml",
       "error": "",
       "previews": [
@@ -1009,7 +1009,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:34.818624+00:00",
+      "cached_at": "2026-12-01T00:18:37.722488+00:00",
       "url": "https://rss.diffbot.com/rss?url=https://www.joongang.co.kr/series/11656",
       "error": "",
       "previews": [
@@ -1051,7 +1051,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:35.771599+00:00",
+      "cached_at": "2026-12-01T00:18:38.415817+00:00",
       "url": "https://www.bbc.co.uk/news/topics/cpml2v678pxt",
       "error": "",
       "previews": [
@@ -1093,7 +1093,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:37.411285+00:00",
+      "cached_at": "2026-12-01T00:18:39.174981+00:00",
       "url": "https://slownews.kr/feed",
       "error": "",
       "previews": [
@@ -1135,7 +1135,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-01T00:09:38.085405+00:00",
+      "cached_at": "2026-12-01T00:18:39.829977+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
@@ -1175,7 +1175,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-01T00:09:38.527633+00:00",
+      "cached_at": "2026-12-01T00:18:40.316481+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
@@ -1304,7 +1304,7 @@
         "🗞️"
       ],
       "cached_at": "2026-12-01T00:09:39.547272+00:00",
-      "next_in_rotation": true,
+      "next_in_rotation": false,
       "url": "https://researchbuzz.me/feed/",
       "error": "",
       "previews": [
@@ -1347,7 +1347,7 @@
         "🗞️"
       ],
       "cached_at": "2026-11-04T00:07:33.687527+00:00",
-      "next_in_rotation": false,
+      "next_in_rotation": true,
       "url": "https://kill-the-newsletter.com/feeds/bcbdcrii8gx5ef8u.xml",
       "error": "",
       "previews": [
