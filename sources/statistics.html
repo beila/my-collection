@@ -77,6 +77,7 @@
 #profile-navigation{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
 #profile-navigation[hidden]{display:none}
 #profile-navigation button{font-size:12px;min-height:36px;padding:4px 10px}
+#profile-navigation button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--tint)}
 #profile-navigation button:disabled{opacity:.45;cursor:default}
 #profile-span{margin-inline-start:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 #profile-chart{--name-width:clamp(96px,14vw,150px);--purpose-width:112px;--gap:10px;--label-width:calc(var(--name-width) + var(--gap) + var(--purpose-width));background:var(--panel);padding:6px 10px;position:relative}
@@ -138,6 +139,7 @@
   <p class="caption">Queued and Succeeded share each command’s colour. A circle marks the finish of a request. Small circles on a List posts line mark its scroll results. Red marks a failure. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
   <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
+   <button type="button" id="profile-last-24h" aria-pressed="false">Last 24 hours</button><button type="button" id="profile-last-4h" aria-pressed="false">Last 4 hours</button>
    <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
    <button type="button" id="profile-earlier">Earlier</button><button type="button" id="profile-later">Later</button>
    <button type="button" id="profile-fit">Fit activity</button><output id="profile-span"></output>
@@ -794,7 +796,7 @@ function clampProfileZoom(bounds,zoom){
  return {from:zoom.from,to:zoom.from+span};
 }
 
-function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[],zoom=null){
+function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[],zoom=null,hours=0){
  let from=Infinity,to=-Infinity;
  const groups=[];
  for(const profile of profiles){
@@ -818,7 +820,9 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  for(const r of runs){
   from=Math.min(from,Math.max(left,r.started));to=Math.max(to,Math.min(right,r.finished??r.started));
  }
- const bounds={from,to}, range=clampProfileZoom(bounds,zoom), view=range??bounds;
+ const recent=hours?{from:Math.max(begin,end-hours*3600),to:end}:null;
+ const bounds=recent?{from:Math.min(from,recent.from),to:end}:{from,to};
+ const range=clampProfileZoom(bounds,zoom??recent), view=range??bounds;
  const overlaps=(a,b)=>b>=view.from&&a<=view.to;
  const lanes=[],stagesByPurpose=new Map();
  let finishCount=0;
@@ -951,7 +955,7 @@ function drawProfileTrack(plot,entries,from,to){
  plot.innerHTML=shapes+results+labels.map(l=>l.html).join("");
 }
 
-let profileBounds=null,profileZoom=null;
+let profileView=null,profileNavigation={};
 
 function renderProfileTimeline(){
  const target=$("profile-chart"), purpose=$("profile-purpose");
@@ -961,11 +965,14 @@ function renderProfileTimeline(){
  purpose.value=purposes.includes(selected)?selected:"";
  const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start()+"T00:00:00Z")/1000;
  const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
- const {lanes,stagesByPurpose,finishCount,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[],profileZoom);
- profileBounds=bounds;profileZoom=zoom;
- $("profile-navigation").hidden=!(bounds.to>bounds.from);
+ const {hours,range}=profileNavigation;
+ const {lanes,stagesByPurpose,finishCount,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[],range,hours);
+ profileView={from,to};
+ $("profile-navigation").hidden=false;
+ for(const h of [24,4])$("profile-last-"+h+"h").setAttribute("aria-pressed",String(hours===h&&!range));
  $("profile-zoom-in").disabled=Math.round((to-from)*1000)<=1;
- $("profile-zoom-out").disabled=$("profile-fit").disabled=!zoom;
+ $("profile-zoom-out").disabled=!zoom;
+ $("profile-fit").disabled=!hours&&!zoom;
  $("profile-earlier").disabled=from<=bounds.from;
  $("profile-later").disabled=to>=bounds.to;
  $("profile-span").textContent=Number.isFinite(from)?profileDuration(to-from)+" in view":"";
@@ -1008,30 +1015,30 @@ function renderProfileTimeline(){
 }
 function bindProfileNavigation(){
  const chart=$("profile-chart");
- const show=range=>{profileZoom=range;renderProfileTimeline();};
- const view=()=>profileZoom??profileBounds;
+ const show=(range,hours=profileNavigation.hours)=>{profileNavigation={range,hours};renderProfileTimeline();};
+ for(const h of [24,4])$("profile-last-"+h+"h").onclick=()=>show(null,h);
  const pan=direction=>{
-  const {from,to}=view(),offset=direction*(to-from)/2;
+  const {from,to}=profileView,offset=direction*(to-from)/2;
   show({from:from+offset,to:to+offset});
  };
  $("profile-zoom-in").onclick=()=>{
-  const {from,to}=view();
+  const {from,to}=profileView;
   show({from:to-Math.max(.001,(to-from)/2),to});
  };
  $("profile-zoom-out").onclick=()=>{
-  const {from,to}=view(),margin=(to-from)/2;
+  const {from,to}=profileView,margin=(to-from)/2;
   show({from:from-margin,to:to+margin});
  };
  $("profile-earlier").onclick=()=>pan(-1);
  $("profile-later").onclick=()=>pan(1);
- $("profile-fit").onclick=()=>show(null);
+ $("profile-fit").onclick=()=>show(null,0);
 
  let drag=null;
  chart.addEventListener("pointerdown",e=>{
   if(!e.isPrimary||e.button!==0||$("profile-zoom-in").disabled||!e.target.closest(".profile-scale,.profile-executors,.profile-plot"))return;
   const scale=chart.querySelector(".profile-scale"),rect=scale.getBoundingClientRect();
   if(!rect.width||e.clientX<rect.left||e.clientX>rect.right)return;
-  drag={id:e.pointerId,start:e.clientX,scale,rect,view:view()};
+  drag={id:e.pointerId,start:e.clientX,scale,rect,view:profileView};
   chart.setPointerCapture(e.pointerId);
  });
  const endX=x=>Math.max(drag.rect.left,Math.min(x,drag.rect.right));
@@ -1171,10 +1178,10 @@ async function refresh(){
  }catch(error){$("error").textContent=error.message;}finally{fetching=false;$("refresh").disabled=false;}
 }
 bindProfileNavigation();
-$("period").addEventListener("change",()=>{profileZoom=null;if(data)render();});
+$("period").addEventListener("change",()=>{profileNavigation={};if(data)render();});
 ["interval","group","destination","source","measure","sort","kindle-measure","access-measure","access-backblaze-kind","access-agents-agent"].forEach(id=>$(id).addEventListener("change",()=>data&&render()));
 $("pages-size-measure").addEventListener("change",renderCollection);
-$("profile-purpose").addEventListener("change",()=>{profileZoom=null;if(data)renderProfileTimeline();});
+$("profile-purpose").addEventListener("change",()=>{profileNavigation={};if(data)renderProfileTimeline();});
 $("pages-size").addEventListener("toggle",()=>{if($("pages-size").open)renderCollection()});
 $("search").addEventListener("input",()=>data&&render());$("clear").onclick=()=>{$("search").value="";if(data)render();$("search").focus();};
 $("reset").onclick=()=>{$("source").value="";$("destination").value="";$("search").value="";if(data)render();};
