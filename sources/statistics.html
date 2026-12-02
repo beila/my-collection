@@ -139,13 +139,13 @@
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
   <p class="caption">A red × marks a failed request. Other finishes use a circle. Smaller marks on a List posts row show scroll results. History fetches have their own “Fetch post · history” row. Queued and Succeeded share each command’s colour. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
+  <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-last-24h" aria-pressed="false">Last 24 hours</button><button type="button" id="profile-last-4h" aria-pressed="false">Last 4 hours</button>
    <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
    <button type="button" id="profile-earlier">Earlier</button><button type="button" id="profile-later">Later</button>
    <button type="button" id="profile-fit">Fit activity</button><output id="profile-span"></output>
   </div>
-  <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div>
   <div id="profile-chart"></div>
   <p class="readout" id="profile-coverage"></p>
   <details id="profile-trigger-times" hidden><summary>Trigger times (UTC)</summary><ul></ul></details>
