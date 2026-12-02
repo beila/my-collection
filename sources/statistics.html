@@ -60,7 +60,7 @@
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
-#facebook-profile-timeline{--failed:#bc3848}
+#facebook-profile-timeline{--failed:#c10657}
 .profile-row,.profile-command-key{
  --queued:var(--command);--succeeded:var(--command);
  --running:color-mix(in srgb,var(--command) 87%,white);--continued:color-mix(in srgb,var(--command) 72%,black);
@@ -138,7 +138,7 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">A red × marks a failed request. Other finishes use a circle. Smaller marks on a List posts row show scroll results. History fetches have their own “Fetch post · history” row. Queued and Succeeded share each command’s colour. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
+  <p class="caption">A raspberry × marks a failed request. Other finishes use a circle. Smaller marks on a List posts row show scroll results. History fetches have their own “Fetch post · history” row. Queued and Succeeded share each command’s colour. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-last-24h" aria-pressed="false">Last 24 hours</button><button type="button" id="profile-last-4h" aria-pressed="false">Last 4 hours</button>
    <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
@@ -749,9 +749,9 @@ function renderKindle(){
 }
 const profileStages = {queued:"Queued",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
 const profileCommandColours = new Map([
- ["List posts","#326aa2"],["List posts · Cypher","#4e08f6"],["Scroll","#164016"],
- ["Fetch post","#828200"],["Fetch post · Cypher","#080894"],["Fetch post · history","#6c6cfc"],
- ["Fetch linked post","#24084e"],["Fetch note","#944e6a"]
+ ["List posts","#20887c"],["List posts · Cypher","#120e4e"],["Scroll","#1e4329"],
+ ["Fetch post","#9c780d"],["Fetch post · Cypher","#893410"],["Fetch post · history","#6d168d"],
+ ["Fetch linked post","#6e74c4"],["Fetch note","#240f16"]
 ]);
 const profileTriggers = {"screen-unlock":"Screen unlock","acquisition-cli":"Acquisition CLI","service-start":"systemctl start","graphical-login":"Graphical login","auth-recovery":"bootstrap-auth"};
 
