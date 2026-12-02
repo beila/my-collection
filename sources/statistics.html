@@ -60,7 +60,7 @@
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
-#facebook-profile-timeline{--failed:#be1640}
+#facebook-profile-timeline{--failed:#bc3848}
 .profile-row,.profile-command-key{
  --queued:var(--command);--succeeded:var(--command);
  --running:color-mix(in srgb,var(--command) 87%,white);--continued:color-mix(in srgb,var(--command) 72%,black);
@@ -70,6 +70,7 @@
 #profile-legend{display:grid;gap:6px;margin:0 0 12px}
 #profile-legend .key{width:15px;height:5px;border-radius:1px;vertical-align:middle}
 #profile-legend .scroll-key{width:7px;height:7px;border-radius:50%}
+#profile-legend .failure-key{width:12px;height:12px;margin-right:6px;vertical-align:middle}
 .profile-legend-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 #profile-trigger-legend{margin:0 0 12px}.trigger-key{display:inline-block;height:13px;vertical-align:middle;margin:0 7px}
 .screen-unlock{--marker:#625e59;--stroke:dashed}.acquisition-cli{--marker:#8844a1;--stroke:solid}.service-start{--marker:#324c85;--stroke:dotted}.graphical-login{--marker:#247873;--stroke:double}.auth-recovery{--marker:#a55224;--stroke:dashed}
@@ -106,6 +107,7 @@
 .profile-plot{display:block;width:calc(100% - 8px);height:29px;overflow:visible}
 .profile-duration{font:10px "Trebuchet MS",sans-serif;fill:var(--muted);pointer-events:none;text-anchor:middle}
 .profile-result{stroke:var(--panel);stroke-width:3px;paint-order:stroke}
+.profile-failure{stroke-linejoin:round}
 @media(max-width:600px){
  #profile-chart{--purpose-width:92px;--label-width:var(--purpose-width);--gap:5px;padding:6px 4px}
  .profile-group{display:block}.profile-name{padding-bottom:1px}.profile-purpose{padding-left:6px}
@@ -136,7 +138,7 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">Queued and Succeeded share each command’s colour. A circle marks the finish of a request. Small circles on a List posts line mark its scroll results. Red marks a failure. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
+  <p class="caption">A red × marks a failed request. Other finishes use a circle. Smaller marks on a List posts row show scroll results. History fetches have their own “Fetch post · history” row. Queued and Succeeded share each command’s colour. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
   <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-last-24h" aria-pressed="false">Last 24 hours</button><button type="button" id="profile-last-4h" aria-pressed="false">Last 4 hours</button>
@@ -748,7 +750,7 @@ function renderKindle(){
 const profileStages = {queued:"Queued",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
 const profileCommandColours = new Map([
  ["List posts","#326aa2"],["List posts · Cypher","#4e08f6"],["Scroll","#164016"],
- ["Fetch post","#828200"],["Fetch post · Cypher","#080894"],["Fetch post · history","#be24da"],
+ ["Fetch post","#828200"],["Fetch post · Cypher","#080894"],["Fetch post · history","#6c6cfc"],
  ["Fetch linked post","#24084e"],["Fetch note","#944e6a"]
 ]);
 const profileTriggers = {"screen-unlock":"Screen unlock","acquisition-cli":"Acquisition CLI","service-start":"systemctl start","graphical-login":"Graphical login","auth-recovery":"bootstrap-auth"};
@@ -846,6 +848,11 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
   triggers:triggers.filter(e=>overlaps(e.at,e.at)),runs:runs.filter(r=>overlaps(r.started,r.finished??r.started))};
 }
 
+function profileFailureMark(x,y,scale,title=""){
+ const cross="M -4.5 -2.5 L -2.5 -4.5 0 -2 2.5 -4.5 4.5 -2.5 2 0 4.5 2.5 2.5 4.5 0 2 -2.5 4.5 -4.5 2.5 -2 0 Z";
+ return `<path class="profile-result profile-failure" transform="translate(${x} ${y}) scale(${scale})" d="${cross}" fill="var(--failed)">${title?`<title>${esc(title)}</title>`:""}</path>`;
+}
+
 function profileCommandLegend(stagesByPurpose){
  const purposes=[...stagesByPurpose.keys()].filter(p=>p!=="Scroll").sort(comparePurposes);
  const groups=[];
@@ -860,7 +867,7 @@ function profileCommandLegend(stagesByPurpose){
   groups.push(`<div class="profile-legend-row"><strong>${stage==="queued"?"Queued / Succeeded":label}</strong>${keys.join("")}</div>`);
  }
  if(stagesByPurpose.get("Scroll")?.has("succeeded"))groups.push(`<div><i class="key scroll-key" style="background:${profileCommandColour("Scroll")}"></i>Scroll succeeded</div>`);
- if([...stagesByPurpose.values()].some(stages=>stages.has("failed")))groups.push('<div><i class="key" style="background:var(--failed)"></i>Failed (all commands)</div>');
+ if([...stagesByPurpose.values()].some(stages=>stages.has("failed")))groups.push(`<div><svg class="failure-key" viewBox="-6 -6 12 12" aria-hidden="true">${profileFailureMark(0,0,1)}</svg>Failed (all commands)</div>`);
  return groups.join("");
 }
 
@@ -949,6 +956,7 @@ function drawProfileTrack(plot,entries,from,to){
   .map(({index,stage,scroll,to:b,right})=>{
    const {purpose,started}=entries[index].request;
    const title=`${purpose} · ${profileStages[stage]} · Finished ${profileStamp(b)} UTC${Number.isFinite(started)&&started<b?" · "+profileDuration(b-started):""}`;
+   if(stage==="failed")return profileFailureMark(right,20,scroll?2/3:1,title);
    const fill=scroll&&stage==="succeeded"?profileCommandColour("Scroll"):`var(--${stage})`;
    return `<circle class="profile-result" cx="${right}" cy="20" r="${scroll?3:4.5}"${scroll?' style="stroke-width:1px"':""} fill="${fill}"><title>${esc(title)}</title></circle>`;
   }).join("");
