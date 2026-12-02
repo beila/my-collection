@@ -107,9 +107,47 @@ def verify_exclusions(repo: Path, site: Path) -> None:
             raise TestFailure("A selected legacy image remains in the Pages artifact")
 
 
+def wait_for_page_images(browser, relative: str, expected: list[str]) -> None:
+    from selenium.common.exceptions import TimeoutException
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    unresolved = []
+
+    def finished(driver):
+        nonlocal unresolved
+        unresolved = driver.execute_script(
+            """
+            return [...document.images].flatMap(image => {
+              const url = image.currentSrc.split('#')[0];
+              if (!arguments[0].includes(url) || (image.complete && image.naturalWidth > 0)) return [];
+              return [[url, image.complete]];
+            });
+            """,
+            expected,
+        )
+        return all(complete for _, complete in unresolved)
+
+    try:
+        WebDriverWait(browser, 45).until(finished)
+    except TimeoutException:
+        if not unresolved:
+            raise
+    if unresolved:
+        responses = {}
+        for entry in browser.get_log("performance"):
+            message = json.loads(entry["message"])["message"]
+            if message["method"] == "Network.responseReceived":
+                response = message["params"]["response"]
+                responses[response["url"]] = f"HTTP {response['status']}"
+        failures = ", ".join(
+            f"{url} ({responses.get(url, 'no HTTP response recorded')})"
+            for url in dict.fromkeys(url for url, _ in unresolved)
+        )
+        raise TestFailure(f"Chrome could not render images in {relative}: {failures}")
+
+
 def verify_browser(plan: dict, images: dict, base: str, output: Path) -> list[dict]:
     from selenium import webdriver
-    from selenium.webdriver.support.ui import WebDriverWait
 
     options = webdriver.ChromeOptions()
     options.add_argument("--headless=new")
@@ -136,16 +174,7 @@ def verify_browser(plan: dict, images: dict, base: str, output: Path) -> list[di
             for position in range(0, int(height), 800):
                 browser.execute_script("scrollTo(0,arguments[0])", position)
             expected = [images[key]["url"] for key in document["images"]]
-            WebDriverWait(browser, 45).until(
-                lambda driver, expected=expected: driver.execute_script(
-                    """
-                    return [...document.images].filter(image =>
-                      arguments[0].includes(image.currentSrc.split('#')[0]))
-                      .every(image => image.complete && image.naturalWidth > 0);
-                    """,
-                    expected,
-                )
-            )
+            wait_for_page_images(browser, relative, expected)
             decoded = browser.execute_async_script(
                 """
                 const finish = arguments[arguments.length - 1];
