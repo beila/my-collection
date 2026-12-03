@@ -41,21 +41,12 @@
 .ridge-label{fill:#eef0d8;font-size:13px}.ridge-name{font-size:15px;font-weight:600}
 .ridge-count{fill:var(--ridge-size);font-size:14px}.ridge-size{fill:var(--ridge-size)}
 .ridge-headings text{fill:#bbd0c7;font-size:13px;font-weight:600}
-.ridge-keys{display:flex;align-items:center;flex-wrap:wrap;gap:8px 32px;border-top:1px solid #466061;margin-top:10px;padding-top:9px;font-size:13px}
-.ridge-key{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
-.ridge-key strong{font-weight:600}.ridge-key span{display:inline-flex;align-items:center;gap:5px}
-.ridge-rise-key,.ridge-rise-key span{align-items:flex-end}.ridge-rise-key strong{align-self:center}
-.ridge-rise-key svg{width:34px;flex:none}
-.ridge-size-key i{display:inline-block;flex:none;border-radius:50%;background:var(--ridge-size)}
-.ridge-layout .figure-key{color:#c6d9cf;margin:6px 0 0}
 @media(max-width:660px){
  .folder-tools{gap:7px 12px}.folder-tools .date-control{margin-left:0;flex-basis:100%;grid-template-columns:92px minmax(100px,1fr)}
  .cloud-layout{grid-template-columns:1fr;gap:0;padding:12px 15px}.folder-figure .cloud-graphic{height:208px}
  .folder-figure .history-line{max-height:105px;margin:0}.focus-number{font-size:28px}
  .ridge-layout{padding:10px 8px}.ridge-label,.ridge-headings text{font-size:12px}.ridge-name{font-size:14px}.ridge-count{font-size:13px}
- .ridge-key{column-gap:8px}.ridge-keys{font-size:12px}
 }
-@media(max-width:450px){.ridge-keys{gap:12px}.ridge-key{flex-basis:100%}.ridge-key strong{flex-basis:100%}}
 .chart .axis-title{font-size:12px;font-weight:600}
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
@@ -115,7 +106,7 @@
 </style>
 </head>
 <body>
-<header><h1>Instapaper operations</h1><nav aria-label="Pages"><a href="./index.html">Sources</a><strong aria-current="page">Statistics</strong><button id="refresh" type="button">Refresh ↻</button></nav></header>
+<header><h1>Instapaper operations</h1><nav aria-label="Pages"><a id="sources-link" href="./index.html">Sources</a><strong aria-current="page">Statistics</strong><button id="refresh" type="button">Refresh ↻</button></nav></header>
 <main>
 <p class="intro">External accesses, saved bookmarks, and delivered articles over time. Counts come from recorded activity in this automation.</p>
 <p id="sync" class="sync" role="status">Loading recorded activity…</p>
@@ -454,19 +445,6 @@ function renderCloud(rows, at, pack, folder) {
 function ridgeSizeRadius(count) {
   return count > 0 ? 2.5 + 3 * Math.log10(count) : 0;
 }
-function ridgeKeys(riseHeight) {
-  const rises = [1, 10, 100].map(change => {
-    const top = 1, bottom = top + riseHeight(change);
-    const path = `M0 ${bottom} C8 ${bottom} 11 ${top} 17 ${top} S26 ${bottom} 34 ${bottom}`;
-    return `<span><svg aria-hidden="true" width="34" style="height:${bottom+1}px"><path d="${path} Z" fill="#88c6b3"/><path d="${path}" fill="none" stroke="#cee6cc"/></svg>+${num(change)}</span>`;
-  });
-  const examples = [[10, "10"], [100, "100"], [1000, "1k"], [10000, "10k"], [100000, "100k"]];
-  const marks = examples.map(([count, label]) => {
-    const diameter = 2 * ridgeSizeRadius(count);
-    return `<span><i aria-hidden="true" style="width:${diameter}px;height:${diameter}px"></i>${label}</span>`;
-  });
-  return `<div class="ridge-keys"><div class="ridge-key ridge-rise-key"><strong>Above period low</strong>${rises.join("")}</div><div class="ridge-key ridge-size-key" aria-label="Folder size in bookmarks on a logarithmic scale"><strong>Folder size</strong>${marks.join("")}</div></div>`;
-}
 function renderRidges(stage,rows,at,names,group) {
   const series=names.map(name=>{
     const values=rows.map(row=>observedCount(row,name)),known=values.filter(Number.isFinite);
@@ -491,7 +469,7 @@ function renderRidges(stage,rows,at,names,group) {
   const height = bottom + 29;
   const scrollTop=stage.querySelector(".ridge-scroll")?.scrollTop ?? 0;
   const scrollClass=selected.length>ridgeSwingLimit?"ridge-scroll ridge-scroll-many":"ridge-scroll";
-  stage.innerHTML=`<div class="ridge-layout"><div class="${scrollClass}"><svg class="ridge-landscape" style="height:${height}px" aria-label="Bookmark counts above each folder’s period low on a shared logarithmic scale, with total folder sizes on the selected date"></svg></div>${ridgeKeys(riseHeight)}<p class="figure-key">At the baseline the folder is at its period low. Each tenfold increase in total adds the same amount to a circle’s diameter. Gaps mark missing observations.</p></div>`;
+  stage.innerHTML=`<div class="ridge-layout"><div class="${scrollClass}"><svg class="ridge-landscape" style="height:${height}px" aria-label="Bookmark counts above each folder’s period low on a shared logarithmic scale, with total folder sizes on the selected date"></svg></div></div>`;
   const svg=stage.querySelector(".ridge-landscape"),w=svg.clientWidth;
   const compact=w<450,left=compact?128:154,right=24;
   const sizeX=20,labelX=44;
@@ -1170,18 +1148,40 @@ async function refreshCollection(){
  catch{collection=null;}
  renderCollection();
 }
+const localFile=window.location.protocol==="file:";
+if(localFile)document.title="Instapaper · Local statistics";
+function loadLocalScript(filename,version){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="./"+filename+"?v="+encodeURIComponent(version);
+  script.onload=()=>{script.remove();resolve();};
+  script.onerror=()=>{script.remove();reject(Error("Could not read "+filename));};
+  document.head.append(script);
+ });
+}
 async function refresh(){
- if(fetching)return;fetching=true;$("refresh").disabled=true;refreshCollection();
+ if(fetching)return;fetching=true;$("refresh").disabled=true;
  try{
-  const response=await fetch("./statistics.json",{cache:"no-store"});if(!response.ok)throw Error("Statistics snapshot is unavailable");
-  const next=await response.json();if(next.unavailable)throw Error("Operational history is unavailable in this snapshot.");if(!Array.isArray(next.sources)||!Array.isArray(next.activity))throw Error("Statistics snapshot is incomplete.");data=next;catalog=new Map(data.sources.map(s=>[s.id,s]));
+  let next;
+  if(localFile){
+   await loadLocalScript("statistics-version.js",Date.now());
+   if(data && data.generated_at===window.instapaperLocalVersion){$("error").textContent="";return;}
+   await loadLocalScript("statistics-data.js",window.instapaperLocalVersion);
+   const bundle=window.instapaperLocalData;
+   next=bundle.statistics;collection=bundle.collection;$("sources-link").href=bundle.sourcesUrl;
+  }else{
+   refreshCollection();
+   const response=await fetch("./statistics.json",{cache:"no-store"});if(!response.ok)throw Error("Statistics snapshot is unavailable");
+   next=await response.json();
+  }
+  if(next.unavailable)throw Error("Operational history is unavailable in this snapshot.");if(!Array.isArray(next.sources)||!Array.isArray(next.activity))throw Error("Statistics snapshot is incomplete.");data=next;catalog=new Map(data.sources.map(s=>[s.id,s]));
   if(firstLoad&&!data.activity.some(row=>row.metric==="checks"))$("measure").value="bookmarks";
   const previousSource=firstLoad?new URLSearchParams(location.search).get("source")||"":$("source").value, previousDestination=$("destination").value;
   $("source").innerHTML='<option value="">All sources</option>'+data.sources.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join("");
   $("source").value=catalog.has(previousSource)?previousSource:"";
   const destinations=[...new Set([...data.sources.flatMap(s=>[s.folder,s.collection]),...data.activity.filter(r=>["bookmarks","routed"].includes(r.metric)).map(r=>r.destination)].filter(Boolean).map(folder))].sort();
   $("destination").innerHTML='<option value="">All destinations</option>'+destinations.map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join("");$("destination").value=destinations.includes(previousDestination)?previousDestination:"";
-  $("sync").textContent="Snapshot "+new Date(data.generated_at).toLocaleString("en-GB",{timeZone:"UTC"})+" UTC · updates with page deployments";
+  $("sync").textContent="Snapshot "+new Date(data.generated_at).toLocaleString("en-GB",{timeZone:"UTC"})+" UTC · "+(localFile?"checks for local updates every minute":data.live?"Refresh reads local scheduler data":"updates with page deployments");
   $("error").textContent="";firstLoad=false;render();
  }catch(error){$("error").textContent=error.message;}finally{fetching=false;$("refresh").disabled=false;}
 }
@@ -1198,6 +1198,7 @@ $("kindle-history-link").onclick=()=>{$("kindle-history").open=true;};
 function revealDetails(){const target=$(location.hash.slice(1));if(target?.matches("details"))target.open=true;}
 window.addEventListener("hashchange",revealDetails);revealDetails();
 $("refresh").onclick=refresh;document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});refresh();
+if(localFile)setInterval(()=>{if(!document.hidden)refresh();},60000);
 let resizeFrame;window.addEventListener("resize",()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(data&&!data.unavailable)render();});});
 </script>
 </body>
