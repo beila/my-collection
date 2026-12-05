@@ -1,1 +1,25 @@
-{"schema_version": 1, "disabled": true}
+{
+  "schema_version": 2,
+  "phase": "switch",
+  "manifest_sha256": "40a0f46a94674d75041f71416985a3521294e9dbbd8450b456d57af29645508b",
+  "documents": {
+    "nasica-blog/101/index.html": {
+      "sha256": "cd0d05860d8c0419a0ddf61bf5265fb04f7d2cbf5acf19a1cfea991f53f4cbe8",
+      "images": [
+        "images/v1/7ffc8db4c3ba53c24b722f0533197488d3079e7d0da119017cc9b00adbed827b.jpg"
+      ]
+    }
+  },
+  "images": [
+    {
+      "object_key": "images/v1/7ffc8db4c3ba53c24b722f0533197488d3079e7d0da119017cc9b00adbed827b.jpg",
+      "sha256": "7ffc8db4c3ba53c24b722f0533197488d3079e7d0da119017cc9b00adbed827b",
+      "bytes": 115683,
+      "content_type": "image/jpeg",
+      "url": "https://f003.backblazeb2.com/file/my-collection-images/images/v1/7ffc8db4c3ba53c24b722f0533197488d3079e7d0da119017cc9b00adbed827b.jpg",
+      "sha1": "05d9644775a5eba6084b87c25ee7cea733fdbb9d"
+    }
+  ],
+  "budget_date": "2026-12-05",
+  "request_id": "8b360ae255e11f1c9b127bda8dc65dc60fea2334514e4b2d416e675cb0d5ae5d"
+}
