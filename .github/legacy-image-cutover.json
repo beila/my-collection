@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "phase": "switch",
+  "phase": "exclude",
   "manifest_sha256": "40a0f46a94674d75041f71416985a3521294e9dbbd8450b456d57af29645508b",
   "documents": {
     "nasica-blog/101/index.html": {
@@ -20,6 +20,9 @@
       "sha1": "05d9644775a5eba6084b87c25ee7cea733fdbb9d"
     }
   ],
-  "budget_date": "2026-12-05",
-  "request_id": "8b360ae255e11f1c9b127bda8dc65dc60fea2334514e4b2d416e675cb0d5ae5d"
+  "request_id": "6745092d8ab641bd117b6db73a00db6ce4d02582062cecd8281bf9155883601c",
+  "excluded_paths": [
+    "nasica-blog/101/images/01.jpg"
+  ],
+  "budget_date": "2026-12-05"
 }
