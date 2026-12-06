@@ -9,6 +9,8 @@ import hashlib
 import json
 import os
 import threading
+import time
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -249,6 +251,32 @@ def verify_image_head(opener, image: dict) -> dict:
     return headers
 
 
+def verify_image_heads(opener, images: dict, plan: dict) -> dict:
+    retry_available = plan.get("head_retry_reserved") is True
+    headers = {}
+    for image in images.values():
+        url = image["url"]
+        while True:
+            if plan["budget_date"] != datetime.now(UTC).date().isoformat():
+                raise TestFailure(
+                    "The cutover request has no allowance for this UTC day"
+                )
+            try:
+                headers[url] = verify_image_head(opener, image)
+                break
+            except urllib.error.HTTPError as error:
+                error.close()
+                if not retry_available or error.code not in {502, 503, 504}:
+                    raise TestFailure(f"HTTP {error.code} for {url}") from error
+                retry_available = False
+                print(
+                    f"HTTP {error.code} for {url}. Retrying the HEAD request.",
+                    flush=True,
+                )
+                time.sleep(2)
+    return headers
+
+
 def verify(repo: Path, site: Path, output: Path) -> dict:
     verify_exclusions(repo, site)
     plan = json.loads((repo / PLAN).read_text())
@@ -276,10 +304,7 @@ def verify(repo: Path, site: Path, output: Path) -> dict:
                 live_pages[relative] = digest
         if plan["schema_version"] == PLAN_VERSION:
             result["live_pages"] = live_pages
-            result["head_images"] = {
-                image["url"]: verify_image_head(opener, image)
-                for image in images.values()
-            }
+            result["head_images"] = verify_image_heads(opener, images, plan)
         else:
             result["pages"] = verify_browser(plan, images, PAGES_BASE, output)
     else:
