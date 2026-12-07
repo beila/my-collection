@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T00:19:41.197279+00:00",
+  "generated_at": "2026-12-07T00:31:12.703689+00:00",
   "sources": [
     {
       "id": "frequent:bluesky-capcold",
@@ -13,7 +13,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:24.504395+00:00",
+      "cached_at": "2026-12-07T00:19:47.936578+00:00",
       "url": "https://bsky.app/profile/capcold.bsky.social",
       "error": "",
       "previews": [
@@ -55,7 +55,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:27.998321+00:00",
+      "cached_at": "2026-12-07T00:19:50.974817+00:00",
       "url": "https://coffeepot.me/rss",
       "error": "",
       "previews": [
@@ -95,7 +95,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-07T00:06:29.964590+00:00",
+      "cached_at": "2026-12-07T00:19:52.891269+00:00",
       "url": "https://kill-the-newsletter.com/feeds/j50w0hwaltovoqbe.xml",
       "error": "",
       "previews": [
@@ -135,7 +135,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-07T00:06:30.614099+00:00",
+      "cached_at": "2026-12-07T00:19:53.616595+00:00",
       "url": "https://kill-the-newsletter.com/feeds/x65bw2k2if80qbp6jk0n.xml",
       "error": "",
       "previews": [
@@ -177,10 +177,18 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:31.326964+00:00",
+      "cached_at": "2026-12-07T00:19:54.464595+00:00",
       "url": "https://kill-the-newsletter.com/feeds/la1dwxu6ovmqf6gn.xml",
       "error": "",
       "previews": [
+        {
+          "title": "[GN#387] 양자내성암호 전환, 뭐가 급해진 걸까요?",
+          "published": "2026-12-07T00:07:12.466Z",
+          "summary": "[GN#387] 양자내성암호 전환, 뭐가 급해진 걸까요? G eek N ews Weekly 양자내성암호 전환, 뭐가 급해진 걸까요? 최근 “AI가 RSA를 깼다” 는 소문이 돌았습니다. 「 암호화의 종말? 'AI가 RSA를 깼다'는 소문은 어떻게 퍼졌나 」를 보면, AI 연구소들이 암호학에서 큰 발견을 했을 거라는 이야기가 소셜미디어를 거치며 ‘2048비트 RSA를 해독했다’는 주장으로 와전됐다고 하는데요. 이후 Anthropic이 공개한 건 격자 암호에 관한 이론 연구 였습니다. 「 양자내성암호는 여전히 안전하다 」에 따르면, 이 알고리듬은 실제 표준에 쓰이는 설정에서 기존 공격보다 훨씬 느리고, 단순하게 구현해도 수십억 개의 논리 큐비트가 필요 합니다. 그렇게 소문이 가라앉나 싶더니 며칠 뒤, 미국 정부와 기업들이 양자내성암호 전환을 서두…",
+          "author": "010101a24dd36523-b78e0334-80b0-40da-9b25-f829e14a24cb-000000@mail.hada.io 010101a24dd36523-b78e0334-80b0-40da-9b25-f829e…",
+          "origin": "Cached feed",
+          "url": "https://news.hada.io/weekly/202649"
+        },
         {
           "title": "[GN#386] 누구나 만들 수 있는 시대, 어떻게 성장시킬 것인가?",
           "published": "2026-11-30T00:07:13.210Z",
@@ -196,14 +204,6 @@
           "author": "010101a205ba3942-52d3e6a4-ba38-4d47-abf5-fc8233cf8ca5-000000@mail.hada.io 010101a205ba3942-52d3e6a4-ba38-4d47-abf5-fc823…",
           "origin": "Cached feed",
           "url": "https://news.hada.io/weekly/202647"
-        },
-        {
-          "title": "[GN#384] 클라우드 없이 어디까지 테스트할 수 있을까?",
-          "published": "2026-11-16T00:07:11.134Z",
-          "summary": "[GN#384] 클라우드 없이 어디까지 테스트할 수 있을까? G eek N ews Weekly 클라우드 없이 어디까지 테스트할 수 있을까? AWS는 우리가 많이 쓰는 클라우드지만, 그동안 여러 서비스를 한꺼번에 테스트할 수 있는 공식 에뮬레이터 가 없었습니다. S3에 파일을 올리고 SQS로 작업을 넘기는 기본적인 흐름도 노트북에서 처음부터 끝까지 돌려보려면 별도의 도구가 필요했는데요. 그 빈자리를 LocalStack 같은 외부 프로젝트 가 채워왔습니다. 긱뉴스 초기에 소개해 드렸던 LocalStack 도 7년 동안 많이 달라졌습니다. 지금은 무료 Hobby 플랜에서 30개 이상, 상위 유료 플랜에서는 110개 이상의 AWS 서비스를 지원하는데요. 하지만 올해 3월부터는 최신 버전을 실행하려면 계정과 인증 토큰이 필요 해졌고, 회사에서 쓰려면 …",
-          "author": "010101a1e1add3d0-7c9a4083-2896-4e23-9bf9-85eb5c4172ad-000000@mail.hada.io 010101a1e1add3d0-7c9a4083-2896-4e23-9bf9-85eb5…",
-          "origin": "Cached feed",
-          "url": "https://news.hada.io/weekly/202646"
         }
       ]
     },
@@ -219,7 +219,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:31.855312+00:00",
+      "cached_at": "2026-12-07T00:19:55.080595+00:00",
       "url": "https://blog.outsider.ne.kr/atom",
       "error": "",
       "previews": [
@@ -261,7 +261,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:33.656323+00:00",
+      "cached_at": "2026-12-07T00:19:56.534984+00:00",
       "url": "http://feeds.feedburner.com/Economic_View",
       "error": "",
       "previews": [
@@ -303,7 +303,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:34.670114+00:00",
+      "cached_at": "2026-12-07T00:19:56.991595+00:00",
       "url": "https://fenews.substack.com/feed",
       "error": "",
       "previews": [
@@ -345,7 +345,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:35.395304+00:00",
+      "cached_at": "2026-12-07T00:19:57.779595+00:00",
       "url": "https://unchartedterritories.tomaspueyo.com/feed",
       "error": "",
       "previews": [
@@ -387,7 +387,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:36.424302+00:00",
+      "cached_at": "2026-12-07T00:19:58.571595+00:00",
       "url": "https://blog.instapaper.com/rss",
       "error": "",
       "previews": [
@@ -429,7 +429,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:36.853784+00:00",
+      "cached_at": "2026-12-07T00:19:58.994595+00:00",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbbQalJ4OaC0oQ0AqRaOJ9g",
       "error": "",
       "previews": [
@@ -471,7 +471,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:06:37.398300+00:00",
+      "cached_at": "2026-12-07T00:19:59.649595+00:00",
       "url": "https://podcasts.files.bbci.co.uk/p02pc9zn.rss",
       "error": "",
       "previews": [
@@ -513,7 +513,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-06T23:21:51.652524+00:00",
+      "cached_at": "2026-12-07T00:20:27.165284+00:00",
       "url": "https://rss.diffbot.com/rss?url=https://www.newstomato.com/SearchList.aspx?keyword%3D%25ec%2598%25a4%25eb%258f%2599%25ec%25a7%2584%25ec%259d%2598%252c%2B%25eb%2582%2598%25ec%259d%2598%2B%25ec%2595%258c%25ec%25bd%2594%25ec%2598%25ac%2B%25ec%259d%25bc%25ec%25a7%2580",
       "error": "",
       "previews": [
@@ -555,7 +555,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:03.152243+00:00",
+      "cached_at": "2026-12-07T00:20:28.229594+00:00",
       "url": "https://hnrss.org/newest?points=1000",
       "error": "",
       "previews": [
@@ -597,7 +597,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:04.297240+00:00",
+      "cached_at": "2026-12-07T00:20:28.984595+00:00",
       "url": "https://haskellweekly.news/newsletter.atom",
       "error": "",
       "previews": [
@@ -639,7 +639,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:07.006234+00:00",
+      "cached_at": "2026-12-07T00:20:31.658170+00:00",
       "url": "https://sovidence.tistory.com/rss",
       "error": "",
       "previews": [
@@ -681,7 +681,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:07.994232+00:00",
+      "cached_at": "2026-12-07T00:20:32.962595+00:00",
       "url": "https://ciechanow.ski/atom.xml",
       "error": "",
       "previews": [
@@ -715,7 +715,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:08.386027+00:00",
+      "cached_at": "2026-12-07T00:20:33.298453+00:00",
       "url": "https://blog.ploeh.dk/rss.xml",
       "error": "",
       "previews": [
@@ -757,7 +757,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:09.249230+00:00",
+      "cached_at": "2026-12-07T00:20:34.182595+00:00",
       "url": "https://www.stephendiehl.com/feed.xml",
       "error": "",
       "previews": [
@@ -799,7 +799,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:13.599372+00:00",
+      "cached_at": "2026-12-07T00:20:38.205595+00:00",
       "url": "https://registerspill.thorstenball.com/feed",
       "error": "",
       "previews": [
@@ -841,7 +841,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:14.474219+00:00",
+      "cached_at": "2026-12-07T00:20:39.054595+00:00",
       "url": "https://meetingcpp.com/feed.xml",
       "error": "",
       "previews": [
@@ -883,7 +883,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:16.990551+00:00",
+      "cached_at": "2026-12-07T00:20:41.595589+00:00",
       "url": "https://rss.blog.naver.com/xqon1.xml",
       "error": "",
       "previews": [
@@ -925,7 +925,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:20.106207+00:00",
+      "cached_at": "2026-12-07T00:20:44.732303+00:00",
       "url": "https://rss.blog.naver.com/pamina7776.xml",
       "error": "",
       "previews": [
@@ -967,7 +967,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:23.013201+00:00",
+      "cached_at": "2026-12-07T00:20:47.792365+00:00",
       "url": "https://rss.blog.naver.com/indizio.xml",
       "error": "",
       "previews": [
@@ -1009,7 +1009,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:38.538947+00:00",
+      "cached_at": "2026-12-07T00:20:50.555397+00:00",
       "url": "https://rss.diffbot.com/rss?url=https://www.joongang.co.kr/series/11656",
       "error": "",
       "previews": [
@@ -1051,7 +1051,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:39.283826+00:00",
+      "cached_at": "2026-12-07T00:20:51.290018+00:00",
       "url": "https://www.bbc.co.uk/news/topics/cpml2v678pxt",
       "error": "",
       "previews": [
@@ -1093,7 +1093,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:40.146167+00:00",
+      "cached_at": "2026-12-07T00:20:52.146595+00:00",
       "url": "https://slownews.kr/feed",
       "error": "",
       "previews": [
@@ -1135,7 +1135,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-07T00:07:40.934165+00:00",
+      "cached_at": "2026-12-07T00:20:53.032266+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
@@ -1175,7 +1175,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-07T00:07:41.375459+00:00",
+      "cached_at": "2026-12-07T00:20:53.576789+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
@@ -1519,7 +1519,7 @@
         "🗞️"
       ],
       "cached_at": "2026-12-07T00:07:42.960387+00:00",
-      "next_in_rotation": true,
+      "next_in_rotation": false,
       "url": "https://kill-the-newsletter.com/feeds/x64lielwf028iwadtm5t.xml",
       "error": "",
       "previews": [
@@ -1562,7 +1562,7 @@
         "🗞️"
       ],
       "cached_at": "2026-11-10T00:12:57.639220+00:00",
-      "next_in_rotation": false,
+      "next_in_rotation": true,
       "url": "https://kill-the-newsletter.com/feeds/kwjtcd4zczxvd3ux.xml",
       "error": "",
       "previews": [],
