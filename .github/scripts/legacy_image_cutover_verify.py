@@ -12,6 +12,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -109,43 +110,163 @@ def verify_exclusions(repo: Path, site: Path) -> None:
             raise TestFailure("A selected legacy image remains in the Pages artifact")
 
 
-def wait_for_page_images(browser, relative: str, expected: list[str]) -> None:
-    from selenium.common.exceptions import TimeoutException
-    from selenium.webdriver.support.ui import WebDriverWait
+@dataclass
+class ImageTransfer:
+    url: str
+    request_id: str = ""
+    response: dict | None = None
+    error: str = ""
+    blocked: str = ""
+    canceled: bool = False
 
-    unresolved = []
+    def diagnostic(self) -> str:
+        details = []
+        if self.response:
+            details.append(f"HTTP {self.response['status']}")
+        if self.error:
+            details.append(self.error)
+        if self.blocked:
+            details.append(f"blocked: {self.blocked}")
+        if self.canceled:
+            details.append("canceled")
+        return ", ".join(details) or "no HTTP response or network error recorded"
 
-    def finished(driver):
-        nonlocal unresolved
-        unresolved = driver.execute_script(
-            """
-            return [...document.images].flatMap(image => {
-              const url = image.currentSrc.split('#')[0];
-              if (!arguments[0].includes(url) || (image.complete && image.naturalWidth > 0)) return [];
-              return [[url, image.complete]];
-            });
-            """,
-            expected,
+    def transient(self) -> bool:
+        if self.canceled or self.blocked:
+            return False
+        if self.error.startswith(
+            ("net::ERR_BLOCKED_", "net::ERR_CERT_", "net::ERR_SSL_")
+        ):
+            return False
+        status = self.response["status"] if self.response else None
+        if status in {502, 503, 504}:
+            return True
+        if status not in {None, 200}:
+            return False
+        return self.error in {
+            "net::ERR_CONNECTION_RESET",
+            "net::ERR_CONNECTION_CLOSED",
+            "net::ERR_EMPTY_RESPONSE",
+            "net::ERR_TIMED_OUT",
+            "net::ERR_CONNECTION_TIMED_OUT",
+            "net::ERR_NETWORK_CHANGED",
+            "net::ERR_NAME_NOT_RESOLVED",
+            "net::ERR_INTERNET_DISCONNECTED",
+            "net::ERR_HTTP2_PROTOCOL_ERROR",
+            "net::ERR_QUIC_PROTOCOL_ERROR",
+            "net::ERR_CONTENT_LENGTH_MISMATCH",
+            "net::ERR_INCOMPLETE_CHUNKED_ENCODING",
+        } or (status is None and not self.error)
+
+    def received_ok(self) -> bool:
+        return bool(
+            self.response
+            and self.response["status"] == 200
+            and not (self.error or self.blocked or self.canceled)
         )
-        return all(complete for _, complete in unresolved)
 
-    try:
-        WebDriverWait(browser, 45).until(finished)
-    except TimeoutException:
-        if not unresolved:
-            raise
-    if unresolved:
-        responses = {}
-        for entry in browser.get_log("performance"):
-            message = json.loads(entry["message"])["message"]
-            if message["method"] == "Network.responseReceived":
-                response = message["params"]["response"]
-                responses[response["url"]] = f"HTTP {response['status']}"
-        failures = ", ".join(
-            f"{url} ({responses.get(url, 'no HTTP response recorded')})"
-            for url in dict.fromkeys(url for url, _ in unresolved)
+
+def failed_transfers(url: str, traces: list[ImageTransfer]) -> list[ImageTransfer]:
+    return (
+        [trace for trace in traces if not trace.received_ok()]
+        or traces[-1:]
+        or [ImageTransfer(url)]
+    )
+
+
+def image_transfers(browser, expected: list[str]) -> dict[str, list[ImageTransfer]]:
+    requests = {}
+    transfers = {url: [] for url in expected}
+    for entry in browser.get_log("performance"):
+        message = json.loads(entry["message"])["message"]
+        method, params = message["method"], message["params"]
+        request_id = params.get("requestId")
+        if method == "Network.requestWillBeSent":
+            url = params["request"]["url"].partition("#")[0]
+            if previous := requests.pop(request_id, None):
+                previous.response = params.get("redirectResponse")
+            if url in transfers:
+                transfer = requests[request_id] = ImageTransfer(url, request_id)
+                transfers[url].append(transfer)
+        elif method == "Network.responseReceived":
+            response = params["response"]
+            url = response["url"].partition("#")[0]
+            if url in transfers:
+                if request_id not in requests:
+                    requests[request_id] = ImageTransfer(url, request_id)
+                    transfers[url].append(requests[request_id])
+                transfer = requests[request_id]
+                transfer.response = response
+        elif method == "Network.loadingFailed" and request_id in requests:
+            transfer = requests[request_id]
+            transfer.error = params.get("errorText", "")
+            transfer.blocked = params.get("blockedReason", "")
+            transfer.canceled = params.get("canceled", False)
+    return transfers
+
+
+def rendered_images(browser, expected: list[str], *, retry: bool = False) -> list[dict]:
+    return browser.execute_async_script(
+        """
+        const [urls, retry, finish] = arguments;
+        const pageImages = [...document.images];
+        function withinDeadline(promise) {
+          let timer;
+          return Promise.race([promise, new Promise(resolve => {
+            timer = setTimeout(() => resolve({width: 0, height: 0}), 45000);
+          })]).finally(() => clearTimeout(timer));
+        }
+        async function inspect(url) {
+          let elements = pageImages.filter(i => (i.currentSrc || i.src).split('#')[0] === url);
+          if (!elements.length) {
+            const probe = new Image();
+            probe.src = url;
+            elements = [probe];
+          } else if (retry) {
+            for (const image of elements) {
+              if (image.complete && image.naturalWidth > 0) continue;
+              image.src = image.getAttribute('src') || url;
+            }
+          }
+          for (const image of elements) {
+            if (image.loading === 'lazy') image.loading = 'eager';
+          }
+          const dimensions = await Promise.all(elements.map(image => withinDeadline(
+            image.decode().then(() => ({width: image.naturalWidth, height: image.naturalHeight}),
+                                () => ({width: 0, height: 0})))));
+          const failures = dimensions.filter(d => !d.width || !d.height);
+          const size = failures[0] || dimensions[0];
+          return {url, ...size, failedElements: failures.length};
+        }
+        Promise.all(urls.map(inspect)).then(finish);
+        """,
+        expected,
+        retry,
+    )
+
+
+def verify_rendered_bytes(browser, image: dict, transfer: ImageTransfer) -> None:
+    response = transfer.response
+    if (
+        not response
+        or response["status"] != 200
+        or response["mimeType"] != image["content_type"]
+    ):
+        raise TestFailure(
+            f"Rendered B2 bytes do not match the image {image['url']} ({transfer.diagnostic()})"
         )
-        raise TestFailure(f"Chrome could not render images in {relative}: {failures}")
+    body = browser.execute_cdp_cmd(
+        "Network.getResponseBody", {"requestId": transfer.request_id}
+    )
+    content = (
+        base64.b64decode(body["body"])
+        if body["base64Encoded"]
+        else body["body"].encode()
+    )
+    if len(content) != image["bytes"] or checksum(content) != image["sha256"]:
+        raise TestFailure(
+            f"Rendered B2 bytes do not match the image {image['url']} ({transfer.diagnostic()})"
+        )
 
 
 def verify_browser(plan: dict, images: dict, base: str, output: Path) -> list[dict]:
@@ -168,6 +289,8 @@ def verify_browser(plan: dict, images: dict, base: str, output: Path) -> list[di
     )
     results = []
     verified = set()
+    retry_available = plan.get("browser_retry_reserved") is True
+    expected_by_url = {image["url"]: image for image in images.values()}
     try:
         for index, (relative, document) in enumerate(plan["documents"].items()):
             url = urljoin(base, relative)
@@ -175,53 +298,55 @@ def verify_browser(plan: dict, images: dict, base: str, output: Path) -> list[di
             height = browser.execute_script("return document.body.scrollHeight")
             for position in range(0, int(height), 800):
                 browser.execute_script("scrollTo(0,arguments[0])", position)
-            expected = [images[key]["url"] for key in document["images"]]
-            wait_for_page_images(browser, relative, expected)
-            decoded = browser.execute_async_script(
-                """
-                const finish = arguments[arguments.length - 1];
-                Promise.all(arguments[0].map(url => new Promise(resolve => {
-                  const image = new Image();
-                  image.onload = () => resolve({
-                    url, width: image.naturalWidth, height: image.naturalHeight
-                  });
-                  image.onerror = () => resolve({url, width: 0, height: 0});
-                  image.src = url;
-                }))).then(finish);
-                """,
-                expected,
+            expected = list(
+                dict.fromkeys(images[key]["url"] for key in document["images"])
             )
-            if any(image["width"] <= 0 or image["height"] <= 0 for image in decoded):
-                raise TestFailure("A migrated image cannot render in Chrome")
-            expected_by_url = {image["url"]: image for image in images.values()}
-            for entry in browser.get_log("performance"):
-                message = json.loads(entry["message"])["message"]
-                if message["method"] != "Network.responseReceived":
-                    continue
-                response = message["params"]["response"]
-                image = expected_by_url.get(response["url"])
-                if image is None or image["object_key"] in verified:
-                    continue
-                body = browser.execute_cdp_cmd(
-                    "Network.getResponseBody",
-                    {"requestId": message["params"]["requestId"]},
-                )
-                content = (
-                    base64.b64decode(body["body"])
-                    if body["base64Encoded"]
-                    else body["body"].encode()
-                )
+            decoded = rendered_images(browser, expected)
+            transfers = image_transfers(browser, expected)
+            failures = [row for row in decoded if not row["width"] or not row["height"]]
+            if len(failures) == 1 and retry_available:
+                row = failures[0]
+                failed_url = row["url"]
+                first = failed_transfers(failed_url, transfers[failed_url])
                 if (
-                    response["status"] != 200
-                    or response["mimeType"] != image["content_type"]
-                    or len(content) != image["bytes"]
-                    or checksum(content) != image["sha256"]
+                    all(t.transient() for t in first)
+                    and row["failedElements"] == 1
+                    and plan["budget_date"] == datetime.now(UTC).date().isoformat()
                 ):
-                    raise TestFailure("Rendered B2 bytes do not match the image")
-                verified.add(image["object_key"])
+                    retry_available = False
+                    print(
+                        f"{failed_url} ({first[-1].diagnostic()}). Retrying this image.",
+                        flush=True,
+                    )
+                    row.update(rendered_images(browser, [failed_url], retry=True)[0])
+                    transfers[failed_url] = image_transfers(browser, [failed_url])[
+                        failed_url
+                    ]
+                    if row["width"] and row["height"]:
+                        failures.clear()
+            if failures:
+                details = ", ".join(
+                    f"{r['url']} ({t.diagnostic()})"
+                    for r in failures
+                    for t in failed_transfers(r["url"], transfers[r["url"]])
+                )
+                raise TestFailure(
+                    f"Chrome could not render images in {relative}: {details}"
+                )
+            for image_url in expected:
+                image = expected_by_url[image_url]
+                if image["object_key"] not in verified:
+                    response = next(
+                        (t for t in reversed(transfers[image_url]) if t.received_ok()),
+                        failed_transfers(image_url, transfers[image_url])[-1],
+                    )
+                    verify_rendered_bytes(browser, image, response)
+                    verified.add(image["object_key"])
             browser.execute_script("scrollTo(0,0)")
             if index < 3:
                 browser.save_screenshot(str(output / f"page-{index + 1}.png"))
+            for row in decoded:
+                del row["failedElements"]
             results.append({"path": relative, "decoded_images": decoded})
     finally:
         browser.quit()
