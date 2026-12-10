@@ -10,7 +10,16 @@ body { margin: 0 auto; max-width: 46rem; padding: 1rem; font: 18px/1.6 Georgia, 
 img { display: block; max-width: 100%; height: auto; margin: 1rem auto; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85em; }
 </style>
-</head>
+<style id="tinyrenderer-equations">img.math-inline { display: inline; margin: 0 .08em; max-width: 100%;
+                      vertical-align: middle; }
+    img.math-display { display: block; height: auto; margin: 1.25rem auto;
+                       max-width: 100%; }
+    :root { color-scheme: light dark; }
+    img.math-inline, img.math-display { mix-blend-mode: multiply; }
+    @media (prefers-color-scheme: dark) {
+      img.math-inline, img.math-display { filter: invert(1); mix-blend-mode: screen; }
+    }
+</style></head>
 <body>
 <article>
 <h1>Bonus: toon shading</h1>
@@ -93,20 +102,20 @@ In 1D, edge detection is about finding abrupt changes in intensity values. The s
 <li>Multiply the right neighbor by +1</li>
 <li>Add them up → a large value means a jump, a small value means flat</li>
 </ul>
-<p>This operation is called a <a href="https://en.wikipedia.org/wiki/Convolution">convolution</a>, applied here with the <a href="https://en.wikipedia.org/wiki/Sobel_operator">Sobel kernel</a> <img alt="Equation: left-bracket negative 1 comma 0 comma plus 1 right-bracket" class="math-inline" height="31" src="https://beila.github.io/my-collection/math-images/3f2e5ed3bc509892b92d8f5ab8c959de3f5e1013ad9c456b49918ac694baf390.png" width="99"/>.
+<p>This operation is called a <a href="https://en.wikipedia.org/wiki/Convolution">convolution</a>, applied here with the <a href="https://en.wikipedia.org/wiki/Sobel_operator">Sobel kernel</a> <img alt="Equation: left-bracket negative 1 comma 0 comma plus 1 right-bracket" class="math-inline" height="21" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/f1dd00c5ec7a7708345b02a1354890231453ee4be4accd3e9b7c18b88b0c000d.png#tinyrenderer-math=inline-80" style="width:4.444em;max-width:100%;height:auto" width="80"/>.
 The orange curve shows the edge response: it clearly highlights an edge around pixel 10.</p>
 <h3 id="2d-example">2D example</h3>
-<p>In 2D images the idea is the same, except we now care about changes in both the <img alt="Equation: x" class="math-inline" height="20" src="https://beila.github.io/my-collection/math-images/da3ae1124928cdc0cf7f6434c3439af96259a8025612ab824685be59bd92a748.png" width="16"/> and <img alt="Equation: y" class="math-inline" height="23" src="https://beila.github.io/my-collection/math-images/84af71808142288754b27305a87e38319b4c08c2c95a958128e2010f1a1ab1a2.png" width="15"/> directions: edges can be horizontal, vertical, or diagonal.</p>
-<p><a href="https://en.wikipedia.org/wiki/Irwin_Sobel">Irwin Sobel</a> proposed two small <img alt="Equation: 3 times 3" class="math-inline" height="25" src="https://beila.github.io/my-collection/math-images/89ec13e6ae0cfc6c449d131a4c7e815223f4ffac0e1abe0a83530f92e1d2400d.png" width="51"/> convolution kernels.</p>
+<p>In 2D images the idea is the same, except we now care about changes in both the <img alt="Equation: x" class="math-inline" height="11" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/4a8689dde1636c2a641cd44290dfc6d250a5805ea2d1925ec4b9d9c5f2accdca.png#tinyrenderer-math=inline-12" style="width:0.667em;max-width:100%;height:auto" width="12"/> and <img alt="Equation: y" class="math-inline" height="14" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/49f832ff829625e3daf843d99409b0e728bb817425c2e9926199108a496c1a05.png#tinyrenderer-math=inline-11" style="width:0.611em;max-width:100%;height:auto" width="11"/> directions: edges can be horizontal, vertical, or diagonal.</p>
+<p><a href="https://en.wikipedia.org/wiki/Irwin_Sobel">Irwin Sobel</a> proposed two small <img alt="Equation: 3 times 3" class="math-inline" height="15" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/1356b584130c8deef65800a4dd6b68f5cecfbb918f96b4a4702af1d24880529b.png#tinyrenderer-math=inline-41" style="width:2.278em;max-width:100%;height:auto" width="41"/> convolution kernels.</p>
 <p>One emphasizes <strong>horizontal changes</strong> in intensity (detecting vertical edges):</p>
-<p><img alt="Equation: upper K Subscript x Baseline equals Start 3 By 3 Matrix 1st Row 1st Column negative 1 2nd Column 0 3rd Column plus 1 2nd Row 1st Column negative 2 2nd Column 0 3rd Column plus 2 3rd Row 1st Column negative 1 2nd Column 0 3rd Column plus 1 EndMatrix" class="math-display" height="64" src="https://beila.github.io/my-collection/math-images/27e998a061e132842257c1a787171344a29f182e02ad8135fa91c6a80a1c3057.png" width="140"/></p>
+<p><img alt="Equation: upper K Subscript x Baseline equals Start 3 By 3 Matrix 1st Row 1st Column negative 1 2nd Column 0 3rd Column plus 1 2nd Row 1st Column negative 2 2nd Column 0 3rd Column plus 2 3rd Row 1st Column negative 1 2nd Column 0 3rd Column plus 1 EndMatrix" class="math-display" height="71" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/52983102c9e13988de516325c122769be2a0f7fc820b9a52cceff605ff8f4fda.png#tinyrenderer-math=display-166" style="width:9.222em;max-width:100%;height:auto" width="166"/></p>
 <p>The other emphasizes <strong>vertical changes</strong> (detecting horizontal edges):</p>
-<p><img alt="Equation: upper K Subscript y Baseline equals Start 3 By 3 Matrix 1st Row 1st Column negative 1 2nd Column negative 2 3rd Column negative 1 2nd Row 1st Column 0 2nd Column 0 3rd Column 0 3rd Row 1st Column plus 1 2nd Column plus 2 3rd Column plus 1 EndMatrix" class="math-display" height="64" src="https://beila.github.io/my-collection/math-images/03779d26eba6b6ef0efeb1f637764836c814111d629371592cb4a37ffacec951.png" width="150"/></p>
-<p>We compute two intermediate edge images by convolving the original image <img alt="Equation: upper I" class="math-inline" height="25" src="https://beila.github.io/my-collection/math-images/ad9ae261729e28283e43a97d43511f7b69ed08b0999f7617d2f2ff9f3a4f796a.png" width="16"/> with these kernels:</p>
-<p><img alt="Equation: StartLayout 1st Row 1st Column upper G Subscript x 2nd Column equals upper K Subscript x Baseline asterisk upper I 2nd Row 1st Column upper G Subscript y 2nd Column equals upper K Subscript y Baseline asterisk upper I comma EndLayout" class="math-display" height="46" src="https://beila.github.io/my-collection/math-images/05166c5f7d038b83993cdd26cb04a280bf32df2d50b054976cc5994e258a69b4.png" width="102"/></p>
-<p>where <img alt="Equation: asterisk" class="math-inline" height="19" src="https://beila.github.io/my-collection/math-images/334125714ad63cec9a963f059014ecc0f2e5909d1df0c41be96c02ad0aac8982.png" width="15"/> denotes 2D convolution.
+<p><img alt="Equation: upper K Subscript y Baseline equals Start 3 By 3 Matrix 1st Row 1st Column negative 1 2nd Column negative 2 3rd Column negative 1 2nd Row 1st Column 0 2nd Column 0 3rd Column 0 3rd Row 1st Column plus 1 2nd Column plus 2 3rd Column plus 1 EndMatrix" class="math-display" height="71" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/aa822f320fcb3c2b5b0e278ed653fc0ad46a879f2c8fe0e454349287622fb21f.png#tinyrenderer-math=display-179" style="width:9.944em;max-width:100%;height:auto" width="179"/></p>
+<p>We compute two intermediate edge images by convolving the original image <img alt="Equation: upper I" class="math-inline" height="15" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/b9d50224148122a97190cecd827b7294b78718b57363f6607acffeb346f88743.png#tinyrenderer-math=inline-11" style="width:0.611em;max-width:100%;height:auto" width="11"/> with these kernels:</p>
+<p><img alt="Equation: StartLayout 1st Row 1st Column upper G Subscript x 2nd Column equals upper K Subscript x Baseline asterisk upper I 2nd Row 1st Column upper G Subscript y 2nd Column equals upper K Subscript y Baseline asterisk upper I comma EndLayout" class="math-display" height="46" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/8a9bb6e189f8b7770cd1aa54086248d09f5c6ef71e8352eba8a56959788dd7c6.png#tinyrenderer-math=display-115" style="width:6.389em;max-width:100%;height:auto" width="115"/></p>
+<p>where <img alt="Equation: asterisk" class="math-inline" height="11" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/9833c80f22b88301f2908494a13949bda3c2e0f96153f4393614af0e29e21674.png#tinyrenderer-math=inline-10" style="width:0.556em;max-width:100%;height:auto" width="10"/> denotes 2D convolution.
 Then, we combine both results to obtain the final edge strength:</p>
-<p><img alt="Equation: Edge strength equals StartRoot upper G Subscript x Superscript 2 Baseline plus upper G Subscript y Superscript 2 Baseline EndRoot period" class="math-display" height="38" src="https://beila.github.io/my-collection/math-images/f6ff002817985245f975557eeed95bb7bdf4a7808979f1f5cffa9cfbc69b58f3.png" width="182"/></p>
+<p><img alt="Equation: Edge strength equals StartRoot upper G Subscript x Superscript 2 Baseline plus upper G Subscript y Superscript 2 Baseline EndRoot period" class="math-display" height="35" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/0013ff953ac4687971be4713cc3bc77d5fafc3c01a8cd45d2499c61fb4ac90b7.png#tinyrenderer-math=display-225" style="width:12.500em;max-width:100%;height:auto" width="225"/></p>
 <p>If this description feels too mathematical, here is a concrete example:</p>
 <div><p><strong>2D Sobel edge detection</strong></p>
 <pre><code>    import numpy as np
@@ -143,7 +152,7 @@ Then, we combine both results to obtain the final edge strength:</p>
     plt.show()</code></pre>
 </div>
 <p><img alt="Illustration" src="https://beila.github.io/my-collection/tinyrenderer/toon/faa04583946a81d0188e.png"/></p>
-<p>The input is a simple <img alt="Equation: 128 times 128" class="math-inline" height="25" src="https://beila.github.io/my-collection/math-images/8157faf78c4810a32509a4dca7ef379e6b304b994c36d0001218e2dbc92726c4.png" width="93"/> image of a solid white square on a black background. The Sobel filter perfectly outlines the square, demonstrating how edges are extracted.</p>
+<p>The input is a simple <img alt="Equation: 128 times 128" class="math-inline" height="15" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/f76bafe4d4889dab3fc5f127dae8c0dd373efc627bbf20319f72581bd4dac76b.png#tinyrenderer-math=inline-77" style="width:4.278em;max-width:100%;height:auto" width="77"/> image of a solid white square on a black background. The Sobel filter perfectly outlines the square, demonstrating how edges are extracted.</p>
 <h2 id="homework">Homework</h2>
 <p>Experiment with non-photorealistic rendering (NPR).
 By stepping away from strict realism, we gain a deeper understanding of the visual pipeline and discover how even small changes in shading rules can produce strikingly different effects.
