@@ -118,11 +118,20 @@ class ImageTransfer:
     error: str = ""
     blocked: str = ""
     canceled: bool = False
+    wire_status: int | None = None
+    wire_mime: str = ""
+
+    @property
+    def status(self) -> int | None:
+        return self.response["status"] if self.response else self.wire_status
 
     def diagnostic(self) -> str:
         details = []
-        if self.response:
-            details.append(f"HTTP {self.response['status']}")
+        if self.status is not None:
+            details.append(f"HTTP {self.status}")
+        mime = self.wire_mime or (self.response or {}).get("mimeType")
+        if mime:
+            details.append(str(mime))
         if self.error:
             details.append(self.error)
         if self.blocked:
@@ -134,14 +143,16 @@ class ImageTransfer:
     def transient(self) -> bool:
         if self.canceled or self.blocked:
             return False
+        gateway = self.status in {502, 503, 504}
+        if self.error == "net::ERR_BLOCKED_BY_ORB":
+            return gateway
         if self.error.startswith(
             ("net::ERR_BLOCKED_", "net::ERR_CERT_", "net::ERR_SSL_")
         ):
             return False
-        status = self.response["status"] if self.response else None
-        if status in {502, 503, 504}:
+        if gateway:
             return True
-        if status not in {None, 200}:
+        if self.status not in {None, 200}:
             return False
         return self.error in {
             "net::ERR_CONNECTION_RESET",
@@ -156,7 +167,7 @@ class ImageTransfer:
             "net::ERR_QUIC_PROTOCOL_ERROR",
             "net::ERR_CONTENT_LENGTH_MISMATCH",
             "net::ERR_INCOMPLETE_CHUNKED_ENCODING",
-        } or (status is None and not self.error)
+        } or (self.status is None and not self.error)
 
     def received_ok(self) -> bool:
         return bool(
@@ -176,6 +187,8 @@ def failed_transfers(url: str, traces: list[ImageTransfer]) -> list[ImageTransfe
 
 def image_transfers(browser, expected: list[str]) -> dict[str, list[ImageTransfer]]:
     requests = {}
+    wire_responses = {}
+    redirects = set()
     transfers = {url: [] for url in expected}
     for entry in browser.get_log("performance"):
         message = json.loads(entry["message"])["message"]
@@ -183,6 +196,8 @@ def image_transfers(browser, expected: list[str]) -> dict[str, list[ImageTransfe
         request_id = params.get("requestId")
         if method == "Network.requestWillBeSent":
             url = params["request"]["url"].partition("#")[0]
+            if "redirectResponse" in params:
+                redirects.add(request_id)
             if previous := requests.pop(request_id, None):
                 previous.response = params.get("redirectResponse")
             if url in transfers:
@@ -197,11 +212,28 @@ def image_transfers(browser, expected: list[str]) -> dict[str, list[ImageTransfe
                     transfers[url].append(requests[request_id])
                 transfer = requests[request_id]
                 transfer.response = response
+        elif method == "Network.responseReceivedExtraInfo":
+            wire_responses[request_id] = params
         elif method == "Network.loadingFailed" and request_id in requests:
             transfer = requests[request_id]
             transfer.error = params.get("errorText", "")
             transfer.blocked = params.get("blockedReason", "")
             transfer.canceled = params.get("canceled", False)
+    # Chrome can report headers before the request and can hide the response from the image.
+    for request_id, transfer in requests.items():
+        # A redirect reuses the request ID. Its headers can describe a different URL.
+        if request_id in redirects or request_id not in wire_responses:
+            continue
+        extra = wire_responses[request_id]
+        transfer.wire_status = extra["statusCode"]
+        transfer.wire_mime = next(
+            (
+                value.partition(";")[0].strip()
+                for name, value in extra["headers"].items()
+                if name.lower() == "content-type"
+            ),
+            "",
+        )
     return transfers
 
 
