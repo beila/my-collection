@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T00:12:09.574010+00:00",
+  "generated_at": "2026-12-12T00:26:32.256252+00:00",
   "sources": [
     {
       "id": "frequent:bluesky-capcold",
@@ -2484,6 +2484,25 @@
           "url": "https://widdershins.verja.net/re-private-social-networks/"
         }
       ]
+    },
+    {
+      "id": "daily:newsletter-e9e4bd734af39e2d01ce",
+      "name": "Asterisk",
+      "group": "daily",
+      "kind": "Rolling newsletter",
+      "folder": "Smith",
+      "rule": "Every new item",
+      "delivery": "One latest eligible issue per day. Each saved issue stays in the library.",
+      "monitoring": "Daily rotation; unfinished work retries on maintenance passes.",
+      "tags": [
+        "🗞️"
+      ],
+      "cached_at": "",
+      "next_in_rotation": false,
+      "url": "https://asteriskmag.com/feed",
+      "error": "",
+      "previews": [],
+      "preview_note": "No local article preview is available yet."
     },
     {
       "id": "hourly:reading-index-c55f45659311c57d7f51",
@@ -9047,6 +9066,23 @@
       "preview_note": "No public feed preview is available."
     },
     {
+      "id": "hourly:reading-index-e9e4bd734af39e2d01ce",
+      "name": "Asterisk",
+      "group": "hourly",
+      "kind": "Reading index",
+      "collection": "다읽기",
+      "folder": "Smith",
+      "rule": "New articles not already saved; exclude paid previews and items handled by direct routes.",
+      "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
+      "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
+      "tags": [],
+      "cached_at": "",
+      "url": "https://asteriskmag.com/feed",
+      "error": "",
+      "previews": [],
+      "preview_note": "No local article preview is available yet."
+    },
+    {
       "id": "hourly:reading-index-6440dc025421bc021a85",
       "name": "This Week in Rust",
       "group": "hourly",
@@ -9644,8 +9680,8 @@
   ],
   "counts": {
     "frequent": 29,
-    "hourly": 178,
-    "daily": 30,
+    "hourly": 179,
+    "daily": 31,
     "facebook": 13,
     "conditional": 20
   },
