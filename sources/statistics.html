@@ -768,6 +768,7 @@ function requestPhases(request,snapshot){
   phases.push({from:started,to:Math.max(started,end),stage:ran?result:open?"running":"unknown",hasResult:ran});
  }
  if(Number.isFinite(finished)&&!ran)phases.push({from:finished,to:finished,stage:result,hasResult:true});
+ if(!Number.isFinite(finished)&&Number.isFinite(request.received))phases.push({from:request.received,to:request.received,stage:result,hasResult:true});
  return phases;
 }
 
@@ -823,13 +824,14 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  const range=clampProfileZoom(bounds,zoom??recent), view=range??bounds;
  const overlaps=(a,b)=>b>=view.from&&a<=view.to;
  const lanes=[],stagesByPurpose=new Map();
- let finishCount=0;
+ let finishCount=0,receivedCount=0;
  for(const group of groups){
   const entries=[],byTrack=new Map();
   for(const {request,phases,track} of group.entries){
    const visible=range?phases.filter(p=>overlaps(p.from,p.to)):phases;
    if(!visible.length)continue;
    if(Number.isFinite(request.finished)&&overlaps(request.finished,request.finished))finishCount++;
+   else if(Number.isFinite(request.received)&&overlaps(request.received,request.received))receivedCount++;
    const p=request.purpose,entry={request,phases:visible};
    entries.push(entry);
    if(!byTrack.has(track))byTrack.set(track,[]);
@@ -840,7 +842,7 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
   const tracks=[...byTrack.keys()].sort(comparePurposes).map(p=>({purpose:p,entries:byTrack.get(p)}));
   if(entries.length)lanes.push({profile:group.profile,entries,tracks});
  }
- return {lanes,stagesByPurpose,finishCount,...view,bounds,zoom:range,
+ return {lanes,stagesByPurpose,finishCount,receivedCount,...view,bounds,zoom:range,
   triggers:triggers.filter(e=>overlaps(e.at,e.at)),runs:runs.filter(r=>overlaps(r.started,r.finished??r.started))};
 }
 
@@ -950,8 +952,9 @@ function drawProfileTrack(plot,entries,from,to){
  const results=marks.filter(m=>m.hasResult&&m.to>=from&&m.to<=to)
   .sort((a,b)=>Number(a.stage==="failed")-Number(b.stage==="failed")||Number(a.scroll)-Number(b.scroll))
   .map(({index,stage,scroll,to:b,right})=>{
-   const {purpose,started}=entries[index].request;
-   const title=`${purpose} · ${profileStages[stage]} · Finished ${profileStamp(b)} UTC${Number.isFinite(started)&&started<b?" · "+profileDuration(b-started):""}`;
+   const {purpose,started,finished}=entries[index].request;
+   const recorded=Number.isFinite(finished)?"Finished":"Result recorded by Electra";
+   const title=`${purpose} · ${profileStages[stage]} · ${recorded} ${profileStamp(b)} UTC${Number.isFinite(finished)&&Number.isFinite(started)&&started<b?" · "+profileDuration(b-started):""}`;
    if(stage==="failed")return profileFailureMark(right,20,scroll?2/3:1,title);
    const fill=scroll&&stage==="succeeded"?profileCommandColour("Scroll"):`var(--${stage})`;
    return `<circle class="profile-result" cx="${right}" cy="20" r="${scroll?3:4.5}"${scroll?' style="stroke-width:1px"':""} fill="${fill}"><title>${esc(title)}</title></circle>`;
@@ -970,7 +973,7 @@ function renderProfileTimeline(){
  const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start()+"T00:00:00Z")/1000;
  const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
  const {hours,range}=profileNavigation;
- const {lanes,stagesByPurpose,finishCount,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[],range,hours);
+ const {lanes,stagesByPurpose,finishCount,receivedCount,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[],range,hours);
  profileView={from,to};
  $("profile-navigation").hidden=false;
  for(const h of [24,4])$("profile-last-"+h+"h").setAttribute("aria-pressed",String(hours===h&&!range));
@@ -1014,6 +1017,7 @@ function renderProfileTimeline(){
  const open=lanes.some(l=>l.entries.some(e=>e.request.open));
  $("profile-coverage").textContent=(count?`${count===1?"1 request":num(count)+" requests"} across ${lanes.length===1?"1 profile":num(lanes.length)+" profiles"}.`:"No requests in this view.")+
   (count?` ${num(finishCount)} finished in view.`:"")+
+  (receivedCount?` Electra recorded ${num(receivedCount)} additional result${receivedCount===1?"":"s"} with no capture finish time in this view.`:"")+
   (triggers.length?` ${num(triggers.length)} recorded trigger${triggers.length===1?"":"s"}.`:" No triggers recorded in this view.")+
   (open?" Open requests extend to the snapshot at "+profileStamp(snapshot)+" UTC.":"");
 }
