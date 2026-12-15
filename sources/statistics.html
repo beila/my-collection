@@ -54,6 +54,7 @@
 #facebook-profile-timeline{--failed:#c10657}
 .profile-row,.profile-command-key{
  --queued:var(--command);--succeeded:var(--command);
+ --outstanding:repeating-linear-gradient(90deg,var(--command) 0 4px,transparent 4px 7px);
  --running:color-mix(in srgb,var(--command) 87%,white);--continued:color-mix(in srgb,var(--command) 72%,black);
  --deferred:color-mix(in srgb,var(--command) 82%,#aaa);--skipped:color-mix(in srgb,var(--command) 78%,#666);
  --unknown:color-mix(in srgb,var(--command) 76%,#444)
@@ -134,7 +135,7 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">A raspberry × marks a failed request. Other finishes use a circle. Smaller marks on a List posts row show scroll results. History fetches have their own “Fetch post · history” row. Queued and Succeeded share each command’s colour. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
+  <p class="caption">A raspberry × marks a failed request. Other finishes use a circle. Smaller marks on a List posts row show scroll results. History fetches have their own “Fetch post · history” row. Queued and Succeeded share each command’s colour. A dashed bar includes execution time when the worker start is unavailable. Hover for status and UTC times. Vertical lines mark triggers. Drag across the timeline to zoom into a time range.</p>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-last-24h" aria-pressed="false">Last 24 hours</button><button type="button" id="profile-last-4h" aria-pressed="false">Last 4 hours</button>
    <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
@@ -743,7 +744,7 @@ function renderKindle(){
   (d.status==="sent"?sentDay(d):d.day)+" #"+(d.sequence||1),d.status,d.reason,optional(d,"articles"),optional(d,"candidates"),optional(d,"skipped"),optional(d,"bytes",n=>(n/1048576).toFixed(2)),optional(d,"images"),optional(d,"words"),optional(d,"headings"),optional(d,"repeated"),optional(d,"build_seconds",n=>n.toFixed(1))
  ]),["UTC date","Status","Trigger","Articles","Candidates","Skipped","MiB","Images","Words","Headings","Repeated","Build seconds"]):'<p class="caption">No digest records in this period.</p>';
 }
-const profileStages = {queued:"Queued",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
+const profileStages = {queued:"Queued",outstanding:"Queue entry to recorded result",running:"Running",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
 const profileCommandColours = new Map([
  ["List posts","#20887c"],["List posts · Cypher","#120e4e"],["Scroll","#1e4329"],
  ["Fetch post","#9c780d"],["Fetch post · Cypher","#893410"],["Fetch post · history","#6d168d"],
@@ -755,13 +756,18 @@ function profileCommandColour(purpose){return profileCommandColours.get(purpose)
 
 function requestPhases(request,snapshot){
  const {queued,started,finished}=request, phases=[];
- const open=request.open===true&&!Number.isFinite(finished)&&Number.isFinite(snapshot);
+ const resultAt=Number.isFinite(finished)?finished:request.received;
+ const open=request.open===true&&!Number.isFinite(resultAt)&&Number.isFinite(snapshot);
  const result=Object.hasOwn(profileStages,request.result)?request.result:"unknown";
  if(request.purpose==="Scroll")return Number.isFinite(finished)?[{from:finished,to:finished,stage:result,hasResult:true}]:[];
  const ran=Number.isFinite(started)&&Number.isFinite(finished)&&started<=finished;
  if(Number.isFinite(queued)){
-  const end=Number.isFinite(started)?started:open?snapshot:queued;
-  phases.push({from:queued,to:Math.max(queued,end),stage:"queued"});
+  if(!Number.isFinite(started)&&Number.isFinite(resultAt)&&resultAt>queued){
+   phases.push({from:queued,to:resultAt,stage:"outstanding"});
+  }else{
+   const end=Number.isFinite(started)?started:open?snapshot:queued;
+   phases.push({from:queued,to:Math.max(queued,end),stage:"queued"});
+  }
  }
  if(Number.isFinite(started)){
   const end=ran?finished:open?snapshot:started;
@@ -936,7 +942,7 @@ function drawProfileTrack(plot,entries,from,to){
  const labels=[];
  const shapes=marks.map(({index,from:a,to:b,stage,left,right,hasResult},i)=>{
   if(hasResult&&a===b)return "";
-  const length=right-left,mid=(left+right)/2,colour=`var(--${stage})`,duration=profileDuration(b-a);
+  const length=right-left,mid=(left+right)/2,duration=profileDuration(b-a);
   const labelWidth=duration.length*6+10;
   if(a>=from&&b<=to&&(length>=Math.max(62,labelWidth)||(b-a>=3600&&length>=5))){
    const centre=Math.max(labelWidth/2,Math.min(width-labelWidth/2,mid));
@@ -945,9 +951,11 @@ function drawProfileTrack(plot,entries,from,to){
     labels.push({centre,width:labelWidth,html:`<text class="profile-duration" x="${centre}" y="11">${duration}</text>`});
    }
   }
-  const shape=`<rect x="${a===b?left-1:left}" y="17" width="${Math.max(2,length)}" height="6"/>`;
+  const shape=stage==="outstanding"
+   ?`<line x1="${left}" x2="${right}" y1="20" y2="20" stroke="var(--command)" stroke-width="4" stroke-dasharray="4 3"/>`
+   :`<rect x="${a===b?left-1:left}" y="17" width="${Math.max(2,length)}" height="6" fill="var(--${stage})"/>`;
   const title=`${entries[index].request.purpose} · ${profileStages[stage]} · ${profileStamp(a)}${a===b?" UTC":" – "+profileStamp(b)+" UTC · "+duration}`;
-  return `<g fill="${colour}"><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
+  return `<g><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
  }).join("");
  const results=marks.filter(m=>m.hasResult&&m.to>=from&&m.to<=to)
   .sort((a,b)=>Number(a.stage==="failed")-Number(b.stage==="failed")||Number(a.scroll)-Number(b.scroll))
