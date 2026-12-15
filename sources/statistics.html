@@ -205,7 +205,7 @@ let data, collection, fetching=false, catalog=new Map(), firstLoad=true;
 const num=n=>Math.round(n||0).toLocaleString();
 const bytes=n=>{if(!Number.isFinite(n))return "—";const power=n>=1073741824?3:n>=1048576?2:n>=1024?1:0;return (n/1024**power).toFixed(power?2:0)+" "+["B","KiB","MiB","GiB"][power];};
 const dayOf=at=>new Date(at).toISOString().slice(0,10);
-const start=()=>$("period").value==="all"?"0000-01-01":dayOf(Date.now()-(Number($("period").value)-1)*86400000);
+const start=(now=Date.now())=>$("period").value==="all"?"0000-01-01":dayOf(now-(Number($("period").value)-1)*86400000);
 const selected=source=>!$("source").value||source===$("source").value;
 const folder=value=>String(value||"").toLocaleLowerCase();
 function matches(row) {
@@ -804,32 +804,37 @@ function clampProfileZoom(bounds,zoom){
  return {from:zoom.from,to:zoom.from+span};
 }
 
-function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[],zoom=null,hours=0){
- let from=Infinity,to=-Infinity;
+function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[],zoom=null,hours=0,fitPurpose=purpose){
+ const fitted={from:Infinity,to:-Infinity},matching={from:Infinity,to:-Infinity};
+ const include=(span,from,to)=>{
+  span.from=Math.min(span.from,Math.max(from,begin));span.to=Math.max(span.to,Math.min(to,end));
+ };
  const groups=[];
  for(const profile of profiles){
   const entries=[];
   for(const request of profile.requests){
    const track=profileTrackPurpose(request,profile.requests);
-   if(purpose&&request.purpose!==purpose&&track!==purpose)continue;
+   const matches=!purpose||request.purpose===purpose||track===purpose;
+   const fits=!fitPurpose||request.purpose===fitPurpose||track===fitPurpose;
+   if(!matches&&!fits)continue;
    const phases=requestPhases(request,snapshot).filter(p=>p.to>=begin&&p.from<=end);
    if(!phases.length)continue;
    for(const p of phases){
-    from=Math.min(from,Math.max(p.from,begin));to=Math.max(to,Math.min(p.to,end));
+    if(fits)include(fitted,p.from,p.to);
+    if(matches)include(matching,p.from,p.to);
    }
-   entries.push({request,phases,track});
+   if(matches)entries.push({request,phases,track});
   }
   if(entries.length)groups.push({profile,entries});
  }
- const triggers=events.filter(({kind,at})=>Object.hasOwn(profileTriggers,kind)&&Number.isFinite(at)&&at>=begin&&at<=end&&(!purpose||(at>=from&&at<=to)));
- const left=purpose?from:begin,right=purpose?to:end;
- const runs=executorRuns.filter(r=>Number.isFinite(r.started)&&r.started<=right&&(r.finished??r.started)>=left);
- for(const {at} of triggers){from=Math.min(from,at);to=Math.max(to,at);}
- for(const r of runs){
-  from=Math.min(from,Math.max(left,r.started));to=Math.max(to,Math.min(right,r.finished??r.started));
+ const triggers=events.filter(({kind,at})=>Object.hasOwn(profileTriggers,kind)&&Number.isFinite(at)&&at>=begin&&at<=end);
+ const runs=executorRuns.filter(r=>Number.isFinite(r.started)&&r.started<=end&&(r.finished??r.started)>=begin);
+ if(!fitPurpose){
+  for(const {at} of triggers)include(fitted,at,at);
+  for(const r of runs)include(fitted,r.started,r.finished??r.started);
  }
  const recent=hours?{from:Math.max(begin,end-hours*3600),to:end}:null;
- const bounds=recent?{from:Math.min(from,recent.from),to:end}:{from,to};
+ const bounds=recent?{from:Math.min(fitted.from,recent.from),to:end}:fitted;
  const range=clampProfileZoom(bounds,zoom??recent), view=range??bounds;
  const overlaps=(a,b)=>b>=view.from&&a<=view.to;
  const lanes=[],stagesByPurpose=new Map();
@@ -837,7 +842,7 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  for(const group of groups){
   const entries=[],byTrack=new Map();
   for(const {request,phases,track} of group.entries){
-   const visible=range?phases.filter(p=>overlaps(p.from,p.to)):phases;
+   const visible=phases.filter(p=>overlaps(p.from,p.to));
    if(!visible.length)continue;
    if(visible.some(p=>p.hasResult&&overlaps(p.to,p.to))){
     if(Number.isFinite(request.received))receivedCount++;
@@ -853,8 +858,9 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
   const tracks=[...byTrack.keys()].sort(comparePurposes).map(p=>({purpose:p,entries:byTrack.get(p)}));
   if(entries.length)lanes.push({profile:group.profile,entries,tracks});
  }
+ const inContext=(from,to)=>overlaps(from,to)&&(!purpose||(to>=matching.from&&from<=matching.to));
  return {lanes,stagesByPurpose,finishCount,receivedCount,...view,bounds,zoom:range,
-  triggers:triggers.filter(e=>overlaps(e.at,e.at)),runs:runs.filter(r=>overlaps(r.started,r.finished??r.started))};
+  triggers:triggers.filter(e=>inContext(e.at,e.at)),runs:runs.filter(r=>inContext(r.started,r.finished??r.started))};
 }
 
 function profileFailureMark(x,y,scale,title=""){
@@ -981,22 +987,23 @@ function drawProfileTrack(plot,entries,from,to){
 
 let profileView=null,profileNavigation={};
 
-function renderProfileTimeline(){
+function renderProfileTimeline(end=Date.now()/1000){
  const target=$("profile-chart"), purpose=$("profile-purpose");
  const profiles=(data.facebook_profiles||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
  const purposes=[...new Set(profiles.flatMap(p=>p.requests.map(r=>r.purpose)))].sort(comparePurposes), selected=purpose.value;
  purpose.replaceChildren(new Option("All purposes",""),...purposes.map(p=>new Option(p,p)));
  purpose.value=purposes.includes(selected)?selected:"";
- const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start()+"T00:00:00Z")/1000;
+ const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start(end*1000)+"T00:00:00Z")/1000;
  const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
  const {hours,range}=profileNavigation;
- const {lanes,stagesByPurpose,finishCount,receivedCount,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,Date.now()/1000,snapshot,events,data.facebook_executor_runs||[],range,hours);
- profileView={from,to};
+ const fitPurpose=purposes.includes(profileNavigation.fitPurpose)?profileNavigation.fitPurpose:"";
+ const {lanes,stagesByPurpose,finishCount,receivedCount,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,end,snapshot,events,data.facebook_executor_runs||[],range,hours,fitPurpose);
+ profileView={from,to,end};
  $("profile-navigation").hidden=false;
  for(const h of [24,4])$("profile-last-"+h+"h").setAttribute("aria-pressed",String(hours===h&&!range));
  $("profile-zoom-in").disabled=Math.round((to-from)*1000)<=1;
  $("profile-zoom-out").disabled=!zoom;
- $("profile-fit").disabled=!hours&&!zoom;
+ $("profile-fit").disabled=!hours&&!zoom&&fitPurpose===purpose.value;
  $("profile-earlier").disabled=from<=bounds.from;
  $("profile-later").disabled=to>=bounds.to;
  $("profile-span").textContent=Number.isFinite(from)?profileDuration(to-from)+" in view":"";
@@ -1040,8 +1047,12 @@ function renderProfileTimeline(){
 }
 function bindProfileNavigation(){
  const chart=$("profile-chart");
- const show=(range,hours=profileNavigation.hours)=>{profileNavigation={range,hours};renderProfileTimeline();};
- for(const h of [24,4])$("profile-last-"+h+"h").onclick=()=>show(null,h);
+ const purpose=$("profile-purpose");
+ purpose.addEventListener("change",()=>{if(data)renderProfileTimeline(profileView?.end);});
+ const show=(range,hours=profileNavigation.hours,fitPurpose=profileNavigation.fitPurpose)=>{
+  profileNavigation={range,hours,fitPurpose};renderProfileTimeline();
+ };
+ for(const h of [24,4])$("profile-last-"+h+"h").onclick=()=>show(null,h,purpose.value);
  const pan=direction=>{
   const {from,to}=profileView,offset=direction*(to-from)/2;
   show({from:from+offset,to:to+offset});
@@ -1056,7 +1067,7 @@ function bindProfileNavigation(){
  };
  $("profile-earlier").onclick=()=>pan(-1);
  $("profile-later").onclick=()=>pan(1);
- $("profile-fit").onclick=()=>show(null,0);
+ $("profile-fit").onclick=()=>show(null,0,purpose.value);
 
  let drag=null;
  chart.addEventListener("pointerdown",e=>{
@@ -1225,10 +1236,9 @@ async function refresh(){
  }catch(error){$("error").textContent=error.message;}finally{fetching=false;$("refresh").disabled=false;}
 }
 bindProfileNavigation();
-$("period").addEventListener("change",()=>{profileNavigation={};if(data)render();});
+$("period").addEventListener("change",()=>{profileNavigation={fitPurpose:$("profile-purpose").value};if(data)render();});
 ["interval","group","destination","source","measure","sort","kindle-measure","access-measure","access-backblaze-kind","access-agents-agent"].forEach(id=>$(id).addEventListener("change",()=>data&&render()));
 $("pages-size-measure").addEventListener("change",renderCollection);
-$("profile-purpose").addEventListener("change",()=>{profileNavigation={};if(data)renderProfileTimeline();});
 $("pages-size").addEventListener("toggle",()=>{if($("pages-size").open)renderCollection()});
 $("search").addEventListener("input",()=>data&&render());$("clear").onclick=()=>{$("search").value="";if(data)render();$("search").focus();};
 $("reset").onclick=()=>{$("source").value="";$("destination").value="";$("search").value="";if(data)render();};
