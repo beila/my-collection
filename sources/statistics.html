@@ -67,7 +67,8 @@
 .profile-legend-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 #profile-trigger-legend{margin:0 0 12px}.trigger-key{display:inline-block;height:13px;vertical-align:middle;margin:0 7px}
 .screen-unlock{--marker:#625e59;--stroke:dashed}.acquisition-cli{--marker:#8844a1;--stroke:solid}.service-start{--marker:#324c85;--stroke:dotted}.graphical-login{--marker:#247873;--stroke:double}.auth-recovery{--marker:#a55224;--stroke:dashed}
-.trigger-key,.profile-markers i{border-left:2px var(--stroke) var(--marker)}.graphical-login.trigger-key,.profile-markers .graphical-login{border-left-width:3px}
+.queue-poll{--marker:var(--muted);--stroke:solid;--marker-width:1px}
+.trigger-key,.profile-markers i{border-left:var(--marker-width,2px) var(--stroke) var(--marker)}.graphical-login.trigger-key,.profile-markers .graphical-login{border-left-width:3px}
 #profile-navigation{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
 #profile-navigation[hidden]{display:none}
 #profile-navigation button{font-size:12px;min-height:36px;padding:4px 10px}
@@ -86,7 +87,7 @@
 .profile-body{position:relative;isolation:isolate}
 .profile-markers{position:absolute;pointer-events:none;inset:0 4px 0 calc(var(--label-width) + var(--gap) + 4px);z-index:1}
 .profile-markers i{position:absolute;top:0;bottom:0;opacity:.7}
-.profile-markers i::before{content:"";position:absolute;top:0;left:-4px;border:3px solid transparent;border-top:4px solid var(--marker)}
+.profile-markers i:not(.queue-poll)::before{content:"";position:absolute;top:0;left:-4px;border:3px solid transparent;border-top:4px solid var(--marker)}
 .profile-body:has(.profile-markers){padding-top:7px;min-height:24px}
 .profile-executors{height:18px;position:relative;margin-inline:4px}.profile-executors i{position:absolute;top:7px;height:5px;min-width:2px;background:#454342}
 .profile-row svg{position:relative;z-index:2}
@@ -136,17 +137,17 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">Each request uses one line, dashed from queue entry to Taygeta’s pickup and solid from pickup to Electra’s receipt. Taygeta reports its pickup time with the result. A dotted line indicates an unknown pickup time. A raspberry × marks failure. Other outcomes use a circle. Smaller marks on list rows show scroll results. Vertical lines mark triggers. Hover for UTC times or drag to zoom.</p>
+  <p class="caption">A thin vertical line marks when Taygeta asks Electra for queued work, even if the queue is empty. A triangle marks a trigger. Each request is dashed from queue entry to pickup and solid from pickup to Electra’s receipt. A dotted line indicates an unknown pickup time. A raspberry × marks failure. Other outcomes use a circle. Smaller marks on list rows show scroll results. Hover for UTC times or drag to zoom.</p>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-last-24h" aria-pressed="false">Last 24 hours</button><button type="button" id="profile-last-4h" aria-pressed="false">Last 4 hours</button>
    <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
    <button type="button" id="profile-earlier">Earlier</button><button type="button" id="profile-later">Later</button>
    <button type="button" id="profile-fit">Fit activity</button><output id="profile-span"></output>
   </div>
-  <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Trigger markers"></div>
+  <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Queue checks and trigger markers"></div>
   <div id="profile-chart"></div>
   <p class="readout" id="profile-coverage"></p>
-  <details id="profile-trigger-times" hidden><summary>Trigger times (UTC)</summary><ul></ul></details>
+  <details id="profile-trigger-times" hidden><summary>Queue checks and triggers (UTC)</summary><ul></ul></details>
  </section>
  <section class="panel wide" id="instapaper-usage">
   <h2>Folder cloud</h2><p class="caption">Circle area shows folder size. Select a folder to see its bookmark count and history.</p>
@@ -752,6 +753,7 @@ const profileCommandColours = new Map([
  ["Fetch linked post","#6e74c4"],["Fetch note","#240f16"]
 ]);
 const profileTriggers = {"screen-unlock":"Screen unlock","acquisition-cli":"Acquisition CLI","service-start":"systemctl start","graphical-login":"Graphical login","auth-recovery":"bootstrap-auth"};
+const profileMarkerLabels = {"queue-poll":"Executor checked queue",...profileTriggers};
 
 function profileCommandColour(purpose){return profileCommandColours.get(purpose)??"#58636a";}
 
@@ -804,7 +806,7 @@ function clampProfileZoom(bounds,zoom){
  return {from:zoom.from,to:zoom.from+span};
 }
 
-function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[],zoom=null,hours=0,fitPurpose=purpose){
+function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[],zoom=null,hours=0,fitPurpose=purpose,queuePolls=[]){
  const fitted={from:Infinity,to:-Infinity},matching={from:Infinity,to:-Infinity};
  const include=(span,from,to)=>{
   span.from=Math.min(span.from,Math.max(from,begin));span.to=Math.max(span.to,Math.min(to,end));
@@ -828,9 +830,11 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
   if(entries.length)groups.push({profile,entries});
  }
  const triggers=events.filter(({kind,at})=>Object.hasOwn(profileTriggers,kind)&&Number.isFinite(at)&&at>=begin&&at<=end);
+ const polls=queuePolls.filter(at=>Number.isFinite(at)&&at>=begin&&at<=end);
  const runs=executorRuns.filter(r=>Number.isFinite(r.started)&&r.started<=end&&(r.finished??r.started)>=begin);
  if(!fitPurpose){
   for(const {at} of triggers)include(fitted,at,at);
+  for(const at of polls)include(fitted,at,at);
   for(const r of runs)include(fitted,r.started,r.finished??r.started);
  }
  const recent=hours?{from:Math.max(begin,end-hours*3600),to:end}:null;
@@ -860,6 +864,7 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  }
  const inContext=(from,to)=>overlaps(from,to)&&(!purpose||(to>=matching.from&&from<=matching.to));
  return {lanes,stagesByPurpose,finishCount,receivedCount,...view,bounds,zoom:range,
+  polls:polls.filter(at=>overlaps(at,at)),
   triggers:triggers.filter(e=>inContext(e.at,e.at)),runs:runs.filter(r=>inContext(r.started,r.finished??r.started))};
 }
 
@@ -997,7 +1002,7 @@ function renderProfileTimeline(end=Date.now()/1000){
  const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
  const {hours,range}=profileNavigation;
  const fitPurpose=purposes.includes(profileNavigation.fitPurpose)?profileNavigation.fitPurpose:"";
- const {lanes,stagesByPurpose,finishCount,receivedCount,from,to,triggers,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,end,snapshot,events,data.facebook_executor_runs||[],range,hours,fitPurpose);
+ const {lanes,stagesByPurpose,finishCount,receivedCount,from,to,triggers,polls,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,end,snapshot,events,data.facebook_executor_runs||[],range,hours,fitPurpose,data.facebook_queue_polls);
  profileView={from,to,end};
  $("profile-navigation").hidden=false;
  for(const h of [24,4])$("profile-last-"+h+"h").setAttribute("aria-pressed",String(hours===h&&!range));
@@ -1009,19 +1014,21 @@ function renderProfileTimeline(end=Date.now()/1000){
  $("profile-span").textContent=Number.isFinite(from)?profileDuration(to-from)+" in view":"";
  $("profile-span").title=`${profileStamp(from)} – ${profileStamp(to)} UTC`;
  $("profile-legend").innerHTML=profileCommandLegend(stagesByPurpose);
- $("profile-trigger-legend").innerHTML=Object.entries(profileTriggers).map(([kind,label])=>`<span><i class="trigger-key ${kind}"></i>${label}</span>`).join("");
+ $("profile-trigger-legend").innerHTML=Object.entries(profileMarkerLabels).map(([kind,label])=>`<span><i class="trigger-key ${kind}"></i>${label}</span>`).join("");
+ const observations=[...polls.map(at=>({at,kind:"queue-poll"})),...triggers].sort((a,b)=>a.at-b.at);
  const times=$("profile-trigger-times");
- times.hidden=!triggers.length;
+ times.hidden=!observations.length;
  const notes=profileTriggerNotes(events,data.facebook_executor_runs);
- times.querySelector("ul").innerHTML=triggers.map(({at,kind})=>{
+ times.querySelector("ul").innerHTML=observations.map(({at,kind})=>{
   const stamp=profileStamp(at);
-  return `<li><i class="trigger-key ${kind}"></i><time datetime="${stamp.replace(" ","T")}Z">${stamp}</time> · ${profileTriggers[kind]}${notes.has(at)?" · "+notes.get(at):""}</li>`;
+  return `<li><i class="trigger-key ${kind}"></i><time datetime="${stamp.replace(" ","T")}Z">${stamp}</time> · ${profileMarkerLabels[kind]}${kind!=="queue-poll"&&notes.has(at)?" · "+notes.get(at):""}</li>`;
  }).join("");
  if(!Number.isFinite(from)){
   target.innerHTML='<p class="caption">No matching activity in this period.</p>';
   $("profile-coverage").textContent="";return;
  }
- const markers=triggers.map(({kind,at})=>`<i class="${kind}" style="left:${profilePosition(at,from,to)}%"></i>`).join("");
+ const markers=observations
+  .map(({kind,at})=>`<i class="${kind}" style="left:${profilePosition(at,from,to)}%"></i>`).join("");
  const executorBars=runs.map(r=>{
   const left=profilePosition(r.started,from,to),right=profilePosition(r.finished??r.started,from,to);
   return `<i style="left:${left}%;width:${right-left}%" title="${profileStamp(r.started)} UTC${Number.isFinite(r.finished)?" – "+profileStamp(r.finished)+" UTC":""}"></i>`;
