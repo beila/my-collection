@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-27T08:26:38Z",
+  "updated_at": "2026-12-16T12:44:24Z",
   "articles": {
     "1815258460": {
       "slug": "effectful-storage-abstraction-explained",
@@ -698,6 +698,34 @@
       "deleted_superseded_bookmark_ids": [
         "2059156823"
       ]
+    },
+    "1773430856": {
+      "slug": "scrap-your-iteration-combinators-1773430856",
+      "title": "scrap-your-iteration-combinators — 반복 조합자를 for_·for·forever와 모나드로 바꾸기: 상태, 조기 종료, 스트리밍 해설",
+      "source_title": "scrap-your-iteration-combinators",
+      "article_title": "반복 조합자를 for_·for·forever와 모나드로 바꾸기: 상태, 조기 종료, 스트리밍 해설",
+      "source_bookmark_id": "1773430856",
+      "cypher_source_bookmark_id": "1773430856",
+      "source_url": "https://h2.jaguarpaw.co.uk/posts/scrap-your-iteration-combinators/",
+      "article_format": 1,
+      "source_sha256": "9e3e35f2a1d69fc93b085e73cd4184c8acd01b9483e8d9520445253497b38ba4",
+      "html_sha256": "cf6a9c91a6d57e42bbe417df72ec84bd4e3481f85037901494b115ec9592b0cf",
+      "canonical_url": "https://beila.github.io/my-collection/annotated-explanations/scrap-your-iteration-combinators-1773430856/",
+      "instapaper_url": "https://beila.github.io/my-collection/annotated-explanations/scrap-your-iteration-combinators-1773430856/index.html",
+      "instapaper_bookmark_id": "2065877875",
+      "instapaper_api_verification": {
+        "status": "passed",
+        "verified_at": "2026-12-16T12:44:24Z"
+      },
+      "generation_workflow": {
+        "research_model": "global.anthropic.claude-opus-5-5",
+        "writer_model": "global.anthropic.claude-opus-5-5",
+        "reviewer_model": "claude-sonnet-5-5",
+        "generation_model": "global.anthropic.claude-opus-5-5"
+      },
+      "delivery_owner": "scheduler",
+      "kindle_delivery_owner": "user_managed",
+      "deleted_superseded_bookmark_ids": []
     }
   }
 }
