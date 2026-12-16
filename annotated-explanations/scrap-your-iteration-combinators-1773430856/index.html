@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>scrap-your-iteration-combinators — 반복 조합자를 for_·for·forever와 모나드로 바꾸기: 상태, 조기 종료, 스트리밍 해설</title>
+<meta content="Haskell의 특수한 반복 조합자를 for_, for, forever와 상태·예외·스트리밍 모나드로 바꾸는 방법을 하이라이트와 메모를 따라 해설합니다." name="description"/>
+<link href="https://beila.github.io/my-collection/annotated-explanations/scrap-your-iteration-combinators-1773430856/" rel="canonical"/>
+<meta content="https://h2.jaguarpaw.co.uk/posts/scrap-your-iteration-combinators/" name="source-url"/>
+<meta content="2026-12-16" name="review-date"/>
+<meta content="1" name="explanation-article-format"/>
+<meta content="9e3e35f2a1d69fc93b085e73cd4184c8acd01b9483e8d9520445253497b38ba4" name="explanation-content-sha256"/>
+<meta content="https://beila.github.io/my-collection/annotated-explanations/scrap-your-iteration-combinators-1773430856/?instapaper_explanation=1-9e3e35f2a1d69fc9" name="instapaper-ingestion-url"/>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #111214;
+  --text: #ececec;
+  --muted: #a8adb4;
+  --link: #8cc4ff;
+  --link-visited: #c9a7ff;
+  --code-bg: #1c1e22;
+  --code-text: #e6e6e6;
+  --rule: #3a3d43;
+  --focus: #ffd166;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+h1, h2, h3, h4 { line-height: 1.35; margin: 2.2em 0 0.7em; overflow-wrap: anywhere; }
+h1 { font-size: 1.75rem; margin-top: 0.5em; }
+h2 { font-size: 1.4rem; padding-bottom: 0.3em; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1.2rem; }
+h4 { font-size: 1.05rem; }
+p, ul, ol, blockquote, pre, .table-scroll { margin: 0 0 1.1em; }
+ul, ol { padding-left: 1.5em; }
+li + li { margin-top: 0.35em; }
+p[data-publication-metadata="true"] { color: var(--muted); margin-bottom: 0.4em; }
+a { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+a:visited { color: var(--link-visited); }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.92em;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 0.9em 1em;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.88rem;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+pre:focus-visible, .table-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid var(--rule);
+  color: var(--text);
+}
+blockquote > :last-child { margin-bottom: 0; }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { border: 1px solid var(--rule); padding: 0.45em 0.6em; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); }
+td code, th code { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 30rem) {
+  body { font-size: 1rem; }
+  main { padding: 1.25rem 1rem 3rem; }
+  h1 { font-size: 1.5rem; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; color: #000; }
+  main { max-width: none; padding: 0; }
+  a, a:visited { color: #000; }
+  p[data-publication-metadata="true"], blockquote { color: #000; }
+  code, pre, th { background: #f3f3f3; color: #000; }
+  pre { white-space: pre-wrap; overflow: visible; border-color: #999; }
+  pre code { white-space: pre-wrap; }
+  .table-scroll { overflow: visible; }
+  th, td, h2 { border-color: #999; }
+  h2, h3, h4 { break-after: avoid; }
+  pre, blockquote, tr { break-inside: avoid; }
+}
+</style>
+<meta property="og:title" content="scrap-your-iteration-combinators — 반복 조합자를 for_·for·forever와 모나드로 바꾸기: 상태, 조기 종료, 스트리밍 해설"><meta property="og:description" content="Haskell의 특수한 반복 조합자를 for_, for, forever와 상태·예외·스트리밍 모나드로 바꾸는 방법을 하이라이트와 메모를 따라 해설합니다."><meta property="og:url" content="https://beila.github.io/my-collection/annotated-explanations/scrap-your-iteration-combinators-1773430856/index.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary"></head>
+<body>
+<main>
+<article>
+<section class="reviewed-content">
+<h1 id="article-title">반복 조합자를 for_·for·forever와 모나드로 바꾸기: 상태, 조기 종료, 스트리밍 해설</h1>
+<p data-publication-metadata="true">해설 대상 원문: Tom Ellis, <a href="https://h2.jaguarpaw.co.uk/posts/scrap-your-iteration-combinators/">“Scrap your iteration combinators”</a></p>
+<p data-publication-metadata="true">검토일: <time datetime="2026-12-16">2026-12-16</time></p>
+<h2 id="overview">이 문서에서 설명하는 내용</h2>
+<p>Tom Ellis의 <a href="https://h2.jaguarpaw.co.uk/posts/scrap-your-iteration-combinators/">“Scrap your iteration combinators”</a>는 Haskell의 여러 특수한 반복 함수, 즉 <code>foldl'</code>, <code>foldM</code>, <code>mapAccumL</code>, <code>mapAccumLM</code>, <code>loop</code>, <code>loopM</code>, <code>concatMap</code>, <code>mapMaybe</code>, <code>mapMaybeM</code> 같은 “반복 조합자(iteration combinator)”를 세 가지 일반적인 함수 <code>for_</code>, <code>for</code>, <code>forever</code>로 바꾸어 쓸 수 있다고 주장하는 글입니다. 바꾸어 쓸 때 필요한 것은 몇 가지 모나드입니다. 누적값은 상태 모나드(<code>State</code>/<code>StateT</code>)가 맡고, 중간 탈출은 <code>Either</code>/<code>ExceptT</code>가 맡고, 결과를 하나씩 내보내는 일은 스트리밍 모나드가 맡습니다. 저자는 이 방법을 <code>cabal-install</code>의 실제 함수 <code>extend</code>에 적용해 보이고, 그 결과가 겉보기에는 명령형 코드이지만 타입이 효과를 제한한다는 점에서 Python이나 Java 코드와 다르다고 결론짓습니다.</p>
+<p>원문의 작성일은 “May 2025”로 표시되어 있지만, 본문이 2026년 3월에 열린 <a href="https://github.com/haskell/core-libraries-committee/issues/406">core-libraries-committee 이슈 #406</a>을 링크하고 있으므로 이후에 내용이 고쳐진 것으로 보입니다.</p>
+<p><strong>독자 이해에 관한 추정.</strong> 남기신 하이라이트는 다섯 가지 주제에 모여 있습니다. 첫째, <code>flip evalState s0</code>, <code>evalState</code>만 쓰겠다는 저자의 문장, <code>execState</code>에 관한 마지막 언급, <code>swap</code>은 모두 상태 모나드의 실행 함수가 무엇을 돌려주는지와 관련됩니다. 둘째, <code>foldl</code>의 썽크 문장과 <code>$!</code>는 지연 평가와 엄격성에 관한 것입니다. 셋째, <code>lift (except</code>와 그에 붙은 질문은 모나드 변환기 스택에 관한 것입니다. 넷째, <code>Stream (Of a) Identity r</code>, <code>runIdentity</code>, <code>yield</code>는 모두 <code>concatMap</code> 절의 한 코드 블록에 있으며 <code>streaming</code> 라이브러리가 익숙하지 않다는 신호로 보입니다. 다섯째, <code>merge</code>와 <code>M.insert</code>는 cabal 코드의 같은 부분에 있습니다. 반면 <code>do</code> 표기법, 람다, <code>$</code>, <code>for_</code>의 일반적인 용도에는 하이라이트가 없으므로 이 부분은 이미 아시는 것으로 가정했습니다. 이 추정은 하이라이트 분포에서 얻은 것이며 확정된 사실은 아닙니다.</p>
+<p>그래서 이 문서는 먼저 다섯 가지 공통 개념을 설명하고, 그다음 각 하이라이트를 주제별로 묶어 하나씩 해설합니다. 두 메모의 질문에는 해당 절에서 직접 답합니다.</p>
+<h2 id="common-concepts">먼저 알아야 할 공통 개념</h2>
+<h3 id="state-monad-and-runners">상태 모나드와 실행 함수</h3>
+<p><code>foldl'</code>이나 <code>foldM</code> 같은 접기(fold)는 원소를 하나씩 처리하면서 누적값(accumulator)을 갱신합니다. 저자는 이 누적값을 글 전체에서 “state parameter”라고 부릅니다. 상태 모나드(state monad)는 “각 단계가 현재 값을 읽고 새 값으로 바꾸는 계산”을 일반적인 모나드 코드로 쓰게 해 줍니다. 그래서 누적값을 상태 모나드의 상태로 옮기면 접기를 <code>for_</code> 반복으로 다시 쓸 수 있습니다.</p>
+<p>개념적으로 <code>State s a</code>는 <code>s -&gt; (a, s)</code> 형태의 함수, 즉 “시작 상태를 받아 결과와 새 상태를 돌려주는 함수”입니다. transformers 라이브러리는 이를 다음처럼 정의합니다. 기반 모나드 <code>m</code> 위에 상태를 얹은 <code>StateT</code>가 기본이고, <code>State</code>는 아무 효과도 없는 <code>Identity</code> 위에 얹은 특수한 경우입니다(<a href="https://hackage-content.haskell.org/package/transformers-0.6.2.0/docs/Control-Monad-Trans-State-Strict.html">transformers의 <code>Control.Monad.Trans.State.Strict</code> 문서</a>).</p>
+<pre tabindex="0"><code class="language-haskell">newtype StateT s m a = StateT { runStateT :: s -&gt; m (a, s) }
+type State s = StateT s Identity</code></pre>
+<p>계산 안에서는 <code>get</code>으로 현재 상태를 읽고 <code>put</code>으로 새 상태를 씁니다. 계산을 다 만든 뒤에는 시작 상태를 주고 실행해야 하는데, 이때 쓰는 실행 함수(runner)가 무엇을 돌려주는지가 이 글의 여러 하이라이트를 이해하는 열쇠입니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>실행 함수</th>
+<th>타입</th>
+<th>돌려주는 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runState</code></td>
+<td><code>State s a -&gt; s -&gt; (a, s)</code></td>
+<td>결과와 최종 상태</td>
+</tr>
+<tr>
+<td><code>evalState</code></td>
+<td><code>State s a -&gt; s -&gt; a</code></td>
+<td>결과만</td>
+</tr>
+<tr>
+<td><code>execState</code></td>
+<td><code>State s a -&gt; s -&gt; s</code></td>
+<td>최종 상태만</td>
+</tr>
+<tr>
+<td><code>runStateT</code></td>
+<td><code>StateT s m a -&gt; s -&gt; m (a, s)</code></td>
+<td><code>m</code> 안의 결과와 최종 상태</td>
+</tr>
+<tr>
+<td><code>evalStateT</code></td>
+<td><code>StateT s m a -&gt; s -&gt; m a</code></td>
+<td><code>m</code> 안의 결과만</td>
+</tr>
+<tr>
+<td><code>execStateT</code></td>
+<td><code>StateT s m a -&gt; s -&gt; m s</code></td>
+<td><code>m</code> 안의 최종 상태만</td>
+</tr>
+</tbody>
+</table></div>
+<p>문서는 <code>evalState m s = fst (runState m s)</code>와 <code>execState m s = snd (runState m s)</code>라는 관계를 명시합니다. 즉 세 함수는 같은 계산을 실행하고, 결과 쌍의 어느 쪽을 남기느냐만 다릅니다. 다음은 이 문서에서 새로 만든 예입니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- New example (not from the article).
+counter :: State Int String
+counter = do
+  n &lt;- get
+  put (n + 1)
+  pure ("old: " ++ show n)
+
+-- runState  counter 10 == ("old: 10", 11)
+-- evalState counter 10 == "old: 10"
+-- execState counter 10 == 11</code></pre>
+<p>원문의 각주는 글에서 말하는 상태 모나드가 모두 엄격한(strict) 버전인 <code>Control.Monad.Trans.State.Strict</code>라고 밝힙니다. 다만 아래에서 보듯이 “엄격한 상태 모나드”도 상태 값 자체까지 자동으로 평가하지는 않습니다.</p>
+<h3 id="laziness-thunks-space-leaks">지연 평가, 썽크, 공간 누수</h3>
+<p>Haskell은 지연 평가(lazy evaluation)를 씁니다. 식의 값이 실제로 필요해질 때까지 계산하지 않고, 아직 계산하지 않은 식을 메모리에 저장해 둡니다. 이렇게 저장된 “나중에 계산할 식”을 썽크(thunk)라고 합니다. 썽크가 필요 이상으로 많이 쌓여 메모리를 오래 차지하는 현상을 공간 누수(space leak)라고 부릅니다. C 언어의 메모리 누수와 달리 메모리를 영원히 잃는 것은 아니고, 언젠가 평가되거나 회수되지만 그 전까지 최대 메모리 사용량과 실행 시간이 크게 늘어납니다.</p>
+<p><code>foldl</code>이 대표적인 예입니다. 다음은 설명을 위해 새로 만든 전개입니다.</p>
+<pre tabindex="0"><code class="language-text">foldl  (+) 0 [1, 2, 3]
+  =&gt; ((0 + 1) + 2) + 3      -- the whole chain is built first, then evaluated
+foldl' (+) 0 [1, 2, 3]
+  =&gt; 0 -&gt; 1 -&gt; 3 -&gt; 6       -- each step is evaluated before the next step</code></pre>
+<p>base의 <a href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Data-Foldable.html#v:foldl"><code>foldl</code> 문서</a>는 <code>foldl</code>이 누적값에 대해 게으르며(lazy in the accumulator) “This is rarely what you want”라고 경고하고, 그 결과 원소 수에 비례하는 길이의 썽크 사슬이 생긴다고 설명합니다. <a href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Data-Foldable.html#v:foldl-39-"><code>foldl'</code> 문서</a>는 각 단계를 약한 머리 정규형(Weak Head Normal Form, WHNF)까지 강제로 평가하여 썽크가 모이지 않게 한다고 설명합니다. 참고로 <code>foldl'</code>은 base 4.20.0.0(GHC 9.10.1)부터 <code>Prelude</code>에서도 내보내집니다(<a href="https://hackage.haskell.org/package/base-4.21.0.0/changelog">base 변경 기록</a>).</p>
+<p>여기서 WHNF가 중요합니다. WHNF는 “가장 바깥쪽 생성자(constructor)나 람다까지만 드러난 상태”를 뜻합니다. 예를 들어 <code>(1 + 2, 3 + 4)</code>라는 쌍은 바깥 생성자 <code>(,)</code>가 이미 드러나 있으므로 WHNF이지만, 안쪽의 <code>1 + 2</code>와 <code>3 + 4</code>는 여전히 썽크입니다. 따라서 <code>foldl'</code>, <code>seq</code>, <code>$!</code>가 보장하는 것은 “바깥 껍질까지의 평가”이며, 누적값이 쌍이나 레코드라면 그 안쪽에 썽크가 계속 쌓일 수 있습니다.</p>
+<p>오래된 자료, 예를 들어 <a href="https://wiki.haskell.org/Foldr_Foldl_Foldl%27">Haskell 위키의 Foldr Foldl Foldl' 문서</a>는 <code>foldl</code>의 문제를 스택 오버플로로 보여 줍니다. 그러나 현재 GHC의 기본 최대 스택 크기는 물리 메모리의 80%이므로(<a href="https://downloads.haskell.org/ghc/latest/docs/users_guide/runtime_control.html">GHC 사용자 안내서의 RTS <code>-K</code> 옵션</a>), 요즘 프로그램에서는 즉시 스택 오버플로가 나기보다 메모리를 많이 쓰거나 느려지는 형태로 나타나는 경우가 많습니다. 원문이 “space leak”이라는 표현을 쓰는 것이 이 점에서 정확합니다.</p>
+<h3 id="transformer-stacks-and-lift">모나드 변환기 스택과 <code>lift</code></h3>
+<p><code>loopM</code> 같은 함수를 <code>forever</code>로 다시 쓰려면 세 가지 능력이 동시에 필요합니다. 상태를 들고 다녀야 하고, 중간에 반복을 끝낼 수 있어야 하고, 사용자가 준 모나드 <code>m</code>의 효과도 실행해야 합니다. 모나드 변환기(monad transformer)는 기존 모나드 <code>m</code>을 받아 능력을 하나 더한 새 모나드를 만드는 타입입니다. <code>StateT s m</code>은 <code>m</code>에 상태를 더하고, <code>ExceptT e m</code>은 <code>m</code>에 “오류 값 <code>e</code>를 들고 즉시 빠져나가기”를 더합니다. 이것을 겹치면 <code>StateT s (ExceptT r m)</code> 같은 스택(stack)이 됩니다. 바깥층이 상태, 가운데층이 조기 종료, 가장 안쪽이 사용자의 <code>m</code>입니다.</p>
+<p>스택 안에서 아래층 모나드의 동작을 쓰려면 그 동작을 위층으로 들어 올려야 합니다. 이것이 <a href="https://hackage-content.haskell.org/package/transformers-0.6.2.0/docs/Control-Monad-Trans-Class.html#v:lift"><code>lift</code></a>이며, 타입은 <code>lift :: Monad m =&gt; m a -&gt; t m a</code>입니다. <code>lift</code> 한 번은 한 층만 올리므로, 두 층 아래의 동작에는 <code>lift . lift</code>가 필요합니다.</p>
+<p><code>Either e</code> 자체도 모나드입니다. <code>do</code> 블록 안에서 <code>Left</code>가 나오면 나머지 단계가 실행되지 않고 그 <code>Left</code>가 전체 결과가 됩니다. 다음은 새로 만든 예입니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- New example (not from the article).
+safeDiv :: Int -&gt; Int -&gt; Either String Int
+safeDiv _ 0 = Left "divide by zero"
+safeDiv x y = Right (x `div` y)
+
+calc :: Either String Int
+calc = do
+  a &lt;- safeDiv 100 5   -- Right 20
+  b &lt;- safeDiv a 0     -- Left: the next steps do not run
+  pure (a + b)
+-- calc == Left "divide by zero"</code></pre>
+<p>그러나 <code>Either e</code>는 다른 모나드를 감싸는 변환기가 아닙니다. “사용자의 모나드 <code>m</code> 위에서 <code>Either</code>처럼 중간에 빠져나가는 능력”을 얻으려면 변환기 버전인 <code>ExceptT</code>를 써야 합니다. transformers는 이를 <code>newtype ExceptT e m a = ExceptT { runExceptT :: m (Either e a) }</code>로 정의하고, 이 “예외”는 <code>IO</code>의 <code>Control.Exception</code> 체계와 관계없다고 밝힙니다(<a href="https://hackage-content.haskell.org/package/transformers-0.6.2.0/docs/Control-Monad-Trans-Except.html#v:except">transformers의 <code>Control.Monad.Trans.Except</code> 문서</a>). 원문 산문은 <code>loop</code>과 <code>loopM</code> 절에서 <code>EitherT</code>라는 이름을 쓰지만, transformers에 있는 타입은 <code>ExceptT</code>이며 원문 코드도 실제로 <code>ExceptT</code>를 씁니다. <code>EitherT</code>는 transformers에 없으므로, 같은 구조를 가진 <code>ExceptT</code>와 같은 개념으로 읽으시면 됩니다. 이 읽기는 이 문서의 해석입니다.</p>
+<p>한 가지 함정이 있습니다. 원문의 <code>loop</code>과 <code>loopM</code>은 <code>Left</code>를 “멈춤”, <code>Right</code>를 “계속”으로 씁니다. 그런데 원문이 링크한 extra 패키지의 <a href="https://hackage.haskell.org/package/extra-1.8/docs/Control-Monad-Extra.html#v:loop"><code>loop</code></a>는 반대로 “Left as a seed for the next loop or Right to abort”라고 정의합니다. 원문은 규약을 뒤집은 이유를 밝히지 않습니다. 다만 <code>Either</code> 모나드와 <code>ExceptT</code>에서 짧게 끊기는(short-circuit) 쪽이 <code>Left</code>이므로, 이 규약이 원문의 코드에 자연스럽게 맞습니다. 이 설명은 이 문서의 해석입니다. 따라서 원문의 코드는 extra 함수의 정확한 대체물이 아니라, <code>Either</code>의 좌우를 바꾼 같은 아이디어의 구현입니다.</p>
+<p>마지막으로 mtl 라이브러리는 <code>MonadError</code> 같은 타입 클래스를 두어 <code>lift</code> 없이 아래층의 능력을 쓸 수 있게 합니다. 예를 들어 <code>m</code>이 <code>MonadError</code> 인스턴스를 가지면 <code>StateT s m</code>도 그 인스턴스를 가지므로 <code>throwError</code>를 <code>lift</code> 없이 쓸 수 있습니다(<a href="https://hackage.haskell.org/package/mtl-2.3.2/docs/Control-Monad-Except.html">mtl의 <code>Control.Monad.Except</code> 문서</a>). 원문의 마지막 <code>extend</code> 코드가 이 방식을 씁니다.</p>
+<h3 id="streaming-abstraction">스트리밍 추상화와 <code>streaming</code> 라이브러리</h3>
+<p><code>for_</code>는 각 반복의 결과를 버리고 마지막에 <code>()</code>만 돌려줍니다. 결과를 모아 같은 모양의 컨테이너로 돌려주는 것은 <code>for</code>입니다. 그런데 <code>concatMap</code>처럼 원소 하나가 결과를 0개, 1개, 여러 개 만들 수 있다면 <code>for</code>의 “입력 하나에 출력 하나” 구조가 맞지 않습니다. 이때 결과를 반환값이 아니라 효과(effect)로 내보내면 <code>for_</code>로도 표현할 수 있습니다. 반복 본문이 값을 “방출”하는 효과를 제공하는 것이 스트리밍 모나드입니다.</p>
+<p><a href="https://hackage.haskell.org/package/streaming-0.2.4.0/docs/Streaming.html"><code>streaming</code> 라이브러리</a>의 중심 타입은 <code>Stream f m r</code>입니다.</p>
+<ul>
+<li><code>f</code>는 각 단계의 모양입니다. 원소를 하나씩 내보내는 보통의 스트림에서는 <code>Of a</code>를 씁니다. <a href="https://hackage.haskell.org/package/streaming-0.2.4.0/docs/Streaming-Prelude.html"><code>Streaming.Prelude</code> 문서</a>는 <code>data Of a b = !a :&gt; b</code>를 “A left-strict pair”라고 설명합니다. 즉 “지금 원소 <code>a</code>”와 “나머지 <code>b</code>”의 쌍입니다. <code>Stream</code> 안에서는 <code>b</code> 자리가 스트림의 나머지이고, 뒤에 나오는 <code>Streaming.Prelude.toList</code>의 결과 <code>Of [a] r</code>에서는 <code>b</code> 자리가 스트림의 최종 반환값 <code>r</code>입니다.</li>
+<li><code>m</code>은 단계 사이에 실행할 수 있는 기반 모나드입니다. <code>IO</code>라면 각 단계에서 입출력을 할 수 있고, <code>Identity</code>라면 다른 효과가 없습니다.</li>
+<li><code>r</code>은 스트림이 끝날 때 돌려주는 최종 반환값입니다.</li>
+</ul>
+<p>주요 함수는 다음과 같습니다.</p>
+<ul>
+<li><code>yield :: Monad m =&gt; a -&gt; Stream (Of a) m ()</code>는 원소 하나짜리 스트림입니다.</li>
+<li><code>Streaming.Prelude.toList :: Monad m =&gt; Stream (Of a) m r -&gt; m (Of [a] r)</code>는 스트림의 원소를 리스트로 모으고 최종 반환값도 함께 돌려줍니다.</li>
+<li><code>fst' :: Of a b -&gt; a</code>는 <code>Of</code> 쌍의 첫 번째 요소를 꺼냅니다.</li>
+</ul>
+<p>또한 <code>Stream f m</code>은 <code>Monad</code> 인스턴스를 가지고, <code>Stream f</code>는 <code>MonadTrans</code> 인스턴스를 가집니다. 그래서 <code>for_</code>의 <code>Applicative</code> 자리에 스트림을 쓸 수 있고, <code>mapMaybeM</code>처럼 <code>lift</code>로 기반 모나드의 동작을 실행할 수도 있습니다. 문서는 <code>Stream (Of a) m r</code>이 pipes의 <code>Producer a m r</code>에 대응한다고 정리합니다.</p>
+<p>교육적 단순화로 말하면 <code>yield</code>는 Python 생성기(generator)의 <code>yield</code>와 비슷한 역할을 합니다. 다만 Python 생성기는 언어의 제어 흐름 기능이고, Haskell의 <code>Stream</code>은 평범한 데이터 타입과 모나드 인스턴스로 만든 값이라는 점이 다릅니다.</p>
+<p>혼동하기 쉬운 점도 있습니다. 원문에는 같은 이름 <code>toList</code>가 두 가지로 나옵니다. 저자가 <code>concatMap</code> 절에서 직접 정의한 지역 보조 함수 <code>toList</code>와 <code>Streaming.Prelude.toList</code>입니다. 원문의 <code>concatMap</code>과 <code>mapMaybe</code> 코드에서 앞에 붙은 <code>toList</code>는 저자가 정의한 함수입니다. 또 <code>Data.Foldable</code>에도 <code>toList</code>가 있으므로, 직접 코드를 쓸 때는 import에서 이름이 겹치지 않게 주의해야 합니다.</p>
+<h3 id="extend-background">실제 예제 <code>extend</code>의 배경</h3>
+<p>원문의 마지막 예제는 cabal-install 의존성 해결기(solver)의 <code>Distribution.Solver.Modular.Validate</code> 모듈에 있는 <code>extend</code> 함수입니다(<a href="https://github.com/haskell/cabal/blob/12f6894cfb154b256342c57348cb754bb18d073d/cabal-install/Distribution/Solver/Modular/Validate.hs#L394-L417">고정된 커밋의 cabal 소스</a>). 같은 파일의 주석은 이 함수의 목적을 “We're trying to extend the preassignment with each dependency one by one.”이라고 설명합니다. 즉 지금까지 정해진 패키지 제약 모음에 새 의존성을 하나씩 더하면서, 충돌이 생기면 실패를 돌려주는 함수입니다.</p>
+<p>이 코드를 읽는 데 필요한 타입은 다음과 같습니다. 모두 같은 cabal 소스 파일에서 확인한 정의입니다.</p>
+<ul>
+<li><code>type PPreAssignment = Map QPN MergedPkgDep</code>입니다. 패키지 이름(<code>QPN</code>)마다 지금까지 모인 제약(<code>MergedPkgDep</code>)을 저장하는 맵입니다. 이것이 <code>foldM</code>의 누적값이고, 변환 뒤에는 <code>StateT</code>의 상태가 됩니다.</li>
+<li><code>MergedPkgDep</code>는 버전이 이미 고정된 경우(<code>MergedDepFixed</code>)와 버전 범위 제약만 모인 경우(<code>MergedDepConstrained</code>)의 두 가지입니다.</li>
+<li><code>type Conflict = (ConflictSet, FailReason)</code>은 실패할 때 돌려주는 값입니다.</li>
+<li>cabal은 <code>import Data.Map.Strict as M</code>으로 맵 모듈을 가져옵니다. 그래서 <code>M.insert</code>와 <code>M.findWithDefault</code>는 <code>Data.Map.Strict</code>의 함수입니다.</li>
+</ul>
+<p>저자는 이 코드를 네 단계로 바꿉니다. 처음에는 <code>foldM extendSingle ppa newactives</code>입니다. 두 번째 단계에서 기계적으로 <code>StateT PPreAssignment (Either Conflict)</code> 위의 <code>for_</code>로 바꾸고, 실패는 <code>lift $ Left ...</code>로 씁니다. 세 번째 단계에서 <code>get</code>한 값을 그대로 <code>put</code>하는 부분을 <code>unless</code>로 줄이고 <code>M.insert</code>를 <code>Right</code> 갈래로 옮깁니다. 마지막 단계에서 mtl의 <code>throwError</code>로 <code>lift</code>를 없애고 <code>extendSingle</code>을 반복 본문 안에 인라인합니다. 저자는 “What does <code>extend</code> do? I don’t know!”라고 말하며, 의미를 몰라도 동작을 보존하는 기계적인 변환이 가능하다는 점을 보여 줍니다. 아래의 <code>merge</code>와 <code>M.insert</code> 해설은 원문이 설명하지 않은 그 의미를 cabal 소스로 보충합니다.</p>
+<p>원문의 코드 조각은 <code>import</code> 문 일부와 <code>LambdaCase</code> 확장을 생략합니다. 특히 mtl 2.3부터는 <code>Control.Monad</code>를 다시 내보내지 않으므로 <code>unless</code>를 쓰려면 별도로 가져와야 합니다(<a href="https://hackage.haskell.org/package/mtl-2.3.2/changelog">mtl 변경 기록</a>).</p>
+<h2 id="highlights-and-notes">하이라이트와 메모별 해설</h2>
+<h3 id="strictness">엄격성: 썽크가 쌓이는 이유와 <code>$!</code></h3>
+<h4 id="why-foldl-leaks-space"><code>foldl</code>이 공간을 누수하는 이유</h4>
+<p>원문의 <code>foldl</code> 절은 코드 없이 짧은 문단 하나로 되어 있습니다.</p>
+<p><strong>하이라이트:</strong> <code>It risks leaking space because it doesn’t evaluate the state parameter at each iteration; rather it creates a new thunk</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p><code>foldl</code> loops over a <code>Foldable</code> container, updating a “state parameter” at each iteration. <strong>It risks leaking space because it doesn’t evaluate the state parameter at each iteration; rather it creates a new thunk</strong>. Use <code>foldl'</code> instead to avoid the risk of space leaks.</p>
+</blockquote>
+<p>이 문장의 “state parameter”는 접기의 누적값입니다. <code>foldl f z [x1, x2, x3]</code>는 매 단계에서 <code>f z x1</code>을 계산하지 않고 “<code>f z x1</code>을 나중에 계산하라”는 썽크를 새 누적값으로 넘깁니다. 다음 단계는 그 썽크를 감싼 더 큰 썽크를 만듭니다. 원문이 “risks”라고 쓴 위험은 이 동작에서 나옵니다. 컴파일러 최적화가 이 사슬을 없애지 않으면, 리스트 끝에 도달했을 때 <code>f (f (f z x1) x2) x3</code> 같은 사슬이 메모리에 통째로 남고, 결과가 필요해지는 순간에야 바깥에서 안쪽으로 풀려 나갑니다. 공통 개념에서 설명했듯이 이것이 base 문서가 말하는 썽크 사슬입니다.</p>
+<p>이 문장은 뒤의 내용을 읽는 데도 기준이 됩니다. 저자는 이후 절마다 “<code>foldM</code> is not strict”, “<code>mapAccumL</code>’s state updates are lazy”, “Again, you might want to evaluate <code>s'</code>” 같은 말을 반복합니다. 모두 같은 문제, 즉 상태가 썽크로 쌓이는 위험을 가리킵니다. 이 중 <code>mapAccumL</code>의 게으름은 엄격한 변형 <code>mapAccumL'</code>을 추가하자는 <a href="https://github.com/haskell/core-libraries-committee/issues/406">core-libraries-committee 이슈 #406</a>의 주제이기도 합니다.</p>
+<h4 id="put-strict-application"><code>put $! s'</code>가 하는 일</h4>
+<p>원문 <code>foldl'</code> 절의 첫 코드 블록입니다. <code>$!</code>는 이 글에서 여기에만 나옵니다.</p>
+<p><strong>하이라이트:</strong> <code>$!</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">foldl' :: (s -&gt; a -&gt; s) -&gt; s -&gt; [a] -&gt; s
+foldl' f s0 as =
+  flip evalState s0 $ do
+    for_ as $ \a -&gt; do
+      s &lt;- get
+      let s' = f s a
+      put $! s'
+    get</code></pre>
+<p><a href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Prelude.html#v:-36--33-"><code>($!)</code></a>는 엄격한 함수 적용 연산자입니다. 타입은 <code>(a -&gt; b) -&gt; a -&gt; b</code>이고 우선순위는 <code>$</code>와 같은 <code>infixr 0</code>입니다. base 문서는 이 연산자가 인자를 WHNF까지 평가한 다음 함수를 호출한다고 설명합니다. 즉 <code>put $! s'</code>는 “<code>s'</code>를 먼저 평가한 뒤 그 값을 <code>put</code>한다”는 뜻이고, <code>put s'</code>는 “<code>s'</code>라는 썽크를 그대로 상태에 넣는다”는 뜻입니다.</p>
+<p>엄격한 상태 모나드를 쓰는데도 왜 <code>$!</code>가 필요할까요? transformers 문서는 <code>Control.Monad.Trans.State.Strict</code> 모듈에 대해 “sequencing of computations is strict (but computations are not strict in the state unless you force it with seq or the like)”라고 설명합니다. “엄격하다”는 말은 계산 단계의 순서 처리에 관한 것이고, 상태 값 자체는 강제하지 않는다는 뜻입니다. 따라서 <code>put s'</code>라고만 쓰면 상태에 <code>f s a</code> 썽크가 들어가고, 다음 반복은 그 썽크를 감싼 새 썽크를 넣으며, 결국 <code>foldl</code>과 같은 썽크 사슬이 생깁니다. 저자가 <code>foldl'</code>의 대체 코드에서만 <code>$!</code>를 쓰고, 다른 절에서는 “<code>s'</code>를 평가하고 싶을 수 있다”고 덧붙이는 이유가 여기에 있습니다.</p>
+<p>같은 효과를 내는 표준 함수도 있습니다. transformers 문서는 <code>modify'</code>를 “A variant of modify in which the computation is strict in the new state”라고 설명하고, <code>modify' f = get &gt;&gt;= (($!) put . f)</code>라는 정의를 보여 줍니다. 따라서 원문의 반복 본문은 다음처럼 줄일 수도 있습니다. 이것은 원문 코드를 이 문서에서 고친 것입니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- Modified version of the article's loop body (not from the article).
+    for_ as $ \a -&gt;
+      modify' (\s -&gt; f s a)</code></pre>
+<p>다만 <code>$!</code>와 <code>modify'</code> 모두 WHNF까지만 평가합니다. 상태가 <code>(Int, Int)</code> 같은 쌍이라면 쌍의 생성자만 평가되고 안쪽 값은 여전히 썽크로 남을 수 있습니다. 문서도 <code>modify'</code>에 대해 “this is only strict in the top level of the state”라고 경고합니다.</p>
+<h3 id="state-runners">상태 실행 함수: <code>evalState</code>, <code>runState</code>, <code>execState</code></h3>
+<h4 id="reading-flip-evalstate-s0"><code>flip evalState s0</code> 읽는 법</h4>
+<p>같은 <code>foldl'</code> 코드 블록의 셋째 줄입니다. 뒤 절에 나오는 <code>flip evalStateT s0</code>와는 끝에 <code>T</code>가 없다는 점이 다릅니다.</p>
+<p><strong>하이라이트:</strong> <code>flip evalState s0</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">foldl' f s0 as =
+  flip evalState s0 $ do
+    for_ as $ \a -&gt; do</code></pre>
+<p><code>evalState</code>의 인자 순서는 <code>evalState :: State s a -&gt; s -&gt; a</code>, 즉 “계산 먼저, 시작 상태 나중”입니다. <code>flip :: (a -&gt; b -&gt; c) -&gt; b -&gt; a -&gt; c</code>는 두 인자의 순서를 바꿉니다. 따라서 <code>flip evalState s0</code>은 “시작 상태 <code>s0</code>를 미리 받아 두고 계산을 기다리는 함수”이며 타입은 <code>State s a -&gt; a</code>입니다. 여기에 <code>$ do ...</code>로 긴 <code>do</code> 블록을 넘기므로 전체 식은 다음과 같습니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- Equivalent forms (not from the article).
+flip evalState s0 $ do ...
+  == (flip evalState s0) (do ...)
+  == evalState (do ...) s0</code></pre>
+<p>저자는 이렇게 쓰는 이유를 밝히지 않았지만, 가독성 때문으로 보입니다. <code>evalState (do ...) s0</code>라고 쓰면 짧은 시작 상태 <code>s0</code>가 긴 <code>do</code> 블록 뒤, 맨 끝에 떨어져 나옵니다. <code>flip</code>을 쓰면 “초기 상태 <code>s0</code>로 다음 계산을 실행한다”는 정보가 앞에 오고, 긴 블록은 괄호 없이 <code>$</code> 뒤에 둘 수 있습니다. 원문의 <code>flip evalStateT s0</code>, <code>flip runState s0</code>, <code>flip runStateT s0</code>, <code>flip evalStateT ppa</code>도 모두 같은 관용구입니다.</p>
+<p>이 블록에서 <code>evalState</code>가 돌려주는 값은 <code>do</code> 블록의 마지막 문장인 <code>get</code>의 결과, 즉 반복이 끝난 뒤의 상태입니다. <code>for_ as ...</code> 자체의 결과는 <code>()</code>이므로, 마지막 <code>get</code>이 없으면 <code>foldl'</code>의 결과인 최종 누적값을 얻을 수 없습니다.</p>
+<h4 id="why-always-evalstate">왜 항상 <code>evalState</code>만 쓰려 하는가</h4>
+<p><code>foldl'</code> 코드 바로 뒤의 괄호 문단입니다.</p>
+<p><strong>하이라이트:</strong> <code>I prefer to always use evalState for running State monads, so I can forget about the existence of runState and execState</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p>(Exactly the same code works for any <code>Foldable</code>, not just <code>[a]</code>, but I’ll stick to lists in type signatures for simplicity. Instead of <code>evalState</code> and a final <code>get</code> we could use <code>execState</code>, but <strong>I prefer to <em>always</em> use <code>evalState</code> for running <code>State</code> monads, so I can forget about the existence of <code>runState</code> and <code>execState</code></strong>.)</p>
+</blockquote>
+<p>원문에서 <em>always</em>는 기울임체로 강조되어 있습니다.</p>
+<p>이 선호가 가능한 이유는 <code>get</code>이 계산 안 어디서든 현재 상태를 읽을 수 있기 때문입니다. 계산 끝에 <code>get</code>을 두면 최종 상태를 결과로 돌려줄 수 있고, 결과와 상태를 쌍으로 묶어 돌려줄 수도 있습니다. 그러면 <code>evalState</code> 하나로 나머지 두 실행 함수를 흉내 낼 수 있습니다. 다음 관계는 문서의 법칙에서 이 문서가 유도한 것이며, 원문에는 없습니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- Derived equivalences (not from the article).
+execState m s == evalState (m &gt;&gt; get) s
+runState  m s == evalState (do { a &lt;- m; s' &lt;- get; pure (a, s') }) s</code></pre>
+<p>즉 저자의 방식은 “무엇을 돌려줄지를 실행 함수의 이름으로 고르지 않고, 계산의 마지막 문장으로 직접 쓴다”는 방식입니다. 기억할 함수가 하나로 줄고 반환값이 코드에 명시적으로 보인다는 장점이 있지만, 마지막에 <code>get</code> 한 줄이 덧붙는다는 비용이 있습니다.</p>
+<p>이것이 규칙이 아니라 선호라는 점은 원문 안에서도 보입니다. 저자는 이어지는 <code>mapAccumL</code>과 <code>mapAccumLM</code> 예제에서 <code>runState</code>와 <code>runStateT</code>를 쓰고, 마지막 <code>extend</code> 예제에서는 외톨이 <code>get</code>이 “a bit sad and awkward”하다고 인정하며 <code>execState</code>를 대안으로 제시합니다. 이 두 지점은 아래 두 절에서 다룹니다. 이 해석은 원문 문장들을 비교한 것이며 저자가 직접 말한 내용은 아닙니다.</p>
+<h4 id="why-swap"><code>swap</code>이 필요한 이유</h4>
+<p><code>swap</code>은 이 글에 네 번 나오며, 이 하이라이트는 처음 나오는 <code>mapAccumL</code> 코드 블록의 <code>swap</code>으로 판단됩니다.</p>
+<p><strong>하이라이트:</strong> <code>swap</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">mapAccumL ::
+  (s -&gt; a -&gt; (s, b)) -&gt; s -&gt; [a] -&gt; (s, [b])
+mapAccumL f s0 as =
+  swap $ flip runState s0 $ do
+    for as $ \a -&gt; do
+      s &lt;- get
+      let (s', b) = f s a
+      put s'
+      pure b</code></pre>
+<p><a href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Data-Tuple.html#v:swap"><code>Data.Tuple.swap</code></a>은 <code>swap :: (a, b) -&gt; (b, a)</code>, 즉 쌍의 두 요소를 바꾸는 함수입니다. 이 코드에 <code>swap</code>이 필요한 이유는 두 함수가 쌍의 순서를 서로 다르게 정했기 때문입니다.</p>
+<ul>
+<li><code>for as $ \a -&gt; ...</code>는 각 원소에 대해 <code>pure b</code>로 낸 값을 모아 <code>[b]</code>를 결과로 돌려줍니다. 여기서 <code>for_</code>가 아니라 <code>for</code>를 쓰는 이유가 바로 이 결과 리스트입니다.</li>
+<li><code>runState</code>는 <code>(결과, 최종 상태)</code>, 즉 <code>([b], s)</code>를 돌려줍니다.</li>
+<li>그러나 <code>mapAccumL</code>의 타입은 <code>(s, [b])</code>, 즉 상태를 앞에 둡니다.</li>
+</ul>
+<p>그래서 마지막에 <code>swap</code>으로 순서를 맞춥니다. 예를 들어 누적 합을 구하는 <code>mapAccumL (\s x -&gt; (s + x, s + x)) 0 [1, 2, 3]</code>의 경우, <code>runState</code> 단계의 결과는 <code>([1, 3, 6], 6)</code>이고 <code>swap</code> 뒤에는 <code>mapAccumL</code>과 같은 <code>(6, [1, 3, 6])</code>이 됩니다. 이 수치 예는 이 문서에서 만든 것입니다.</p>
+<p><code>mapAccumLM</code> 코드의 <code>fmap swap</code>도 같은 이유입니다. <code>runStateT</code>의 결과는 <code>m ([b], s)</code>처럼 모나드 <code>m</code> 안에 있으므로, <code>swap</code>을 직접 적용하지 못하고 <code>fmap</code>으로 <code>m</code> 안쪽에 적용합니다.</p>
+<p>저자가 앞에서 말한 “항상 <code>evalState</code>” 방식을 따르면 <code>swap</code>이 아예 필요 없습니다. 다음은 원문 코드를 이 문서에서 고친 것입니다. 마지막에 상태를 읽어 원하는 순서의 쌍을 직접 만듭니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- Modified version of the article's code (not from the article).
+mapAccumL f s0 as =
+  flip evalState s0 $ do
+    bs &lt;- for as $ \a -&gt; do
+      s &lt;- get
+      let (s', b) = f s a
+      put s'
+      pure b
+    s &lt;- get
+    pure (s, bs)</code></pre>
+<p>원문은 바로 아래 괄호 문단에서 실제 사용 코드라면 <code>swap</code>, <code>get</code>, <code>put</code>이 주변 코드에 흡수될 것이라고 말합니다. 즉 <code>swap</code>은 <code>mapAccumL</code>의 타입을 정확히 재현하기 위한 접합부이고, 반복의 본질적인 부분은 아닙니다.</p>
+<h4 id="final-get-and-execstate">마지막 <code>get</code>과 <code>execState</code></h4>
+<p>“Real world example” 절의 마지막 문단으로, 최종 <code>extend</code> 코드 바로 뒤에 있습니다. 아래 코드는 그 최종 코드의 끝부분이고, 문단은 그 뒤에 이어지는 원문입니다.</p>
+<p><strong>하이라이트:</strong> <code>you can use execState instead of evalState.</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">        case merge mergedDep (PkgDep dr dep ci) of
+          Left (c, (d, d')) -&gt;
+            throwError (c, ConflictingConstraints d d')
+          Right x -&gt; put (M.insert qpn x a)
+
+    get</code></pre>
+<blockquote>
+<p>(The <code>get</code> is a bit sad and awkward all down at the bottom on its own. If you really don’t like it <strong>you can use <code>execState</code> instead of <code>evalState</code>.</strong>)</p>
+</blockquote>
+<p>“외톨이 <code>get</code>”은 위 코드의 맨 마지막 줄입니다. <code>for_ newactives ...</code>는 <code>()</code>를 돌려주므로, <code>evalStateT</code>로 실행하면서 최종 상태를 결과로 얻으려면 마지막에 <code>get</code>이 필요합니다. 앞에서 본 <code>foldl'</code> 코드와 같은 구조입니다. <code>execState</code> 계열을 쓰면 최종 상태를 바로 결과로 받으므로 이 <code>get</code>이 필요 없습니다.</p>
+<p>정확히 말하면 최종 코드는 <code>Either Conflict</code> 위의 변환기 버전인 <code>evalStateT</code>를 쓰므로, 대신 쓸 함수도 <code>execState</code>가 아니라 <code>execStateT :: Monad m =&gt; StateT s m a -&gt; s -&gt; m s</code>입니다. 저자의 문장은 <code>T</code>를 생략하고 일반적인 아이디어를 말한 것으로 읽는 것이 자연스럽습니다. 다음은 원문의 최종 코드를 이 문서에서 고친 것이며, 반복 본문은 원문과 같다고 보고 <code>...</code>로 줄였습니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- Modified version of the article's final code (not from the article).
+-- The loop body is the same as in the article.
+extend extSupported langSupported pkgPresent newactives ppa =
+  flip execStateT ppa $
+    for_ newactives $ \case
+      -- (loop body as in the article)</code></pre>
+<p>이 식의 타입은 <code>Either Conflict PPreAssignment</code>로, 원래 <code>extend</code>의 반환 타입과 같습니다. 원문의 두 <code>do</code>와 마지막 <code>get</code>이 필요 없어지므로, 사용하려면 import 목록의 <code>evalStateT</code>도 <code>execStateT</code>로 바꾸어야 합니다.</p>
+<p>이 문장은 앞의 “항상 <code>evalState</code>만 쓰겠다”는 문장과 짝을 이룹니다. 저자는 기억할 함수를 줄이는 쪽을 기본으로 삼지만, 마지막 <code>get</code>이 거슬리는 경우에는 <code>execState</code> 계열을 쓰는 것도 괜찮다고 스스로 여지를 남깁니다.</p>
+<h3 id="transformer-stack-either-except">변환기 스택: <code>Either</code>와 <code>except</code></h3>
+<h4 id="loopm-either-and-except"><code>loopM</code>에는 왜 <code>Either</code>와 <code>except</code>가 모두 필요한가</h4>
+<p>원문 <code>loopM</code> 절의 코드 블록입니다.</p>
+<p><strong>하이라이트:</strong> <code>lift (except</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">loopM ::
+  (Monad m) =&gt; (s -&gt; m (Either r s)) -&gt; s -&gt; m r
+loopM f s0 =
+  runEarlyReturnT $
+    flip evalStateT s0 $
+      forever $ do
+        s &lt;- get
+        fs &lt;- (lift . lift) (f s)
+        s' &lt;- lift (except fs)
+        put s'
+
+runEarlyReturnT :: (Monad m) =&gt; ExceptT r m r -&gt; m r
+runEarlyReturnT = fmap (either id id) . runExceptT</code></pre>
+<p><strong>사용자 메모:</strong> “Why died it need both Either and except?”</p>
+<p>메모의 “died”는 “did”의 오타로 보고 답하겠습니다.</p>
+<p><strong>짧은 답.</strong> 둘은 서로 다른 일을 합니다. <code>Either r s</code>는 반복 본문 <code>f</code>가 돌려주는 <strong>보고서</strong>, 즉 평범한 데이터입니다. <code>ExceptT r</code>은 <code>forever</code> 반복을 실제로 멈추는 <strong>장치</strong>, 즉 모나드 스택 안의 효과입니다. 데이터로서의 <code>Left</code>는 그 자체로 아무것도 멈추지 못합니다. 그래서 보고서를 장치에 연결하는 변환 단계가 필요하고, 그 변환 함수가 <code>except</code>입니다. 바깥의 <code>lift</code>는 그 결과를 한 층 위의 <code>StateT</code>로 들어 올리는 역할만 합니다.</p>
+<p><strong>한 줄씩 타입 따라가기.</strong> 스택은 <code>StateT s (ExceptT r m)</code>입니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>타입</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>f s</code></td>
+<td><code>m (Either r s)</code></td>
+<td>사용자의 본문은 기반 모나드 <code>m</code>에서 실행되고, 계속할지 멈출지를 <code>Either</code> 값으로 알려 줍니다.</td>
+</tr>
+<tr>
+<td><code>(lift . lift) (f s)</code></td>
+<td><code>StateT s (ExceptT r m) (Either r s)</code></td>
+<td><code>m</code>의 동작을 두 층 위로 올립니다. 이 단계에서는 <code>ExceptT</code> 층에서 항상 성공으로 취급됩니다.</td>
+</tr>
+<tr>
+<td><code>fs</code></td>
+<td><code>Either r s</code></td>
+<td>바인딩된 값일 뿐입니다. <code>Left</code>여도 아직 아무것도 멈추지 않았습니다.</td>
+</tr>
+<tr>
+<td><code>except fs</code></td>
+<td><code>ExceptT r m s</code></td>
+<td>값을 효과로 바꿉니다. <code>Left r</code>는 조기 종료가 되고, <code>Right s'</code>는 <code>s'</code>를 돌려주는 성공이 됩니다.</td>
+</tr>
+<tr>
+<td><code>lift (except fs)</code></td>
+<td><code>StateT s (ExceptT r m) s</code></td>
+<td><code>ExceptT</code>는 <code>StateT</code> 바로 아래 한 층이므로 <code>lift</code> 한 번이면 됩니다.</td>
+</tr>
+<tr>
+<td><code>forever $ do ...</code></td>
+<td><code>StateT s (ExceptT r m) b</code></td>
+<td>정상적으로 끝나지 않습니다. 빠져나가는 유일한 길은 <code>ExceptT</code>의 실패입니다.</td>
+</tr>
+<tr>
+<td><code>flip evalStateT s0 $ ...</code></td>
+<td><code>ExceptT r m b</code></td>
+<td>시작 상태를 넣어 <code>StateT</code> 층을 벗깁니다. <code>runEarlyReturnT</code>의 타입이 <code>b</code>를 <code>r</code>로 정합니다.</td>
+</tr>
+<tr>
+<td><code>runExceptT</code></td>
+<td><code>m (Either r r)</code></td>
+<td>실행 결과를 다시 <code>Either</code>로 꺼냅니다.</td>
+</tr>
+<tr>
+<td><code>fmap (either id id)</code></td>
+<td><code>m r</code></td>
+<td>양쪽을 모두 <code>r</code>로 합칩니다.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://hackage-content.haskell.org/package/transformers-0.6.2.0/docs/Control-Monad-Trans-Except.html#v:except"><code>except</code></a>의 타입은 <code>except :: Monad m =&gt; Either e a -&gt; ExceptT e m a</code>이고, <a href="https://hackage.haskell.org/package/transformers-0.6.2.0/src/Control/Monad/Trans/Except.hs">transformers 소스</a>의 정의는 <code>except m = ExceptT (return m)</code>입니다. 반면 <code>ExceptT</code>의 <code>lift</code>는 <code>lift = ExceptT . liftM Right</code>로 정의되어 있어, <code>m</code>의 결과를 항상 <code>Right</code>로 감쌉니다. 그래서 <code>(lift . lift) (f s)</code>만으로는 <code>f</code>가 <code>Left</code>를 돌려주어도 <code>ExceptT</code> 층에서는 성공으로 보입니다. 이 차이가 <code>except</code> 단계가 꼭 필요한 이유입니다.</p>
+<p>이렇게 보면 이 코드에는 <code>Either</code>가 세 가지 역할로 나타납니다. 첫째, <code>f</code>의 반환값인 데이터입니다. 둘째, <code>ExceptT</code>의 내부 표현(<code>m (Either e a)</code>)입니다. 셋째, <code>runExceptT</code>가 돌려주는 실행 결과입니다. 셋째의 <code>Right</code> 쪽은 <code>forever</code>가 정상적으로 끝날 때만 생기므로 실제로는 일어나지 않지만, 타입상 두 경우를 모두 처리해야 하므로 <code>either id id</code>로 합칩니다.</p>
+<p><strong><code>loop</code>과 비교하기.</strong> 바로 앞 <code>loop</code> 절의 코드에는 <code>except</code>가 없습니다. 다음은 원문 <code>loop</code> 코드의 일부입니다.</p>
+<pre tabindex="0"><code class="language-haskell">loop :: (s -&gt; Either r s) -&gt; s -&gt; r
+loop f s0 =
+  runEarlyReturn $
+    flip evalStateT s0 $
+      forever $ do
+        s &lt;- get
+        s' &lt;- lift (f s)
+        put s'</code></pre>
+<p>여기서 스택은 <code>StateT s (Either r)</code>이고, <code>Either r</code> 자체가 안쪽 모나드입니다. 그래서 <code>f s :: Either r s</code>는 데이터이면서 동시에 이미 그 모나드의 동작입니다. <code>lift (f s)</code>가 <code>Left</code>를 만나면 <code>Either</code> 모나드의 규칙대로 그대로 짧게 끊깁니다. 반면 <code>loopM</code>에서는 안쪽 모나드 자리를 사용자의 <code>m</code>이 차지합니다. <code>Either</code>는 다른 모나드를 감싸는 변환기가 아니므로, 조기 종료 층은 변환기 버전인 <code>ExceptT r m</code>이 되어야 합니다. 그리고 <code>f</code>가 <code>m</code> 안에서 돌려주는 <code>Either</code> 값은 그 층과 다른 곳에 있으므로 <code>except</code>로 옮겨 주어야 합니다. 즉 <code>loop</code>에서는 “보고서”와 “장치”가 우연히 같은 타입이라 하나로 충분했고, <code>loopM</code>에서는 둘이 분리되어 연결 단계가 생긴 것입니다.</p>
+<p><strong>더 짧게 쓰는 방법.</strong> 저자는 코드 아래에 “the return type of the loop body, <code>m (Either r s)</code> is isomorphic to the type <code>EitherT r m s</code>”라고 덧붙입니다. <code>ExceptT</code>의 정의가 바로 <code>m (Either e a)</code>를 감싼 것이므로, 생성자 <code>ExceptT :: m (Either e a) -&gt; ExceptT e m a</code>를 직접 쓰면 두 줄을 한 줄로 합칠 수 있습니다. 다음 코드들은 이 문서에서 만든 동등한 대안이며 원문에는 없습니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- Alternative 1 (not from the article): use the newtype constructor.
+s' &lt;- lift (ExceptT (f s))
+
+-- Alternative 2 (not from the article): write the case analysis.
+fs &lt;- (lift . lift) (f s)
+s' &lt;- case fs of
+  Left r   -&gt; lift (throwE r)
+  Right s1 -&gt; pure s1</code></pre>
+<p>첫 번째 대안이 원문의 두 줄과 같은 이유는 위의 정의에서 나옵니다. <code>lift (f s) &gt;&gt;= except</code>를 풀면 <code>f s</code>의 <code>Either</code> 결과를 <code>return</code>으로 다시 감싸는 것이 되므로 결국 <code>ExceptT (f s)</code>와 같습니다. mtl을 쓴다면 <a href="https://hackage.haskell.org/package/mtl-2.3.2/docs/Control-Monad-Except.html"><code>liftEither</code></a>(“Lifts an Either e into any MonadError e”)로 <code>lift (except fs)</code> 자리를 <code>liftEither fs</code>로 바꿀 수도 있습니다. 원문의 “<code>lift</code>ing” 절에서 저자가 말하듯, 이런 <code>lift</code> 반복이 번거롭다는 점이 mtl이나 저자가 관리하는 Bluefin을 고려하는 이유가 됩니다.</p>
+<h3 id="streaming-stream-runidentity-yield">스트리밍: <code>Stream</code>, <code>runIdentity</code>, <code>yield</code></h3>
+<p>세 하이라이트는 모두 원문 <code>concatMap</code> 절의 한 코드 블록에 있습니다.</p>
+<h4 id="reading-stream-type"><code>Stream (Of a) Identity r</code> 타입 읽기</h4>
+<p>저자가 정의한 지역 보조 함수 <code>toList</code>의 타입 서명입니다.</p>
+<p><strong>하이라이트:</strong> <code>Stream (Of a) Identity r</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">toList :: Stream (Of a) Identity r -&gt; [a]
+toList =
+  Streaming.Prelude.fst'
+   . runIdentity
+   . Streaming.Prelude.toList</code></pre>
+<p>공통 개념의 <code>Stream f m r</code>에 맞추어 읽으면 다음과 같습니다.</p>
+<ul>
+<li><code>Of a</code>: 각 단계마다 <code>a</code> 타입의 원소를 하나씩 내보냅니다.</li>
+<li><code>Identity</code>: 원소 사이에 실행할 다른 효과가 없습니다. 순수한 스트림입니다.</li>
+<li><code>r</code>: 스트림이 끝날 때의 최종 반환값입니다.</li>
+</ul>
+<p>따라서 이 타입은 “부수 효과 없이 <code>a</code>를 차례로 내보내고, 끝날 때 <code>r</code>을 돌려주는 스트림”입니다. <code>concatMap</code>에서는 스트림을 <code>for_</code>로 만들기 때문에 <code>r</code>은 <code>()</code>입니다. 그런데도 <code>toList</code>의 타입이 <code>r</code>을 그대로 두는 이유는 최종 반환값을 어차피 버리므로 어떤 타입이든 받을 수 있게 일반화했기 때문으로 보입니다.</p>
+<p>비교를 위해 다른 기반 모나드를 상상해 보면 의미가 분명해집니다. <code>Stream (Of Int) IO ()</code>라면 원소를 내보내는 사이사이에 파일을 읽거나 출력할 수 있는 스트림입니다. 원문 <code>mapMaybeM</code>이 쓰는 <code>Stream (Of b) m</code>이 바로 이런 경우로, 사용자의 모나드 <code>m</code>에서 <code>f a</code>를 실행하면서 결과를 내보냅니다. 이 비교 예는 이 문서에서 든 것입니다.</p>
+<h4 id="runidentity"><code>runIdentity</code>로 껍질 벗기기</h4>
+<p>같은 <code>toList</code> 정의의 가운데 줄입니다.</p>
+<p><strong>하이라이트:</strong> <code>runIdentity</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">toList =
+  Streaming.Prelude.fst'
+   . runIdentity
+   . Streaming.Prelude.toList</code></pre>
+<p><a href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Data-Functor-Identity.html"><code>Data.Functor.Identity</code></a>는 <code>newtype Identity a = Identity { runIdentity :: a }</code>로 정의되며, 문서는 이를 “Identity functor and monad”라고 설명합니다. <code>Identity</code>는 값을 감싸기만 하고 아무 효과도 더하지 않는 모나드이고, <code>runIdentity</code>는 그 감싼 껍질을 벗기는 필드 접근 함수입니다.</p>
+<p>이 정의는 <code>.</code>로 합성한 함수이므로 아래에서 위로, 즉 오른쪽에서 왼쪽으로 읽습니다. 각 단계의 타입은 다음과 같습니다. 이 정리는 <code>streaming</code> 문서의 타입에 <code>m = Identity</code>를 대입하여 이 문서에서 계산한 것입니다.</p>
+<pre tabindex="0"><code class="language-text">Streaming.Prelude.toList :: Stream (Of a) Identity r -&gt; Identity (Of [a] r)
+runIdentity              :: Identity (Of [a] r)      -&gt; Of [a] r
+Streaming.Prelude.fst'   :: Of [a] r                 -&gt; [a]</code></pre>
+<p><code>Streaming.Prelude.toList</code>는 기반 모나드 <code>m</code> 안에 결과를 돌려주므로, <code>m</code>이 <code>Identity</code>이면 <code>Identity</code>로 감싼 결과가 나옵니다. <code>runIdentity</code>가 그 껍질을 벗기고, <code>fst'</code>가 원소 리스트와 최종 반환값의 쌍에서 리스트만 꺼냅니다.</p>
+<p>원문의 <code>mapMaybeM</code>과 비교하면 <code>runIdentity</code>의 역할이 더 분명해집니다. <code>mapMaybeM</code>은 기반 모나드가 실제 효과를 가진 <code>m</code>이므로 껍질을 벗길 수 없습니다. 그래서 <code>runIdentity</code> 대신 <code>fmap Streaming.Prelude.fst'</code>로 <code>m</code> 안쪽에 <code>fst'</code>를 적용합니다. 앞에서 본 <code>State</code>도 같은 구조입니다. <code>State s</code>는 <code>StateT s Identity</code>이고, <a href="https://hackage.haskell.org/package/transformers-0.6.2.0/src/Control/Monad/Trans/State/Strict.hs">transformers 소스</a>는 <code>runState m = runIdentity . runStateT m</code>으로 정의합니다. 즉 “<code>Identity</code> 위의 변환기를 실행한 뒤 <code>runIdentity</code>로 껍질을 벗긴다”는 것은 이 글 전체에 반복되는 패턴입니다.</p>
+<h4 id="yield"><code>yield</code>: 반복문에서 값을 내보내기</h4>
+<p><code>yield</code>는 <code>concatMap</code>, <code>mapMaybe</code>, <code>mapMaybeM</code> 코드에 한 번씩 나오며, 이 하이라이트는 처음인 <code>concatMap</code> 코드의 <code>yield</code>로 판단됩니다.</p>
+<p><strong>하이라이트:</strong> <code>yield</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">concatMap :: (a -&gt; [b]) -&gt; [a] -&gt; [b]
+concatMap f as =
+  toList $
+    for_ as $ \a -&gt;
+      for_ (f a) $ \b -&gt;
+        yield b</code></pre>
+<p><code>yield :: Monad m =&gt; a -&gt; Stream (Of a) m ()</code>는 원소 하나를 내보내는 스트림입니다. <code>streaming</code> 문서는 <code>S.sum $ do {yield 1; yield 2; yield 3}</code>의 결과가 <code>6 :&gt; ()</code>라는 예를 보여 줍니다. 즉 스트림 모나드에서 <code>yield</code>를 차례로 실행하면 내보낸 원소들이 순서대로 이어진 하나의 스트림이 됩니다.</p>
+<p>원문 코드의 타입을 안쪽부터 따라가면 다음과 같습니다. 이 분석은 이 문서에서 한 것입니다.</p>
+<ol type="1">
+<li><code>yield b :: Stream (Of b) Identity ()</code>입니다.</li>
+<li>안쪽 <code>for_ (f a) $ \b -&gt; yield b</code>는 <code>f a</code>의 원소마다 <code>yield</code>를 실행하므로, <code>f a</code>의 원소를 모두 내보내는 <code>Stream (Of b) Identity ()</code>입니다.</li>
+<li>바깥 <code>for_ as $ \a -&gt; ...</code>는 입력의 각 원소에 대해 2를 차례로 실행하므로, 모든 <code>f a</code>의 원소를 순서대로 내보내는 스트림입니다.</li>
+<li>저자의 <code>toList</code>가 이 스트림을 <code>[b]</code>로 모읍니다.</li>
+</ol>
+<p>결과는 “각 원소에 <code>f</code>를 적용해 나온 리스트들을 이어 붙인 것”, 곧 <code>concatMap</code>의 정의와 같습니다. 핵심은 <code>for_</code>가 결과를 버린다는 점입니다. 반환값으로는 아무것도 얻을 수 없으므로, 결과는 <code>yield</code>라는 효과로 바깥에 전달됩니다. 원문이 이 절에서 “a streaming abstraction”이 필요하다고 말하는 이유가 이것입니다.</p>
+<p>다음은 같은 방식으로 새로 만든 작은 예입니다. 원문의 <code>toList</code>를 그대로 쓴다고 가정합니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- New example (not from the article).
+evens :: Stream (Of Int) Identity ()
+evens =
+  for_ [1 .. 6] $ \n -&gt;
+    when (even n) (yield n)
+
+-- toList evens == [2, 4, 6]</code></pre>
+<p><code>when</code>은 <code>Control.Monad</code>의 함수로, 조건이 거짓이면 아무것도 내보내지 않습니다. 이처럼 원소마다 0개 이상의 결과를 자유롭게 내보낼 수 있다는 점이 <code>for</code>와의 차이입니다.</p>
+<p>원문은 <code>pipes</code>, <code>conduit</code>, <code>Bluefin.Stream</code>으로도 같은 구현이 가능하다고 말합니다. 또한 <code>mapMaybeM</code> 절에서는 스트림을 리스트로 바꾸지 않고 주변 코드에서 직접 소비하면 전체 리스트를 한꺼번에 만들지 않고 일정한 공간에서 처리할 수 있다고 설명합니다. 결과를 모으는 목적만이라면 <code>Writer</code> 모나드로도 비슷한 코드를 쓸 수 있겠지만, 이것은 이 문서의 제안이며 원문은 다루지 않습니다.</p>
+<h3 id="cabal-extend-merge-insert">cabal의 <code>extend</code>: <code>merge</code>와 <code>M.insert</code></h3>
+<p>두 하이라이트는 원래 <code>extend</code> 코드에서 <code>Dep</code> 경우를 처리하는 마지막 갈래에 있습니다. 이 갈래는 “패키지 <code>qpn</code>에 대해 이미 알려진 제약을 꺼내고, 새 의존성과 합친 뒤, 성공하면 맵에 다시 넣는” 일을 합니다.</p>
+<h4 id="where-merge-comes-from"><code>merge</code>는 어디서 온 함수인가</h4>
+<p><code>merge</code>라는 문자열은 원래 코드, 첫 번째 <code>StateT</code> 변환 코드, 그 뒤의 짧은 코드 조각, 최종 코드에 반복해서 나옵니다. 이 하이라이트의 정확한 위치는 확정할 수 없습니다. 아래에는 가장 가능성이 높은 원래 코드의 줄을 인용했고, 다른 후보는 <code>M.insert</code>를 <code>Right</code> 갈래로 옮긴 직후의 조각 <code>case merge mergedDep (PkgDep dr dep ci) of</code>입니다. 어느 쪽이든 같은 호출이므로 아래 설명은 똑같이 적용됩니다.</p>
+<p><strong>하이라이트:</strong> <code>merge</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">    extendSingle a (LDep dr (Dep dep@(PkgComponent qpn _) ci)) =
+      let mergedDep =
+            M.findWithDefault (MergedDepConstrained []) qpn a
+      in case
+        (\x -&gt; M.insert qpn x a)
+          &lt;$&gt; merge mergedDep (PkgDep dr dep ci) of</code></pre>
+<p>원문은 <code>merge</code>가 무엇인지 설명하지 않습니다. 이 함수는 라이브러리 함수가 아니라 cabal-install이 같은 <code>Validate.hs</code> 파일 안에 직접 정의한 함수입니다. 이름이 비슷한 <code>Data.Map.Merge.Strict.merge</code>(맵 두 개를 합치는 containers의 API)나 리스트 병합과는 관계가 없습니다. cabal 소스의 타입 서명은 다음과 같습니다. 이 코드는 <a href="https://github.com/haskell/cabal/blob/12f6894cfb154b256342c57348cb754bb18d073d/cabal-install/Distribution/Solver/Modular/Validate.hs#L394-L417">고정된 커밋의 cabal 소스</a>와 같은 파일에서 가져온 것이며 원문 글에는 없습니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- From cabal-install Validate.hs at the pinned commit (not from the article).
+merge ::
+#ifdef DEBUG_CONFLICT_SETS
+  (?loc :: CallStack) =&gt;
+#endif
+  MergedPkgDep -&gt; PkgDep -&gt; Either (ConflictSet, (ConflictingDep, ConflictingDep)) MergedPkgDep</code></pre>
+<p>즉 <code>merge</code>는 지금까지 모인 제약(<code>MergedPkgDep</code>)과 새 의존성(<code>PkgDep</code>)을 받아, 합친 제약을 <code>Right</code>로 돌려주거나 충돌 정보를 <code>Left</code>로 돌려줍니다. 소스 주석은 “Merge constrained instances. We currently adopt a lazy strategy for merging, i.e., we only perform actual checking if one of the two choices is fixed.”라고 설명합니다. 경우를 나누면 다음과 같습니다.</p>
+<ul>
+<li>양쪽이 모두 고정된 버전이면, 같은 인스턴스일 때만 성공합니다.</li>
+<li>한쪽이 고정되고 다른 쪽이 범위 제약이면, 고정된 버전이 범위를 만족하는지 확인합니다.</li>
+<li>양쪽이 모두 범위 제약이면, 검사하지 않고 새 범위를 목록에 덧붙이며 항상 성공합니다. 이것이 주석이 말하는 “lazy strategy”입니다.</li>
+</ul>
+<p>또 주석에 따르면 충돌하는 쌍이 여러 개여도 처음 찾은 하나만 돌려줍니다.</p>
+<p>이제 원래 코드의 흐름을 읽을 수 있습니다. <code>M.findWithDefault (MergedDepConstrained []) qpn a</code>는 맵 <code>a</code>에서 <code>qpn</code>에 대한 기존 제약을 꺼내고, 없으면 “아무 범위 제약도 없는 상태”를 기본값으로 씁니다. <code>merge</code>가 그것을 새 의존성과 합칩니다. 실패하면 <code>Left (c, (d, d'))</code>가 나오고, <code>case</code>가 그것을 <code>extend</code>의 실패 타입인 <code>Conflict</code>에 맞게 <code>Left (c, ConflictingConstraints d d')</code>로 바꿉니다. 원문 마지막의 요약에서 “we check a mergeability condition”이라고 한 부분이 바로 이 <code>merge</code> 호출입니다.</p>
+<h4 id="map-insert-and-state-update"><code>M.insert</code>와 상태 갱신</h4>
+<p><code>M.insert</code>는 이 글에 다섯 번 나오며, 이 하이라이트는 처음인 원래 <code>extend</code> 코드의 <code>M.insert</code>로 판단됩니다. 이 줄은 <code>foldM</code>을 쓰는 원래 코드에만 있는 <code>in case</code> 바로 아래에 있습니다.</p>
+<p><strong>하이라이트:</strong> <code>M.insert</code></p>
+<p><strong>원문 문맥:</strong></p>
+<pre tabindex="0"><code class="language-haskell">      let mergedDep =
+            M.findWithDefault (MergedDepConstrained []) qpn a
+      in case
+        (\x -&gt; M.insert qpn x a)
+          &lt;$&gt; merge mergedDep (PkgDep dr dep ci) of
+          Left (c, (d, d')) -&gt;
+            Left (c, ConflictingConstraints d d')
+          Right x -&gt; Right x</code></pre>
+<p><code>M.</code>은 cabal이 <code>Data.Map.Strict</code>에 붙인 별칭입니다. <a href="https://hackage.haskell.org/package/containers-0.8.1/docs/Data-Map-Strict.html#v:insert"><code>Data.Map.Strict.insert</code></a>의 타입은 <code>insert :: Ord k =&gt; k -&gt; a -&gt; Map k a -&gt; Map k a</code>이며, 문서는 “If the key is already present in the map, the associated value is replaced with the supplied value.”라고 설명합니다. 따라서 <code>M.insert qpn x a</code>는 “맵 <code>a</code>에서 키 <code>qpn</code>의 값을 <code>x</code>로 설정한 새 맵”입니다. 세 가지 점을 짚어 두겠습니다.</p>
+<p>첫째, <code>insert</code>는 기존 맵을 바꾸지 않고 새 맵을 돌려줍니다. Haskell의 맵은 영속(persistent) 자료 구조이므로 <code>a</code>는 그대로 남고, 갱신된 맵이 결과로 나옵니다. 그 새 맵이 다음 반복의 누적값(나중에는 <code>put</code>으로 새 상태)이 됩니다.</p>
+<p>둘째, 키가 이미 있으면 값을 덮어씁니다. 덮어써도 정보가 사라지지 않는 이유는 바로 앞에서 기존 값을 꺼내 <code>merge</code>로 새 의존성과 합쳤기 때문입니다. 새 값 <code>x</code>는 이전 제약을 이어받거나, 이전 제약을 만족한다고 이미 확인된 값입니다. 만약 이 “꺼내기, 합치기, 넣기” 순서 없이 <code>insert</code>만 쓴다면 이전 제약을 조용히 잃게 됩니다. 다음은 덮어쓰기와 영속성을 보여 주는 새 예입니다.</p>
+<pre tabindex="0"><code class="language-haskell">-- New example (not from the article).
+import qualified Data.Map.Strict as M
+
+m0, m1, m2 :: M.Map String Int
+m0 = M.fromList [("base", 1)]
+m1 = M.insert "base" 2 m0   -- fromList [("base",2)]
+m2 = M.insert "text" 3 m0   -- fromList [("base",1),("text",3)]
+-- m0 is still fromList [("base",1)]</code></pre>
+<p>셋째, 원래 코드의 <code>(\x -&gt; M.insert qpn x a) &lt;$&gt; merge ...</code>는 <code>Either</code>의 <code>Functor</code> 인스턴스를 씁니다. <code>merge</code>가 <code>Right x</code>를 돌려주면 람다를 적용해 <code>Right (M.insert qpn x a)</code>, 즉 갱신된 맵을 만들고, <code>Left</code>이면 그대로 통과시킵니다. 그래서 아래 <code>case</code>의 <code>Right x -&gt; Right x</code>에서 <code>x</code>는 이미 <strong>맵</strong>입니다. 반면 저자가 이후 <code>M.insert</code>를 <code>Right</code> 갈래로 옮긴 코드 <code>Right x -&gt; put (M.insert qpn x a)</code>에서 <code>x</code>는 <code>merge</code>가 돌려준 <strong><code>MergedPkgDep</code> 값</strong>입니다. 같은 이름 <code>x</code>가 단계에 따라 다른 타입을 가리키므로 읽을 때 혼동하기 쉽습니다. 저자가 이 이동을 “It seems clearer than using <code>&lt;$&gt;</code>”라고 평가한 것도, 이동 뒤에는 “합치기 성공 시 맵에 넣는다”는 흐름이 한눈에 보이기 때문으로 해석할 수 있습니다.</p>
+<p>참고로 <code>Data.Map.Strict</code> 모듈은 값을 맵에 넣기 전에 WHNF까지 평가한다고 밝힙니다. 앞의 엄격성 논의와 연결하면, 이 맵의 값은 썽크로 쌓이지 않습니다.</p>
+<h3 id="conclusion-quotation">결론의 인용: 명령형 언어로서의 Haskell</h3>
+<h4 id="finest-imperative-language-source">“the world’s finest imperative programming language”의 출처</h4>
+<p>원문의 마지막 논평 문단입니다. 원래 웹 페이지에서는 이 문단이 “Commentary and conclusion” 절에 있지만, 저장된 본문에는 이 제목이 없습니다. 같은 문단 앞부분의 빈 자리는 원래 페이지에서 각각 “The final version of extend looks imperative”와 “the same as the original version”입니다.</p>
+<p><strong>하이라이트:</strong> <code>Haskell is “the world’s finest imperative programming language”.</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p>For example, if <code>extend</code> had been written in Python or Java then the type system wouldn’t catch it if I slipped in a call to delete files from disk, make network connections or launch the missiles; in the “imperative” <code>extend</code> written in Haskell it would: I can <em>only</em> do “<code>State</code> effects on a <code>PPreAssignment</code>”, and “<code>Either</code> effects on a <code>Conflict</code>”. This is why <strong>Haskell is “the world’s finest imperative programming language”.</strong></p>
+</blockquote>
+<p><strong>사용자 메모:</strong> “Apoc”</p>
+<p><strong>메모의 의미에 관한 추정.</strong> 메모는 줄임말 한 단어뿐이므로 정확한 의도는 알 수 없습니다. 아래 해석들은 모두 추정입니다. 하나의 가능한 해석은 “apocryphal”, 즉 “출처가 불확실하거나 누군가의 말로 잘못 알려진 인용이 아닌가”라는 의문입니다. 원문 본문에는 인용한 사람의 이름이 없고 링크만 있으므로 이런 의문이 들 만합니다. 두 번째 해석은 “apocalypse”입니다. 바로 앞 문장의 “launch the missiles”와 결론의 과장된 어조에서 종말을 떠올렸을 수 있습니다. 다만 하이라이트에는 미사일 문장이 포함되지 않았으므로 이 해석은 근거가 약합니다. 세 번째로, 메모를 쓰다가 멈춘 것일 수도 있습니다. 아래에서는 앞의 두 해석에 모두 답합니다.</p>
+<p><strong>출처는 확인된 실제 인용입니다.</strong> 이 문구는 Simon Peyton Jones(SPJ)의 튜토리얼 논문 <em>Tackling the Awkward Squad: monadic input/output, concurrency, exceptions, and foreign-language calls in Haskell</em>에서 나왔습니다. 원문이 이 문구에 건 링크가 바로 그 <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/mark.pdf?from=https://research.microsoft.com/~simonpj/papers/marktoberdorf/mark.pdf&amp;type=exact">논문 PDF</a>입니다. 해당 문장은 논문 1절 “Introduction”의 마지막 문장입니다.</p>
+<blockquote>
+<p>In short, Haskell is the world’s finest imperative programming language.</p>
+</blockquote>
+<p>Tom Ellis의 인용은 이 원문과 글자 그대로 일치합니다. 이 논문은 2000년 Marktoberdorf 여름 학교(Marktoberdorf Summer School 2000)의 강의 자료이며, PDF의 안내에 따르면 <em>Engineering theories of software construction</em>(IOS Press, NATO ASI Series, 2001, pp. 47–96)에 실렸습니다. 링크된 PDF는 이후 수정 사항을 반영한 2010년 4월 7일 판입니다. 따라서 “apocryphal”이라는 의문이었다면, 답은 “아니요, 출처가 분명한 SPJ의 문장입니다”입니다. 다만 이 문구가 이후 다른 곳에서 어떻게 인용되어 왔는지까지는 확인하지 못했습니다.</p>
+<p><strong>SPJ가 이 말로 뜻한 것.</strong> 같은 서론에서 SPJ는 모나드 덕분에 입출력을 하는 프로그램을 구조화하여 “do imperative programming where that is what we want, and only where we want”라고 씁니다. 즉 Haskell이 “최고의 명령형 언어”라는 말은 Haskell이 명령형 스타일을 버린 언어라서가 아니라, 명령형 동작을 일급 값(first-class value)인 모나드 계산으로 다루기 때문에 필요한 곳에서만, 통제된 방식으로 쓸 수 있다는 뜻입니다. 순수 함수형 언어에 대한 이 찬사는 의도적으로 역설적인 표현이며, 그 어조 때문에 인상적으로 기억되는 문장입니다. 마지막 평가는 이 문서의 해석입니다.</p>
+<p><strong>Tom Ellis가 이 말을 쓰는 방식.</strong> 원문은 최종 <code>extend</code>가 겉보기에 명령형이라는 점을 인정합니다. 그러나 그것은 원래의 <code>foldM</code> 코드를 동작을 보존하며 변환한 같은 코드이고, 타입이 허용하는 효과는 “<code>PPreAssignment</code>에 대한 <code>State</code> 효과”와 “<code>Conflict</code>에 대한 <code>Either</code> 효과”뿐입니다. 이 스택 <code>StateT PPreAssignment (Either Conflict)</code>에는 <code>IO</code>가 없으므로, 반복 본문에 파일 삭제나 네트워크 연결 같은 동작을 넣으면 타입 검사에서 거부됩니다. Python이나 Java에서는 같은 모양의 반복문에 어떤 부수 효과든 몰래 넣을 수 있습니다. 저자가 SPJ의 문구를 가져온 이유가 이것입니다. 명령형으로 읽히는 코드를 쓰면서도 효과의 범위를 타입으로 제한할 수 있다는 점입니다.</p>
+<p><strong>“launch the missiles”라는 표현.</strong> 두 번째 해석과 관련해, SPJ는 <code>launchMissiles</code>를 되돌릴 수 없는 부수 효과의 예로 든 적이 있습니다. <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/beautiful.pdf">“Beautiful concurrency”</a>는 <code>launchMissiles :: IO ()</code>라는 예를 들며 이 동작이 “causes serious international side-effects”라고 씁니다. 원문의 “launch the missiles”가 이 예를 빌려 온 것이라는 점은 이 문서의 해석이지만, 같은 SPJ의 문구로 문단을 끝맺는 것과 잘 어울립니다. 종말을 연상하셨다면 그 연상은 위 예와 이어지지만, 저자가 그 뜻으로 썼다는 근거는 없습니다.</p>
+<h2 id="summary">정리</h2>
+<ul>
+<li>원문의 주장은 특수한 반복 조합자를 외우는 대신, <code>for_</code>, <code>for</code>, <code>forever</code>와 몇 가지 모나드(상태, 조기 종료, 스트리밍)를 익히자는 것입니다.</li>
+<li>상태 모나드의 실행 함수는 결과 쌍의 어느 쪽을 남기는지만 다릅니다. <code>flip evalState s0</code>는 시작 상태를 앞에 두는 관용구이고, 마지막 <code>get</code>으로 최종 상태를 꺼냅니다. 그 <code>get</code>이 거슬리면 <code>execState</code>(변환기라면 <code>execStateT</code>)를 씁니다. <code>swap</code>은 <code>runState</code>의 <code>(결과, 상태)</code> 순서를 <code>mapAccumL</code>의 <code>(상태, 결과)</code> 순서로 맞춥니다.</li>
+<li><code>foldl</code>은 누적값을 썽크로 쌓아 공간을 누수합니다. 엄격한 상태 모나드도 상태 값은 강제하지 않으므로 <code>put $! s'</code>나 <code>modify'</code>가 필요하며, 이것도 WHNF까지만 평가합니다.</li>
+<li><code>loopM</code>에서 <code>Either</code>는 본문이 돌려주는 데이터이고 <code>ExceptT</code>는 반복을 멈추는 효과입니다. <code>except</code>가 데이터를 효과로 바꾸고, <code>lift</code>가 그것을 <code>StateT</code> 층으로 올립니다. <code>loop</code>에서는 <code>Either</code> 자체가 안쪽 모나드라서 이 변환이 필요 없었습니다.</li>
+<li><code>for_</code>는 결과를 버리므로, 여러 결과를 만드는 반복은 <code>yield</code>로 값을 내보내는 스트림을 씁니다. <code>Stream (Of a) Identity r</code>는 효과 없는 원소 스트림이고, <code>runIdentity</code>는 <code>Identity</code> 껍질을 벗깁니다.</li>
+<li>cabal의 <code>merge</code>는 기존 제약과 새 의존성을 합치거나 충돌을 보고하는 cabal 자체 함수입니다. <code>M.insert</code>는 합친 결과로 키의 값을 덮어쓴 새 맵을 만듭니다.</li>
+<li>결론의 인용은 SPJ의 <em>Tackling the Awkward Squad</em>에서 글자 그대로 가져온 실제 문장이며, 모나드 덕분에 명령형 코드도 타입으로 효과를 제한할 수 있다는 뜻으로 쓰였습니다.</li>
+</ul>
+<h2 id="references">참고 자료</h2>
+<p>해설 대상 원문: <span>“Scrap your iteration combinators”(Tom Ellis)</span> (<a aria-label="“Scrap your iteration combinators”(Tom Ellis)" href="https://h2.jaguarpaw.co.uk/posts/scrap-your-iteration-combinators/">링크</a>)</p>
+<p>상태 모나드: <span>transformers 0.6.2.0의 <code>Control.Monad.Trans.State.Strict</code> 문서</span> (<a aria-label="transformers 0.6.2.0의 Control.Monad.Trans.State.Strict 문서" href="https://hackage-content.haskell.org/package/transformers-0.6.2.0/docs/Control-Monad-Trans-State-Strict.html">링크</a>)</p>
+<p>상태 모나드 소스: <span>transformers 0.6.2.0의 <code>Control/Monad/Trans/State/Strict.hs</code></span> (<a aria-label="transformers 0.6.2.0의 Control/Monad/Trans/State/Strict.hs" href="https://hackage.haskell.org/package/transformers-0.6.2.0/src/Control/Monad/Trans/State/Strict.hs">링크</a>)</p>
+<p>엄격한 적용: <span>base 4.21.0.0 <code>Prelude</code>의 <code>($!)</code> 문서</span> (<a aria-label="base 4.21.0.0 Prelude의 ($!) 문서" href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Prelude.html#v:-36--33-">링크</a>)</p>
+<p>게으른 왼쪽 접기: <span>base 4.21.0.0 <code>Data.Foldable</code>의 <code>foldl</code> 문서</span> (<a aria-label="base 4.21.0.0 Data.Foldable의 foldl 문서" href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Data-Foldable.html#v:foldl">링크</a>)</p>
+<p>엄격한 왼쪽 접기: <span>base 4.21.0.0 <code>Data.Foldable</code>의 <code>foldl'</code> 문서</span> (<a aria-label="base 4.21.0.0 Data.Foldable의 foldl' 문서" href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Data-Foldable.html#v:foldl-39-">링크</a>)</p>
+<p><code>Prelude</code>의 <code>foldl'</code> 내보내기: <span>base 4.21.0.0 변경 기록</span> (<a aria-label="base 4.21.0.0 변경 기록" href="https://hackage.haskell.org/package/base-4.21.0.0/changelog">링크</a>)</p>
+<p>기본 스택 크기: <span>GHC 사용자 안내서의 런타임 옵션</span> (<a aria-label="GHC 사용자 안내서의 런타임 옵션" href="https://downloads.haskell.org/ghc/latest/docs/users_guide/runtime_control.html">링크</a>)</p>
+<p>오래된 <code>foldl</code> 설명의 예: <span>Haskell 위키의 Foldr Foldl Foldl' 문서</span> (<a aria-label="Haskell 위키의 Foldr Foldl Foldl' 문서" href="https://wiki.haskell.org/Foldr_Foldl_Foldl%27">링크</a>)</p>
+<p><code>lift</code>: <span>transformers 0.6.2.0의 <code>Control.Monad.Trans.Class</code> 문서</span> (<a aria-label="transformers 0.6.2.0의 Control.Monad.Trans.Class 문서" href="https://hackage-content.haskell.org/package/transformers-0.6.2.0/docs/Control-Monad-Trans-Class.html#v:lift">링크</a>)</p>
+<p><code>ExceptT</code>와 <code>except</code>: <span>transformers 0.6.2.0의 <code>Control.Monad.Trans.Except</code> 문서</span> (<a aria-label="transformers 0.6.2.0의 Control.Monad.Trans.Except 문서" href="https://hackage-content.haskell.org/package/transformers-0.6.2.0/docs/Control-Monad-Trans-Except.html#v:except">링크</a>)</p>
+<p><code>except</code>와 <code>lift</code>의 정의: <span>transformers 0.6.2.0의 <code>Control/Monad/Trans/Except.hs</code></span> (<a aria-label="transformers 0.6.2.0의 Control/Monad/Trans/Except.hs" href="https://hackage.haskell.org/package/transformers-0.6.2.0/src/Control/Monad/Trans/Except.hs">링크</a>)</p>
+<p><code>throwError</code>와 <code>liftEither</code>: <span>mtl 2.3.2의 <code>Control.Monad.Except</code> 문서</span> (<a aria-label="mtl 2.3.2의 Control.Monad.Except 문서" href="https://hackage.haskell.org/package/mtl-2.3.2/docs/Control-Monad-Except.html">링크</a>)</p>
+<p>mtl 2.3의 재수출 변경: <span>mtl 2.3.2 변경 기록</span> (<a aria-label="mtl 2.3.2 변경 기록" href="https://hackage.haskell.org/package/mtl-2.3.2/changelog">링크</a>)</p>
+<p>extra의 <code>loop</code> 규약: <span>extra 1.8의 <code>Control.Monad.Extra</code> 문서</span> (<a aria-label="extra 1.8의 Control.Monad.Extra 문서" href="https://hackage.haskell.org/package/extra-1.8/docs/Control-Monad-Extra.html#v:loop">링크</a>)</p>
+<p>스트림 타입: <span>streaming 0.2.4.0의 <code>Streaming</code> 문서</span> (<a aria-label="streaming 0.2.4.0의 Streaming 문서" href="https://hackage.haskell.org/package/streaming-0.2.4.0/docs/Streaming.html">링크</a>)</p>
+<p><code>yield</code>, <code>toList</code>, <code>fst'</code>, <code>Of</code>: <span>streaming 0.2.4.0의 <code>Streaming.Prelude</code> 문서</span> (<a aria-label="streaming 0.2.4.0의 Streaming.Prelude 문서" href="https://hackage.haskell.org/package/streaming-0.2.4.0/docs/Streaming-Prelude.html">링크</a>)</p>
+<p><code>Identity</code>: <span>base 4.21.0.0의 <code>Data.Functor.Identity</code> 문서</span> (<a aria-label="base 4.21.0.0의 Data.Functor.Identity 문서" href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Data-Functor-Identity.html">링크</a>)</p>
+<p><code>swap</code>: <span>base 4.21.0.0의 <code>Data.Tuple</code> 문서</span> (<a aria-label="base 4.21.0.0의 Data.Tuple 문서" href="https://hackage.haskell.org/package/base-4.21.0.0/docs/Data-Tuple.html#v:swap">링크</a>)</p>
+<p><code>insert</code>: <span>containers 0.8.1의 <code>Data.Map.Strict</code> 문서</span> (<a aria-label="containers 0.8.1의 Data.Map.Strict 문서" href="https://hackage.haskell.org/package/containers-0.8.1/docs/Data-Map-Strict.html#v:insert">링크</a>)</p>
+<p>cabal의 <code>extend</code>와 <code>merge</code>: <span>고정된 커밋의 cabal-install <code>Validate.hs</code></span> (<a aria-label="고정된 커밋의 cabal-install Validate.hs" href="https://github.com/haskell/cabal/blob/12f6894cfb154b256342c57348cb754bb18d073d/cabal-install/Distribution/Solver/Modular/Validate.hs#L394-L417">링크</a>)</p>
+<p><code>mapAccumL</code>의 게으름: <span>core-libraries-committee 이슈 #406</span> (<a aria-label="core-libraries-committee 이슈 #406" href="https://github.com/haskell/core-libraries-committee/issues/406">링크</a>)</p>
+<p>인용의 출처: <span>“Tackling the Awkward Squad” PDF(Simon Peyton Jones)</span> (<a aria-label="“Tackling the Awkward Squad” PDF(Simon Peyton Jones)" href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/mark.pdf?from=https://research.microsoft.com/~simonpj/papers/marktoberdorf/mark.pdf&amp;type=exact">링크</a>)</p>
+<p><code>launchMissiles</code> 예: <span>“Beautiful concurrency” PDF(Simon Peyton Jones)</span> (<a aria-label="“Beautiful concurrency” PDF(Simon Peyton Jones)" href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/beautiful.pdf">링크</a>)</p>
+</section>
+</article>
+</main>
+</body>
+</html>
+
