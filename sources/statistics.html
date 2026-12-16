@@ -137,7 +137,7 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption">A thin vertical line marks when Taygeta asks Electra for queued work, even if the queue is empty. A triangle marks a trigger. Each request is dashed from queue entry to pickup and solid from pickup to Electra’s receipt. A dotted line indicates an unknown pickup time. A raspberry × marks failure. Other outcomes use a circle. Smaller marks on list rows show scroll results. Hover for UTC times or drag to zoom.</p>
+  <p class="caption"><span id="profile-poll-status"></span> A triangle marks a trigger. Pickup is when Taygeta starts processing a request. Each request is dashed from queue entry to pickup and solid from pickup to Electra’s receipt. A dotted line indicates an unknown pickup time. A raspberry × marks failure. Other outcomes use a circle. Smaller marks on list rows show scroll results. Hover for UTC times or drag to zoom.</p>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-last-24h" aria-pressed="false">Last 24 hours</button><button type="button" id="profile-last-4h" aria-pressed="false">Last 4 hours</button>
    <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
@@ -994,6 +994,16 @@ let profileView=null,profileNavigation={};
 
 function renderProfileTimeline(end=Date.now()/1000){
  const target=$("profile-chart"), purpose=$("profile-purpose");
+ const queuePolls=data.facebook_queue_polls||[];
+ const pollStatus=$("profile-poll-status");
+ if(localFile||data.live){
+  const last=queuePolls.at(-1);
+  pollStatus.textContent=Number.isFinite(last)
+   ? "Taygeta’s latest recorded queue check was at "+profileStamp(last)+" UTC. A thin vertical line marks each check in view."
+   : "This snapshot has no recorded Taygeta queue checks.";
+ }else{
+  pollStatus.textContent="Exact Taygeta queue-check times appear in the private statistics view.";
+ }
  const profiles=(data.facebook_profiles||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
  const purposes=[...new Set(profiles.flatMap(p=>p.requests.map(r=>r.purpose)))].sort(comparePurposes), selected=purpose.value;
  purpose.replaceChildren(new Option("All purposes",""),...purposes.map(p=>new Option(p,p)));
@@ -1002,7 +1012,7 @@ function renderProfileTimeline(end=Date.now()/1000){
  const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
  const {hours,range}=profileNavigation;
  const fitPurpose=purposes.includes(profileNavigation.fitPurpose)?profileNavigation.fitPurpose:"";
- const {lanes,stagesByPurpose,finishCount,receivedCount,from,to,triggers,polls,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,end,snapshot,events,data.facebook_executor_runs||[],range,hours,fitPurpose,data.facebook_queue_polls);
+ const {lanes,stagesByPurpose,finishCount,receivedCount,from,to,triggers,polls,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,end,snapshot,events,data.facebook_executor_runs||[],range,hours,fitPurpose,queuePolls);
  profileView={from,to,end};
  $("profile-navigation").hidden=false;
  for(const h of [24,4])$("profile-last-"+h+"h").setAttribute("aria-pressed",String(hours===h&&!range));
@@ -1201,7 +1211,7 @@ function renderCollection(){
  }
 }
 async function refreshCollection(){
- try{const response=await fetch("./collection.json",{cache:"no-store"});if(!response.ok)throw Error("No deployment measurements");collection=await response.json();}
+ try{const response=await fetch("./collection.json",{cache:"no-cache"});if(!response.ok)throw Error("No deployment measurements");collection=await response.json();}
  catch{collection=null;}
  renderCollection();
 }
@@ -1222,16 +1232,24 @@ async function refresh(){
   let next;
   if(localFile){
    await loadLocalScript("statistics-version.js",Date.now());
-   if(data && data.generated_at===window.instapaperLocalVersion){$("error").textContent="";return;}
-   await loadLocalScript("statistics-data.js",window.instapaperLocalVersion);
-   const bundle=window.instapaperLocalData;
-   next=bundle.statistics;collection=bundle.collection;$("sources-link").href=bundle.sourcesUrl;
+   if(data && data.generated_at===window.instapaperLocalVersion){
+    next=data;
+   }else{
+    await loadLocalScript("statistics-data.js",window.instapaperLocalVersion);
+    const bundle=window.instapaperLocalData;
+    next=bundle.statistics;collection=bundle.collection;$("sources-link").href=bundle.sourcesUrl;
+   }
   }else{
    refreshCollection();
-   const response=await fetch("./statistics.json",{cache:"no-store"});if(!response.ok)throw Error("Statistics snapshot is unavailable");
+   const response=await fetch("./statistics.json",{cache:"no-cache"});if(!response.ok)throw Error("Statistics snapshot is unavailable");
    next=await response.json();
   }
-  if(next.unavailable)throw Error("Operational history is unavailable in this snapshot.");if(!Array.isArray(next.sources)||!Array.isArray(next.activity))throw Error("Statistics snapshot is incomplete.");data=next;catalog=new Map(data.sources.map(s=>[s.id,s]));
+  if(next.unavailable)throw Error("Operational history is unavailable in this snapshot.");if(!Array.isArray(next.sources)||!Array.isArray(next.activity))throw Error("Statistics snapshot is incomplete.");
+  if(data && data.generated_at===next.generated_at){
+   if(profileNavigation.hours && !profileNavigation.range)renderProfileTimeline();
+   $("error").textContent="";return;
+  }
+  data=next;catalog=new Map(data.sources.map(s=>[s.id,s]));
   if(firstLoad&&!data.activity.some(row=>row.metric==="checks"))$("measure").value="bookmarks";
   const previousSource=firstLoad?new URLSearchParams(location.search).get("source")||"":$("source").value, previousDestination=$("destination").value;
   $("source").innerHTML='<option value="">All sources</option>'+data.sources.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join("");
@@ -1253,8 +1271,12 @@ $("source-table").onclick=e=>{const button=e.target.closest("[data-source]");if(
 $("kindle-history-link").onclick=()=>{$("kindle-history").open=true;};
 function revealDetails(){const target=$(location.hash.slice(1));if(target?.matches("details"))target.open=true;}
 window.addEventListener("hashchange",revealDetails);revealDetails();
-$("refresh").onclick=refresh;document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});refresh();
-if(localFile)setInterval(()=>{if(!document.hidden)refresh();},60000);
+function refreshWhenVisible(){if(!document.hidden)refresh();}
+$("refresh").onclick=refresh;
+document.addEventListener("visibilitychange",refreshWhenVisible);
+window.addEventListener("focus",refreshWhenVisible);
+setInterval(refreshWhenVisible,60000);
+refresh();
 let resizeFrame;window.addEventListener("resize",()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(data&&!data.unavailable)render();});});
 </script>
 </body>
