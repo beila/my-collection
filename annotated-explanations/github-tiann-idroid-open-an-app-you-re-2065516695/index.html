@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub - tiann/iDroid: Open an app. You're in iOS. — iDroid 해설: Android 앱 안에서 iOS 사용자 공간을 부팅하는 원리</title>
+<meta name="description" content="Android 앱 안에서 수정하지 않은 iOS 펌웨어의 사용자 공간을 홈 화면까지 실행하는 iDroid가 seccomp로 시스템 호출을 가로채고 ikernel로 XNU의 역할을 대신하는 원리를 README의 How it works 절과 실제 소스 코드로 해설합니다.">
+<link rel="canonical" href="https://beila.github.io/my-collection/annotated-explanations/github-tiann-idroid-open-an-app-you-re-2065516695/">
+<meta name="color-scheme" content="dark">
+<meta name="source-url" content="https://github.com/tiann/iDroid">
+<meta name="review-date" content="2026-12-16">
+<meta name="explanation-article-format" content="1">
+<meta name="explanation-content-sha256" content="91904501843d66d7e72f192c6102e1338f58a5ef6c25105c4cdc73774ccc2ca2">
+<meta name="instapaper-ingestion-url" content="https://beila.github.io/my-collection/annotated-explanations/github-tiann-idroid-open-an-app-you-re-2065516695/?instapaper_explanation=1-91904501843d66d7">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #111214;
+  --text: #ececec;
+  --muted: #a8adb4;
+  --link: #8cc4ff;
+  --link-visited: #c9a7ff;
+  --code-bg: #1c1e22;
+  --code-text: #e6e6e6;
+  --rule: #3a3d43;
+  --focus: #ffd166;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+article, section { min-width: 0; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.35; margin: 2.2em 0 0.7em; overflow-wrap: anywhere; }
+h1 { font-size: 1.75rem; margin-top: 0.5em; }
+h2 { font-size: 1.4rem; padding-bottom: 0.3em; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1.2rem; }
+h4 { font-size: 1.05rem; }
+p, ul, ol, blockquote, pre, .table-scroll { margin: 0 0 1.1em; }
+ul, ol { padding-left: 1.5em; }
+li + li { margin-top: 0.35em; }
+p[data-publication-metadata="true"] { color: var(--muted); margin-bottom: 0.4em; }
+p.reference { margin-bottom: 0.6em; }
+a { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; overflow-wrap: anywhere; }
+a:visited { color: var(--link-visited); }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+img { max-width: 100%; height: auto; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.92em;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+a code { color: inherit; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 0.9em 1em;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.88rem;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+pre:focus-visible, .table-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid var(--rule);
+  color: var(--text);
+}
+blockquote > :last-child { margin-bottom: 0; }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { border: 1px solid var(--rule); padding: 0.45em 0.6em; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); }
+td code, th code { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 30rem) {
+  body { font-size: 1rem; }
+  main { padding: 1.25rem 1rem 3rem; }
+  h1 { font-size: 1.5rem; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; color: #000; }
+  main { max-width: none; padding: 0; }
+  a, a:visited { color: #000; }
+  p[data-publication-metadata="true"], blockquote { color: #000; }
+  code, pre, th { background: #f3f3f3; color: #000; }
+  pre { white-space: pre-wrap; overflow: visible; border-color: #999; }
+  pre code { white-space: pre-wrap; }
+  .table-scroll { overflow: visible; }
+  th, td, h2 { border-color: #999; }
+  h2, h3, h4 { break-after: avoid; }
+  pre, blockquote, tr { break-inside: avoid; }
+}
+</style>
+<meta property="og:title" content="GitHub - tiann/iDroid: Open an app. You&#x27;re in iOS. — iDroid 해설: Android 앱 안에서 iOS 사용자 공간을 부팅하는 원리"><meta property="og:description" content="Android 앱 안에서 수정하지 않은 iOS 펌웨어의 사용자 공간을 홈 화면까지 실행하는 iDroid가 seccomp로 시스템 호출을 가로채고 ikernel로 XNU의 역할을 대신하는 원리를 README의 How it works 절과 실제 소스 코드로 해설합니다."><meta property="og:url" content="https://beila.github.io/my-collection/annotated-explanations/github-tiann-idroid-open-an-app-you-re-2065516695/index.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary"></head>
+<body>
+<main>
+<article>
+<section class="reviewed-content">
+<h1 id="article-title">iDroid 해설: Android 앱 안에서 iOS 사용자 공간을 부팅하는 원리</h1>
+<p data-publication-metadata="true">해설 대상 원문: the iDroid authors, <a href="https://github.com/tiann/iDroid">“GitHub - tiann/iDroid: Open an app. You're in iOS.”</a></p>
+<p data-publication-metadata="true">검토일: <time datetime="2026-12-16">2026-12-16</time></p>
+<h2 id="이-문서에서-설명하는-내용">이 문서에서 설명하는 내용</h2>
+<p>iDroid는 수정하지 않은 iOS 펌웨어의 사용자 공간(user space)을 Android 기기의 평범한 앱 안에서 홈 화면까지 실행하는 오픈 소스 프로젝트입니다. CPU 에뮬레이션도 하이퍼바이저도 쓰지 않고, <code>ikernel</code>이라는 작은 프로그램이 Apple의 XNU 커널 역할을 대신합니다. 이 문서는 README의 첫 문단에 붙인 요약 메모를 원문과 대조해 검토하고, 이어서 README의 "How it works" 절 다섯 항목을 배경 지식과 실제 소스 코드와 함께 하나씩 설명합니다.</p>
+<p>두 가지를 먼저 알려 드립니다.</p>
+<ul>
+<li><strong>읽으신 README의 판(版)</strong>: 저장하신 README는 2026년 12월 10일 커밋 <a href="https://github.com/tiann/iDroid/tree/b71e97e5ff603d82479b5cf68745f785033b08ea"><code>b71e97e</code></a> 시점의 내용과 일치합니다. 그 뒤 같은 날 README가 사용자용과 개발자용으로 재구성되었고, 현재 README의 "How it works"는 항목 구성이 다르며 자세한 설계를 <a href="https://github.com/tiann/iDroid/blob/c572ec255714b03ca17653e5143e8c950a667995/docs/architecture.md"><code>docs/architecture.md</code></a>로 넘깁니다. 이 문서의 모든 iDroid 코드 링크는 읽으신 README와 같은 커밋 <code>b71e97e</code>의 파일과 줄 번호에 고정되어 있으므로, 이후 코드가 바뀌어도 링크가 가리키는 내용은 바뀌지 않습니다.</li>
+<li><strong>인용 코드와 설명용 예시의 구분</strong>: "인용 코드"라고 표시하고 바로 위에 GitHub 링크(파일과 줄 범위)를 붙인 코드 블록은 원본을 토큰, 공백, 줄바꿈까지 그대로 옮긴 것입니다. 긴 함수는 필요한 줄 범위만 잘라 인용하며, 잘라 낸 범위는 링크의 줄 번호로 표시합니다. "설명용 예시" 또는 "설명용 도식"이라고 표시한 블록은 이해를 돕기 위해 이 문서에서 새로 만든 것이며 원본 코드가 아닙니다. 인용한 iDroid 코드는 GPL-3.0-or-later, XNU와 dyld 코드는 Apple Public Source License 2.0으로 공개된 코드이며, 설명에 필요한 짧은 범위만 출처 링크와 함께 옮깁니다. 본문 설명과 겹치는 주석 부분은 본문에서 풀어 설명하고 링크만 남겼습니다. 설계 이유를 직접 담은 주석은 그대로 인용합니다.</li>
+</ul>
+<p><strong>독자 이해에 관한 추정</strong>: "How it works" 절에 남기신 메모가 배경 설명과 코드까지 포함한 전체 해설을 요청하고, 그 절에는 XNU, dyld shared cache, <code>svc #0x80</code>, seccomp, Mach IPC, MIG, kqueue, IOKit, arm64e, 포인터 인증 같은 운영체제 내부 용어가 정의 없이 연달아 나옵니다. 반면 첫 문단에 붙인 요약 메모는 "양쪽 모두 Arm을 쓴다"와 "커널의 역할을 작은 프로그램으로 대신했다"는 큰 그림을 정확히 담고 있습니다. 그래서 이 문서는 큰 그림은 이미 알고 계시다고 보고, 그 절을 읽는 데 필요한 운영체제 개념을 먼저 정리한 뒤 다섯 항목으로 들어갑니다. 이 추정이 틀렸다면 공통 개념 절은 건너뛰셔도 됩니다.</p>
+<h2 id="먼저-알아야-할-공통-개념">먼저 알아야 할 공통 개념</h2>
+<h3 id="커널-사용자-공간-시스템-호출">커널, 사용자 공간, 시스템 호출</h3>
+<p>운영체제는 크게 두 부분으로 나뉩니다. <strong>커널</strong>(kernel)은 CPU의 특권 모드에서 실행되며 메모리, 프로세스, 장치를 직접 관리합니다. <strong>사용자 공간</strong>(user space)은 특권이 없는 모드에서 실행되는 나머지 전부로, 앱뿐 아니라 시스템 데몬과 화면을 그리는 서버까지 포함합니다. 사용자 공간의 코드는 파일을 열거나 메시지를 보내거나 메모리를 받을 때 직접 하지 못하고 커널에 요청해야 하는데, 이 요청을 <strong>시스템 호출</strong>(system call)이라고 합니다.</p>
+<p>arm64 CPU에서 시스템 호출은 <code>svc</code>(supervisor call) 명령어로 이루어집니다. 이 명령어가 실행되면 CPU는 사용자 모드(EL0)에서 커널 모드(EL1)로 넘어가고, 커널은 정해진 레지스터에서 "몇 번 호출인지"와 인자를 읽어 처리한 뒤 결과를 레지스터에 넣어 돌려줍니다. 어떤 레지스터에 번호를 넣는지, 오류를 어떻게 알리는지 같은 약속을 <strong>ABI</strong>(application binary interface)라고 부르며, 이 약속은 CPU가 아니라 운영체제가 정합니다.</p>
+<p>iDroid README의 첫 문장이 말하는 "user space of an unmodified iOS firmware"는 바로 이 경계 위쪽 전부입니다. 첫 프로세스인 <code>launchd</code>, 약 200개의 데몬, 터치와 화면을 담당하는 <code>backboardd</code>, 홈 화면을 그리는 <code>SpringBoard</code>가 여기에 속합니다. 경계 아래쪽의 iOS 커널(XNU)은 실행하지 않습니다.</p>
+<h3 id="xnu-mach-bsd-iokit의-세-층">XNU: Mach, BSD, IOKit의 세 층</h3>
+<p>iOS와 macOS의 커널은 <strong>XNU</strong>입니다. Apple의 <a href="https://developer.apple.com/library/archive/documentation/Darwin/Conceptual/KernelProgramming/Architecture/Architecture.html">Kernel Architecture Overview</a>는 XNU를 세 층으로 설명합니다. 이 문서는 macOS 시절의 자료이지만 구조의 원리는 iOS에도 그대로 적용됩니다.</p>
+<ul>
+<li><strong>Mach</strong>: CPU 사용과 메모리, 스케줄링, 메모리 보호를 관리하고, 나머지 층에 "메시지 중심의 기반"을 제공합니다.</li>
+<li><strong>BSD</strong>: Mach 위에서 프로세스, 파일, 소켓 같은 익숙한 UNIX식 API, 이른바 "OS personality"를 제공합니다.</li>
+<li><strong>I/O Kit(IOKit)</strong>: 여러 종류의 장치 드라이버를 만들기 위한 객체 지향 프레임워크입니다.</li>
+</ul>
+<p>이 구조 때문에 iOS 프로그램이 커널에 들어가는 길도 여러 갈래입니다. <code>open</code>, <code>read</code>, <code>fork</code> 같은 <strong>BSD 시스템 호출</strong>이 있고, Mach 기능을 쓰는 <strong>Mach 트랩</strong>(Mach trap)이 있습니다. Mach 트랩 중 가장 중요한 것은 메시지를 주고받는 <code>mach_msg</code>입니다.</p>
+<p>Mach의 통신 단위는 <strong>포트</strong>(port)입니다. Apple의 <a href="https://developer.apple.com/library/archive/documentation/Darwin/Conceptual/KernelProgramming/Mach/Mach.html">Mach Overview</a>는 포트를 "서비스를 요청하는 클라이언트와 서비스를 제공하는 서버 사이의 단방향 통신 채널의 끝점"이라고 정의합니다. 태스크(프로세스)는 포트를 보내기(send), 받기(receive), 한 번만 보내기(send-once) 같은 방식으로 쓸 수 있는 권한을 가지며, 이를 <strong>포트 권한</strong>(port right)이라고 합니다. 같은 문서는 대부분의 Mach 추상화가 "그 객체를 나타내는 커널 포트로 보내고 받는 메시지"로 다뤄지고, 따라서 커널이 제공하는 객체의 포트는 커널이 받는 쪽이라고 설명합니다. 예를 들어 어떤 태스크의 정보를 묻는 일은 그 태스크를 나타내는 포트로 메시지를 보내는 일입니다. 이런 요청 메시지의 형식과 주고받는 함수를 인터페이스 정의에서 자동으로 만들어 주는 도구가 <strong>MIG</strong>(Mach Interface Generator)입니다. README의 "MIG requests to kernel objects"는 이렇게 커널 객체의 포트로 보내는 MIG 형식 요청을 가리킵니다.</p>
+<h3 id="같은-arm64-cpu-다른-운영체제-약속">같은 arm64 CPU, 다른 운영체제 약속</h3>
+<p>요약 메모가 짚은 대로 Android 기기와 iPhone은 모두 arm64(AArch64) CPU를 씁니다. 그래서 iOS 펌웨어 안의 기계어는 Android 기기의 CPU에서 번역 없이 그대로 실행됩니다. 하지만 CPU 명령어 집합이 같다고 운영체제의 약속까지 같지는 않습니다. 아래 표는 이 문서의 설명에 필요한 차이만 골라 단순화한 것입니다.</p>
+<div aria-label="표" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>Linux arm64 (Android)</th>
+<th>Darwin arm64 (iOS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시스템 호출 명령어</td>
+<td><code>svc #0</code></td>
+<td><code>svc #0x80</code></td>
+</tr>
+<tr>
+<td>호출 번호 레지스터</td>
+<td><code>x8</code></td>
+<td><code>x16</code> (음수는 Mach 트랩, 양수는 BSD 호출, 0은 간접 호출, <code>0x80000000</code>은 플랫폼 호출)</td>
+</tr>
+<tr>
+<td>오류 보고</td>
+<td>반환값으로 음수 오류 번호</td>
+<td><code>x0</code>에 오류 번호를 넣고 carry 플래그를 켬</td>
+</tr>
+<tr>
+<td>스레드 포인터</td>
+<td><code>TPIDR_EL0</code></td>
+<td><code>TPIDRRO_EL0</code></td>
+</tr>
+<tr>
+<td><code>x18</code> 레지스터</td>
+<td>Android에서는 shadow call stack에 사용</td>
+<td>플랫폼 예약, 앱 코드는 사용하지 않음</td>
+</tr>
+</tbody>
+</table></div>
+<p>Linux 쪽 호출 규약은 <a href="https://man7.org/linux/man-pages/man2/syscall.2.html">syscall(2) 매뉴얼</a>과 Linux 커널의 <a href="https://github.com/torvalds/linux/blob/v6.12/arch/arm64/kernel/syscall.c#L149-L151">arm64 시스템 호출 진입 코드</a>에서 확인할 수 있습니다. Darwin 쪽은 XNU 소스의 <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/osfmk/arm64/sleh.c#L2291-L2335"><code>handle_svc</code></a>와 <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/bsd/dev/arm/systemcalls.c#L495-L520">BSD 시스템 호출 처리 코드</a>에 있습니다. <code>x18</code>에 관해서는 Apple의 <a href="https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms">Writing ARM64 code for Apple platforms</a>는 플랫폼이 x18을 예약하므로 앱 코드가 이 레지스터를 쓰면 안 된다고 명시하고, Clang의 <a href="https://clang.llvm.org/docs/ShadowCallStack.html">ShadowCallStack 문서</a>는 AArch64에서 이 기능이 플랫폼 레지스터 x18을 쓴다고 설명합니다.</p>
+<p>정리하면 iOS 코드가 Android에서 그대로 <code>svc #0x80</code>을 실행하면 Linux 커널은 그 요청을 iOS의 뜻대로 이해하지 못합니다. Linux는 번호를 <code>x8</code>에서 읽으므로, 가로채지 않으면 <code>x8</code>에 우연히 들어 있던 값이 엉뚱한 Linux 시스템 호출 번호로 해석될 수 있습니다(호출 규약의 차이에서 나온 추론입니다). iDroid의 핵심 과제는 이 요청을 Linux 커널에 닿기 전에 붙잡아 XNU처럼 답하는 것입니다.</p>
+<h3 id="seccomp와-sigsys-시스템-호출을-가로채는-방법">seccomp와 SIGSYS: 시스템 호출을 가로채는 방법</h3>
+<p><strong>seccomp</strong>(secure computing)는 Linux 커널 기능으로, 프로세스가 자신이 앞으로 할 시스템 호출을 걸러 내는 작은 필터 프로그램을 커널에 등록하게 해 줍니다. 필터는 BPF(Berkeley Packet Filter)라는 간단한 가상 명령어로 작성하며, 시스템 호출 번호, 아키텍처, 인자, 그리고 호출한 명령어의 주소(<code>instruction_pointer</code>)를 보고 허용, 거부, 신호 발생 같은 결과를 고릅니다.</p>
+<p>Linux 커널 문서 <a href="https://docs.kernel.org/userspace-api/seccomp_filter.html">Seccomp BPF</a>에 따르면 결과가 <code>SECCOMP_RET_TRAP</code>이면 커널은 시스템 호출을 <strong>실행하지 않고</strong> 호출한 스레드에 <code>SIGSYS</code> 신호를 보냅니다. 프로그램은 미리 등록한 <code>SIGSYS</code> 처리기에서 그 순간의 레지스터 전부를 받아 보고, 원하는 대로 고친 뒤 원래 코드로 돌아갈 수 있습니다. 같은 문서는 특권이 없는 프로세스가 필터를 걸려면 먼저 <code>prctl(PR_SET_NO_NEW_PRIVS, 1)</code>을 호출해야 한다고 설명합니다. 즉 루트 권한 없이도 쓸 수 있는 기능입니다. 참고로 같은 문서는 "시스템 호출 필터링은 샌드박스가 아니다"라고 강조하는데, iDroid는 이 기능을 보안 목적이 아니라 <strong>가로채기 장치</strong>로 씁니다.</p>
+<p>Android도 Android 8.0부터 모든 앱 프로세스에 자체 seccomp 필터를 겁니다(<a href="https://android-developers.googleblog.com/2017/07/seccomp-filter-in-android-o.html">Seccomp filter in Android O</a>). 필터는 여러 개를 겹쳐 걸 수 있으므로, iDroid는 Android의 필터 위에 자신의 필터를 하나 더 얹습니다. 리눅스 프로그램을 리눅스 위에서 격리하는 gVisor의 Systrap 플랫폼도 같은 seccomp, <code>SIGSYS</code> 기법을 씁니다(<a href="https://gvisor.dev/blog/2023/04/28/systrap-release/">Releasing Systrap</a>). iDroid는 같은 기법으로 Darwin 프로그램을 Linux 위에서 실행한다는 점이 다릅니다.</p>
+<h3 id="mach-o-dyld-dyld-공유-캐시-슬라이드">Mach-O, dyld, dyld 공유 캐시, 슬라이드</h3>
+<p>iOS의 실행 파일 형식은 <strong>Mach-O</strong>입니다. 프로그램이 시작되면 커널은 실행 파일과 동적 링커 <strong>dyld</strong>를 메모리에 올리고 dyld부터 실행합니다. dyld는 프로그램이 쓰는 라이브러리를 찾아 연결한 뒤 프로그램의 <code>main</code>으로 넘어갑니다.</p>
+<p>iOS의 시스템 라이브러리는 수백 개의 개별 파일로 존재하지 않고, 미리 서로 연결된 하나의 큰 묶음인 <strong>dyld 공유 캐시</strong>(dyld shared cache)로 배포됩니다. 모든 프로세스가 이 캐시를 같은 방식으로 매핑하므로 라이브러리 적재가 빠르고 메모리도 공유됩니다. README의 Layout 표에 나오는 <code>dyld_shared_cache_arm64e*</code> 파일이 이것입니다.</p>
+<p>보안을 위해 운영체제는 부팅할 때마다 공유 캐시를 무작위 거리만큼 옮겨 매핑합니다. 이 거리를 <strong>슬라이드</strong>(slide)라고 하고, 이 기법을 ASLR(address space layout randomization)이라고 합니다. 캐시 안에는 다른 위치를 가리키는 포인터가 아주 많으므로, 옮긴 만큼 포인터 값을 고쳐야 합니다. 이 작업을 <strong>리베이스</strong>(rebase)라고 하며, 캐시에는 고쳐야 할 포인터의 목록인 "slide info"가 들어 있습니다. 형식은 Apple dyld 소스의 <a href="https://github.com/apple-oss-distributions/dyld/blob/dyld-1378/include/mach-o/dyld_cache_format.h#L506-L549"><code>dyld_cache_format.h</code></a>에 정의되어 있습니다. README의 "rebased at slide 0"은 이 작업을 슬라이드 0으로, 즉 옮기지 않은 원래 주소 기준으로 한 번 해 둔다는 뜻입니다.</p>
+<h3 id="arm64e와-포인터-인증">arm64e와 포인터 인증</h3>
+<p>iPhone XS(A12 칩) 이후 기기의 iOS 코드는 <strong>arm64e</strong>라는 arm64 변형으로 빌드됩니다. arm64e의 핵심은 Armv8.3의 <strong>포인터 인증</strong>(pointer authentication, PAC)입니다. Apple의 <a href="https://developer.apple.com/documentation/security/preparing-your-app-to-work-with-pointer-authentication">Preparing your app to work with pointer authentication</a>에 따르면, 포인터 인증은 포인터를 메모리에 저장하기 전에 쓰지 않는 상위 비트에 암호학적 서명(PAC)을 넣고, 다시 읽은 뒤 그 서명을 확인하고 제거하는 CPU 명령어로 동작합니다. 함수의 반환 주소나 함수 포인터가 메모리에서 조작되면 서명 확인에 실패하므로 공격을 막을 수 있습니다.</p>
+<p>서명에는 CPU 안에 있는 비밀 키가 쓰입니다. Linux 커널 문서 <a href="https://docs.kernel.org/arch/arm64/pointer-authentication.html">Pointer authentication in AArch64 Linux</a>에 따르면 명령어 주소용 키 2개(APIA, APIB), 데이터 주소용 키 2개(APDA, APDB), 범용 인증용 키 1개(APGA)가 있고, <code>prctl</code>의 <code>PR_PAC_SET_ENABLED_KEYS</code>로 한 프로세스에서 어떤 키를 켤지 고를 수 있습니다. 키를 끈 상태의 명령어 동작은 이 문서가 아니라 iDroid 코드 주석이 설명합니다. 그 주석에 따르면 주소용 키가 꺼져 있을 때 서명 명령어는 포인터를 그대로 두고 확인 명령어는 항상 통과합니다(세 번째 항목에서 인용하는 <code>signals.cpp</code> 311–317행과 <code>cache.go</code> 144–153행). README가 "signed pointers are plain pointers"라고 말하는 상태가 이것입니다. iDroid 코드는 이 <code>prctl</code>에 Linux 5.13 이상이 필요하다고 적고 있으며, README의 최소 커널 버전 조건도 여기에서 나옵니다.</p>
+<h3 id="스레드-포인터-레지스터">스레드 포인터 레지스터</h3>
+<p>멀티스레드 프로그램의 각 스레드는 자기만의 데이터 영역(스레드 지역 저장소)을 가지며, 그 위치를 가리키는 값을 <strong>스레드 포인터</strong>라고 합니다. arm64에는 이 용도의 시스템 레지스터가 두 개 있습니다. <code>TPIDR_EL0</code>는 사용자 모드에서 읽고 쓸 수 있고, <code>TPIDRRO_EL0</code>는 사용자 모드에서 읽기만 할 수 있습니다.</p>
+<p>XNU는 사용자 스레드 포인터를 <code>TPIDRRO_EL0</code>에 두고 커널이 직접 씁니다(<a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/osfmk/arm/machdep_call.c#L48-L75">XNU <code>machdep_call.c</code></a>). 반면 Linux는 일반 arm64 프로세스로 문맥을 전환할 때 이 레지스터에 0을 씁니다(<a href="https://github.com/torvalds/linux/blob/v6.12/arch/arm64/kernel/process.c#L439-L451">Linux <code>process.c</code></a>). 다만 커널이 사용자 모드에서 자기 주소 공간을 숨기는 구성(커널 페이지 테이블 격리)에서는 이 함수가 0을 쓰는 단계를 건너뜁니다. 어느 경우든 Linux는 일반 arm64 프로세스가 이 레지스터에 원하는 값을 넣는 방법을 제공하지 않고, 사용자 모드에서는 이 레지스터에 쓸 수 없습니다. iDroid 코드 주석도 "Linux keeps TPIDRRO_EL0 at zero"라고 적고 있습니다. 그래서 Android 위의 iOS 코드가 <code>mrs xN, tpidrro_el0</code>로 스레드 포인터를 읽으면 자기 스레드 포인터를 얻지 못합니다. iDroid는 이 문제를 Apple 코드가 쓰지 않는 <code>x18</code>로 해결합니다. 자세한 방법은 세 번째 항목에서 코드와 함께 설명합니다.</p>
+<h3 id="iokit-레지스트리와-디바이스-트리">IOKit 레지스트리와 디바이스 트리</h3>
+<p>IOKit은 시스템의 장치와 드라이버를 <strong>I/O 레지스트리</strong>(I/O Registry)라는 트리로 관리합니다. Apple의 <a href="https://developer.apple.com/library/archive/documentation/DeviceDrivers/Conceptual/IOKitFundamentals/TheRegistry/TheRegistry.html">The I/O Registry</a>는 이를 "살아 있는 객체(nub과 드라이버)의 모음과 그 사이의 제공자-클라이언트 관계를 기술하는 동적 데이터베이스"라고 정의합니다. 레지스트리에는 여러 관점(plane)이 있는데, 그중 Device Tree plane은 펌웨어가 넘겨준 하드웨어 계층을 나타냅니다. iOS에서는 이 두 관점을 <code>IOService</code>, <code>IODeviceTree</code>라고 부릅니다.</p>
+<p><strong>디바이스 트리</strong>(device tree)는 부트로더(iPhone에서는 iBoot)가 커널에 넘기는 하드웨어 목록입니다. 어떤 칩이 어느 주소에 있고 화면 패널의 속성이 무엇인지 같은 정보가 들어 있습니다. iOS의 사용자 공간 프레임워크는 IOKit 레지스트리에서 필요한 서비스를 찾고, <strong>사용자 클라이언트</strong>(user client)라는 연결을 열어 드라이버와 대화합니다. 터치나 버튼 입력은 <strong>HID(Human Interface Device)</strong> 이벤트 서비스로 전달되고, 화면은 <strong>프레임버퍼(framebuffer)</strong> 서비스로 출력됩니다.</p>
+<h3 id="전체-그림">전체 그림</h3>
+<p>다섯 항목을 읽기 전에 iDroid의 구성 요소가 어떻게 이어지는지 한 장으로 정리합니다.</p>
+<p><strong>설명용 도식(이 문서에서 작성, 원문에 없음):</strong></p>
+<pre class="text" tabindex="0"><code>Android 앱 (dev.idroid.panel, Java)
+  │  ProcessBuilder로 libikernel.so 실행 (앱과 같은 uid, 같은 샌드박스)
+  ▼
+ikernel 프로세스 ── fork ──▶ 다른 iOS 프로세스들 (모두 Linux 프로세스)
+  │  launchd, 데몬들, backboardd, SpringBoard ...
+  │  iOS 기계어는 arm64 CPU에서 직접 실행
+  │
+  │  iOS 코드의 svc #0x80
+  │    ├─ (대부분) 다시 쓴 호출 지점 → 사용자 공간 트램펄린 → 디스패처
+  │    └─ (나머지) seccomp 필터 → SIGSYS → 신호 처리기 → 디스패처
+  ▼
+ikernel 디스패처: BSD 호출 / Mach 트랩 / Mach IPC·MIG / kevent / workqueue / IOKit
+  │  프로세스끼리 공유하는 커널 상태는 하나의 공유 메모리 아레나에 저장
+  │  실제 파일, 메모리, 스레드는 Linux 시스템 호출로 처리
+  ▼
+패널 링크 TCP 127.0.0.1:27042 (화면, 터치, 버튼), 오디오 링크 27043 (소리)
+  ▼
+Android 앱이 화면을 표시하고 소리를 재생</code></pre>
+<p>도식을 말로 풀면 다음과 같습니다. Android 앱이 <code>ikernel</code>을 자식 프로세스로 실행하고, <code>ikernel</code>은 iOS의 첫 프로그램 <code>launchd</code>를 적재해 실행합니다. iOS 코드가 커널에 요청하면 그 요청은 빠른 경로나 seccomp 경로로 <code>ikernel</code>의 디스패처에 도착하고, <code>ikernel</code>은 XNU처럼 답합니다. 화면과 소리는 로컬 소켓을 통해 다시 Android 앱으로 돌아옵니다.</p>
+<h2 id="하이라이트와-메모별-해설">하이라이트와 메모별 해설</h2>
+<h3 id="idroid는-무엇을-하는-프로젝트인가요-요약-메모-검토">iDroid는 무엇을 하는 프로젝트인가요: 요약 메모 검토</h3>
+<p><strong>하이라이트:</strong> <code>iDroid runs the</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p><strong>iDroid runs the</strong> user space of an unmodified iOS firmware on Android: launchd, about two hundred daemons, backboardd and SpringBoard, up to the Home Screen.</p>
+</blockquote>
+<p><strong>사용자 메모:</strong></p>
+<pre class="text" tabindex="0"><code>iDroid - Android에서 iOS 27을 앱으로 실행하기 루팅 없이 Android 앱 안에서 iOS 27 사용자 공간을 실행하는 프로젝트입니다. 안드로이드폰에서 앱을 하나 열면 아이폰 홈 화면이 뜨는 건데요. 양쪽 모두 Arm을 쓴다는 점을 이용해 실제 iOS 펌웨어의 코드를 실행합니다. iOS가 기대하는 커널의 역할을 작은 프로그램으로 대신한 과정이 꽤 재미있습니다.
+
+Source: https://beila.github.io/my-collection/geeknews-weekly/202650.html</code></pre>
+<p>이 메모는 질문이 아니라 GeekNews Weekly에 실린 소개 요약입니다. 그래서 여기서는 요약의 각 주장을 README와 대조하고, 짧은 요약에서 빠진 미묘한 차이를 보충합니다. 결론부터 말씀드리면 <strong>사실과 어긋나는 주장은 없습니다.</strong> 다만 몇 곳은 한 단계 더 정확하게 말할 수 있습니다.</p>
+<p><strong>"Android에서 iOS 27을 앱으로 실행"</strong>: 맞습니다. README의 Requirements 절은 대상 펌웨어를 "the IPSW of iOS 27.2.1 (24B156) for iPhone14,7"로 정확히 지정합니다. 즉 아무 iOS 27이 아니라 iPhone 14용 특정 빌드 하나입니다. 이 빌드 번호는 README에서 확인한 것이며 Apple 자료로 따로 확인하지는 않았습니다. 또 저장소에는 Apple의 코드가 들어 있지 않고, 앱이 설치 후 Apple 서버에서 펌웨어 중 필요한 부분(약 11 GB)을 직접 내려받습니다.</p>
+<p><strong>"루팅 없이"</strong>: 맞습니다. README는 "inside an ordinary app, without root"라고 씁니다. 다만 루팅은 필요 없어도 기기 설정을 하나 바꿔야 합니다. Android는 한 앱이 만들 수 있는 자식 프로세스("phantom processes")를 기본 32개로 제한하는데, iOS 부팅에는 수백 개가 필요합니다. 그래서 첫 실행 안내 화면은 Android 13 이상에서는 개발자 옵션으로, Android 12에서는 ADB로 이 제한을 풀고 백그라운드 실행을 허용하게 합니다.</p>
+<p><strong>"Android 앱 안에서 iOS 27 사용자 공간을 실행"</strong>: 정확한 표현입니다. 다만 "앱 안"은 앱의 Java 프로세스 안이라는 뜻이 아닙니다. 정확히는 앱의 자식 프로세스로서 앱의 uid와 샌드박스 안에서 실행된다는 뜻이며, 아래 다섯 번째 항목에서 자세히 설명합니다. 실행되는 것은 <code>launchd</code>부터 <code>SpringBoard</code>까지의 사용자 공간이고, iOS 커널 XNU 자체는 실행되지 않습니다. 이 점이 아래 "How it works" 절 전체의 출발점입니다.</p>
+<p><strong>"앱을 하나 열면 아이폰 홈 화면이 뜨는"</strong>: 결과는 맞지만 과정은 단순화되어 있습니다. 첫 실행에서는 펌웨어 내려받기와 약 2분의 준비 작업을 거치고, 첫 부팅은 복원 직후의 iPhone처럼 Apple 로고와 진행 막대에서 몇 분이 걸립니다. 이후 부팅은 1분 안에 홈 화면에 도착합니다. 저장하신 README 기준 요구 사항은 LSE 원자 명령어를 지원하는 arm64 기기, Linux 5.13 이상(포인터 인증이 없는 프로세서는 5.10 이상), 메모리 8 GB, 여유 저장 공간 50 GB입니다. 현재 README에서는 이 조건 일부가 바뀌었습니다.</p>
+<p><strong>"양쪽 모두 Arm을 쓴다는 점을 이용해 실제 iOS 펌웨어의 코드를 실행"</strong>: 맞습니다. README는 "The firmware's code runs natively on the Android device's arm64 CPU"이고 "There is no CPU emulation and no hypervisor"라고 씁니다. 그러나 "실제 코드"에는 두 가지 단서가 붙습니다.</p>
+<ul>
+<li>내려받은 펌웨어 자체는 수정하지 않지만, 부팅 전에 dyld 공유 캐시를 한 번 <strong>기계어 수준에서 다시 씁니다</strong>. 슬라이드 0 리베이스, 스레드 포인터 읽기 명령어 교체, 포인터 인증 명령어의 일반 명령어 교체, 그래픽 관련 패치 두 개가 여기에 해당합니다. <code>ikernel</code>도 적재할 때 일부 <code>svc</code> 지점을 다시 씁니다. 자세한 내용은 아래 세 번째 항목과 첫 번째 항목의 빠른 경로 설명에 있습니다.</li>
+<li>공통 개념 절에서 본 것처럼 CPU 명령어는 같아도 운영체제의 약속(ABI)은 다릅니다. "Arm 공통"은 필요조건일 뿐이고, 시스템 호출, 스레드 포인터, 포인터 인증의 차이를 메우는 작업이 프로젝트의 대부분을 차지합니다. 또 기기 CPU에 없는 일부 명령어(RCpc, JSCVT, 포인터 인증)는 트랩이 발생할 때 <code>ikernel</code>이 소프트웨어로 처리하며, README는 이 기능을 실험적(experimental)이라고 밝힙니다.</li>
+</ul>
+<p><strong>"iOS가 기대하는 커널의 역할을 작은 프로그램으로 대신"</strong>: README의 "a small program, <code>ikernel</code>, stands in for the XNU kernel"과 같은 내용입니다. 두 가지를 덧붙입니다. 첫째, <code>ikernel</code>은 커널 모드에서 실행되는 진짜 커널이 아니라 <strong>Linux 위의 평범한 사용자 프로세스</strong>입니다. 그 아래에서는 Android의 Linux 커널이 그대로 동작하며, <code>ikernel</code>은 실제 파일 입출력, 메모리, 스레드를 결국 Linux 시스템 호출로 처리합니다. 둘째, "작다"는 XNU에 비해 작다는 뜻입니다. 저장하신 README 시점의 <code>kernel/</code> 디렉터리에서 C++와 어셈블리 소스(<code>.cpp</code>, <code>.h</code>, <code>.S</code>)는 주석과 빈 줄을 포함해 약 19,300줄입니다(해당 커밋의 파일을 줄 수로 센 값이며 주석과 빈 줄을 포함합니다).</p>
+<h3 id="how-it-works-절-전체-해설">How it works 절 전체 해설</h3>
+<p><strong>하이라이트:</strong> <code>How it works</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p><strong>How it works</strong></p>
+<ul>
+<li><strong><code>ikernel</code> plays XNU.</strong> It maps the firmware's dyld shared cache, dyld and the program, and enters them.</li>
+</ul>
+</blockquote>
+<p><strong>사용자 메모:</strong> “Explain this section fully, including background and code snippets (which should have link )”</p>
+<p>요청하신 대로 "How it works" 절의 다섯 항목을 차례로 설명합니다. 각 항목은 README의 주장, 그 주장에 필요한 배경, 그 주장을 구현한 코드의 순서로 구성했습니다. 코드 링크는 모두 커밋 <code>b71e97e</code>의 해당 줄 범위로 연결됩니다.</p>
+<h4 id="1-ikernel이-xnu의-역할을-맡습니다">1. <code>ikernel</code>이 XNU의 역할을 맡습니다</h4>
+<p>README의 첫 항목은 두 문장입니다. 첫 문장은 <code>ikernel</code>이 펌웨어의 dyld 공유 캐시, dyld, 프로그램을 메모리에 매핑하고 그 코드로 들어간다(enter)고 말합니다. 둘째 문장은 게스트(iOS 코드)가 실행하는 모든 <code>svc #0x80</code>을 명령어 주소 기준의 seccomp 필터가 붙잡고, <code>ikernel</code>이 BSD 시스템 호출, Mach 트랩, Mach IPC, kqueue/kevent, pthread workqueue, IOKit 요청에 답한다고 말합니다. 여기서 <strong>게스트</strong>(guest)는 <code>ikernel</code> 위에서 실행되는 iOS 코드이고, <strong>호스트</strong>(host)는 그 아래의 Android와 Linux입니다.</p>
+<p><strong>시작 순서.</strong> <code>ikernel</code>의 <code>main</code> 함수 끝부분은 커널이 하는 일의 순서를 그대로 보여 줍니다. 먼저 공유 메모리 아레나를 만들고(<code>shm::init</code>), 첫 프로그램이 <code>launchd</code>이면 pid 1을 줍니다. 그다음 IPC와 프로세스 표를 초기화하고, 게스트 주소 공간을 예약하고, 신호 처리기와 seccomp 필터를 설치한 뒤, 마지막으로 첫 프로그램을 실행합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/main.cpp#L154-L171"><code>kernel/main.cpp</code> 154–171행</a></p>
+<pre class="cpp" tabindex="0"><code>  shm::init();
+  // launchd is pid 1; other first programs (tests) get an ordinary pid, since pid 1
+  // makes dyld point stdin/stdout/stderr at /dev/null.
+  if (first_pid &lt; 0) first_pid = strcmp(program, "/sbin/launchd") == 0 ? 1 : 100;
+  ipc::init(first_pid);
+  proc::init_first(first_pid);
+  memobj::init();
+  iosurface::init();
+  // A GPU device recorded on a host: the accelerator Metal finds answers for it.
+  if (gpu_host ? !gpu::use_host(gpu_host) : gpu_record &amp;&amp; !gpu::use_record(gpu_record)) exit(2);
+  vm::reserve_all();
+  install_signal_handlers();
+  install_seccomp();
+  char* gargv[64];
+  int gargc = 0;
+  for (int k = i; k &lt; argc &amp;&amp; gargc &lt; 63; ++k) gargv[gargc++] = argv[k];
+  gargv[gargc] = nullptr;
+  proc::exec_image(program, gargv, envs);</code></pre>
+<p><strong>매핑과 진입.</strong> 마지막 줄의 <code>proc::exec_image</code>는 실제 XNU가 새 프로그램을 실행할 때 하는 일을 사용자 공간에서 재현합니다. 먼저 공유 캐시를 매핑하고, commpage를 설치하고, 실행 파일을 매핑합니다. <strong>commpage</strong>는 커널이 모든 프로세스의 고정 주소에 매핑해 두는 작은 페이지입니다. 사용자 코드는 시스템 호출 없이 이 페이지에서 CPU 기능 정보나 시간 계산에 필요한 값 같은 것을 읽습니다. <code>ikernel</code>은 XNU의 <code>cpu_capabilities.h</code>가 정한 위치에 맞춰 읽기 전용 commpage와 읽기·쓰기 commpage 두 개를 만들고 값을 채웁니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/commpage.cpp#L3-L4"><code>kernel/commpage.cpp</code> 3–4행</a>). 두 페이지의 주소는 64 GiB 바로 아래에 있으며, 뒤에서 볼 게스트 영역의 끝이 "includes the commpages"라고 적힌 이유입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/proc.cpp#L245-L248"><code>kernel/proc.cpp</code> 245–248행</a></p>
+<pre class="cpp" tabindex="0"><code>  loader::reset_and_map_shared_cache("/System/Cryptexes/OS/System/Library/Caches/com.apple.dyld");
+  commpage::install();
+  loader::Image exe;
+  if (int e = loader::map_executable(path_buf, &amp;exe)) {</code></pre>
+<p>이어서 초기 스택을 만들고 dyld를 매핑합니다. 공유 캐시 경로가 <code>/System/Cryptexes/OS/...</code>인 것은 최근 iOS가 시스템 라이브러리를 별도의 "OS cryptex" 볼륨에 두기 때문이며, README의 Getting started 절이 내려받는다고 말하는 "the OS cryptex"가 이것입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/proc.cpp#L278-L280"><code>kernel/proc.cpp</code> 278–280행</a></p>
+<pre class="cpp" tabindex="0"><code>  uint64_t sp = loader::build_stack(exe, path_buf, argc, argv, envp, &amp;lo, &amp;hi, th-&gt;thread_port);
+  loader::Image dyld;
+  if (int e = loader::map_dylinker("/usr/lib/dyld", &amp;dyld)) fatal("cannot load dyld: errno %d", e);</code></pre>
+<p><code>build_stack</code>은 XNU가 새 프로세스에 주는 것과 같은 모양의 스택을 만듭니다. 인자(argv)와 환경 변수 외에 Apple 플랫폼에만 있는 "apple" 문자열 배열(<code>executable_path=...</code>, <code>arm64e_abi=os</code> 등)도 넣어 줍니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/loader.cpp#L658-L719"><code>kernel/loader.cpp</code> 658–719행</a>). 실행 파일과 dyld를 매핑하는 두 함수는 같은 Mach-O 적재 함수를 파일 종류 번호만 바꿔 부릅니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/loader.cpp#L655-L656"><code>kernel/loader.cpp</code> 655–656행</a></p>
+<pre class="cpp" tabindex="0"><code>int map_executable(const char* guest_path, Image* out) { return map_macho(guest_path, 2, out); }
+int map_dylinker(const char* guest_path, Image* out) { return map_macho(guest_path, 7, out); }</code></pre>
+<p>여기서 <code>2</code>와 <code>7</code>은 Mach-O 헤더의 파일 종류 값으로, XNU의 <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/EXTERNAL_HEADERS/mach-o/loader.h"><code>mach-o/loader.h</code></a>에 <code>MH_EXECUTE</code>(0x2, 실행 파일)와 <code>MH_DYLINKER</code>(0x7, 동적 링커)로 정의되어 있습니다. 준비가 끝나면 프로그램 카운터를 dyld의 진입점에, 스택 포인터를 방금 만든 스택에 맞추고 게스트 코드로 뛰어듭니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/proc.cpp#L291-L294"><code>kernel/proc.cpp</code> 291–294행</a></p>
+<pre class="cpp" tabindex="0"><code>  threads::GuestRegs r{};
+  r.pc = dyld.entry;
+  r.sp = sp;
+  idroid_enter_guest_regs(&amp;r.x[0]);</code></pre>
+<p><code>idroid_enter_guest_regs</code>는 어셈블리로 작성된 함수입니다. 이 함수는 게스트 레지스터를 채운 뒤 <code>br</code>로 dyld에 분기하며, 그 순간부터 CPU는 iOS의 기계어를 직접 실행합니다. 이 파일의 머리 주석은 게스트와 호스트 사이를 오갈 때 값을 바꿔 끼워야 하는 레지스터 두 개를 설명합니다. <code>x18</code>은 게스트에서는 스레드 포인터이고 호스트에서는 Android의 shadow call stack입니다. <code>TPIDR_EL0</code>는 게스트에서는 <code>ikernel</code>의 스레드 정보 블록(<code>ThreadHost*</code>)이고 호스트에서는 Android C 라이브러리(bionic)의 스레드 지역 저장소입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/entry.S#L3-L13"><code>kernel/entry.S</code> 3–13행</a></p>
+<pre class="asm" tabindex="0"><code>// Entering guest code and coming back on a signal or fast userspace svc trampoline.
+//
+// A guest thread is a host thread that has jumped into guest code. Rewritten `svc #0x80`
+// sites in libsystem_kernel and dyld jump directly to idroid_fast_svc_entry in userspace
+// (no seccomp/SIGSYS round-trip); any remaining `svc` or fault comes back through
+// idroid_signal_entry on the alternate stack. Two registers differ between the worlds:
+//   x18        guest: its thread pointer (Apple leaves x18 to the platform)
+//              host: Android's shadow call stack
+//   TPIDR_EL0  guest: ThreadHost* (guest `mrs xN, tpidr_el0` reads are rewritten to 0)
+//              host: bionic's TLS
+// The host values live in the ThreadHost block at the base of the alternate stack.</code></pre>
+<p><strong>"명령어 주소 기준" seccomp 필터.</strong> 이제 핵심인 가로채기입니다. 같은 프로세스 안에서 <code>ikernel</code> 자신의 코드와 Android 라이브러리도 시스템 호출을 하므로, 모든 시스템 호출을 붙잡으면 <code>ikernel</code>이 동작할 수 없습니다. 그래서 iDroid는 <strong>누가 호출했는지</strong>, 즉 <code>svc</code> 명령어가 놓인 주소로 구분합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/signals.cpp#L688-L702"><code>kernel/signals.cpp</code> 688–702행</a></p>
+<pre class="cpp" tabindex="0"><code>void install_seccomp() {
+  // Trap every syscall whose pc is in [4 GiB, 64 GiB): the guest's code.
+  struct sock_filter f[] = {
+      BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, instruction_pointer) + 4),
+      BPF_JUMP(BPF_JMP | BPF_JGE | BPF_K, static_cast&lt;uint32_t&gt;(vm::kGuestLo &gt;&gt; 32), 0, 2),
+      BPF_JUMP(BPF_JMP | BPF_JGE | BPF_K, static_cast&lt;uint32_t&gt;(vm::kGuestHi &gt;&gt; 32), 1, 0),
+      BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_TRAP),
+      BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
+  };
+  struct sock_fprog prog = {sizeof f / sizeof f[0], f};
+  if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0) fatal("no_new_privs");
+  // TSYNC: every thread of the process gets the filter.
+  if (syscall(SYS_seccomp, SECCOMP_SET_MODE_FILTER, SECCOMP_FILTER_FLAG_TSYNC, &amp;prog) != 0)
+    fatal("seccomp: %s", strerror(errno));
+}</code></pre>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/vm.h#L12-L13"><code>kernel/vm.h</code> 12–13행</a></p>
+<pre class="cpp" tabindex="0"><code>inline constexpr uint64_t kGuestLo = 0x100000000ull;    // 4 GiB: end of __PAGEZERO
+inline constexpr uint64_t kGuestHi = 0x1000000000ull;   // 64 GiB: includes the commpages</code></pre>
+<p>BPF 필터를 한 줄씩 읽어 보겠습니다. Linux의 <a href="https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/seccomp.h"><code>seccomp.h</code></a>에서 <code>struct seccomp_data</code>는 4바이트 <code>nr</code>, 4바이트 <code>arch</code>, 8바이트 <code>instruction_pointer</code> 순서로 시작하므로 <code>instruction_pointer</code>는 8바이트 위치에 있습니다. 첫 줄은 거기에 4를 더한 위치의 32비트, 즉 리틀 엔디언에서 주소의 <strong>상위 32비트</strong>를 읽습니다. 다음 두 줄은 그 값이 <code>kGuestLo &gt;&gt; 32</code>(=1) 이상이고 <code>kGuestHi &gt;&gt; 32</code>(=16) 미만인지 검사합니다. 이 조건은 호출 주소가 4 GiB 이상 64 GiB 미만이라는 뜻입니다. 조건을 만족하면 <code>SECCOMP_RET_TRAP</code>(시스템 호출을 실행하지 않고 <code>SIGSYS</code> 발생)을, 만족하지 않으면 <code>SECCOMP_RET_ALLOW</code>(정상 실행)를 돌려줍니다.</p>
+<p>이 구분이 가능한 이유는 iOS 실행 파일이 주소 공간의 처음 4 GiB를 <code>__PAGEZERO</code>라는 접근 불가 영역으로 비워 두기 때문입니다(<code>vm.h</code>의 주석 "4 GiB: end of __PAGEZERO"). 그래서 iOS 코드는 4 GiB 위에만 놓이고, <code>ikernel</code>은 그 위 64 GiB까지를 게스트 영역으로 예약해 iOS 코드를 그 안에 매핑합니다. 예약은 <code>main</code>의 시작 순서에서 본 <code>vm::reserve_all</code>이 맡습니다. 이 함수는 범위 전체를 접근 불가(<code>PROT_NONE</code>)로 한 번에 매핑하고, <code>MAP_FIXED_NOREPLACE</code> 때문에 그 범위에 이미 무엇인가 매핑되어 있으면 실패하며 <code>ikernel</code>이 멈춥니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/vm.cpp#L132-L137"><code>kernel/vm.cpp</code> 132–137행</a></p>
+<pre class="cpp" tabindex="0"><code>void reserve_all() {
+  void* r = mmap(reinterpret_cast&lt;void*&gt;(kGuestLo), kGuestHi - kGuestLo, PROT_NONE,
+                 MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
+  if (r != reinterpret_cast&lt;void*&gt;(kGuestLo))
+    fatal("cannot reserve the guest range %#llx..%#llx: %s", (unsigned long long)kGuestLo,
+          (unsigned long long)kGuestHi, strerror(errno));</code></pre>
+<p>따라서 예약이 성공한 시점에 <code>ikernel</code>과 Android 라이브러리의 코드는 이 범위 바깥에 있고, 그 뒤에도 주소를 고정하지 않은 호스트의 새 매핑은 이미 예약된 이 범위에 놓이지 않습니다. 그래서 호스트 코드의 시스템 호출은 필터를 그대로 통과해 Linux에 갑니다. 이 결론은 위 코드에서 나온 추론이며, Android의 주소 배치를 따로 확인하지는 않았습니다. <code>PR_SET_NO_NEW_PRIVS</code>는 앞에서 본 대로 루트 없이 필터를 걸기 위한 조건이고, <code>SECCOMP_FILTER_FLAG_TSYNC</code>는 프로세스의 모든 스레드에 필터를 적용합니다. 필터는 <code>fork</code>로 만든 자식에게도 상속되므로 다른 iOS 프로세스에도 자동으로 걸립니다.</p>
+<p><strong>SIGSYS에서 디스패처로.</strong> 필터가 <code>SIGSYS</code>를 일으키면 신호 처리기가 실행됩니다. iDroid는 <code>SIGSYS</code>, <code>SIGSEGV</code>, <code>SIGBUS</code>, <code>SIGILL</code>, <code>SIGTRAP</code>, <code>SIGFPE</code>를 모두 같은 진입점으로 받습니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/signals.cpp#L680"><code>kernel/signals.cpp</code> 680행</a>). 그중 <code>SIGSYS</code>는 저장된 레지스터 문맥(<code>uc</code>)을 디스패처에 넘깁니다. 바로 아래의 <code>SIGILL</code> 경우는 CPU에 없는 명령어를 소프트웨어로 처리하는 <code>isa_compat::emulate</code>로 갑니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/signals.cpp#L613-L624"><code>kernel/signals.cpp</code> 613–624행</a></p>
+<pre class="cpp" tabindex="0"><code>    case SIGSYS: {
+      ThreadHost* th = current_thread();
+      if (th) call_enter(th, uc);
+      trap::dispatch(uc);
+      if (th) call_leave(th, uc);
+      return;
+    }
+    case SIGILL:
+      if (si-&gt;si_code == ILL_ILLOPC &amp;&amp; isa_compat::emulate(uc)) return;
+      if (emulate_sysreg(uc)) return;
+      crash_report(sig, si, uc, "illegal instruction");
+      break;</code></pre>
+<p><strong>디스패처: XNU와 같은 규칙으로 갈래를 나누기.</strong> <code>trap::dispatch</code>는 게스트가 <code>x16</code>에 넣은 번호를 보고 요청의 종류를 나눕니다. 먼저 <code>0x80000000</code>은 <strong>플랫폼 호출</strong>입니다. 2번(set cthread)은 게스트의 스레드 포인터를 설정하는 호출인데, 실제 XNU라면 <code>TPIDRRO_EL0</code>에 쓰겠지만 iDroid는 <code>x18</code>에 씁니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/trap.cpp#L56-L71"><code>kernel/trap.cpp</code> 56–71행</a></p>
+<pre class="cpp" tabindex="0"><code>  uint64_t num = x[16];
+  if (num == 0x80000000ull) {  // platform call
+    switch (static_cast&lt;uint32_t&gt;(x[3])) {
+      case 2:  // set cthread: the guest's TPIDRRO_EL0, which its code reads from x18
+        if (c.th) c.th-&gt;tsd = x[0];
+        x[18] = x[0];
+        break;
+      case 3:
+        x[0] = c.th ? c.th-&gt;tsd : x[18];
+        break;
+      default:
+        ILOG(kMissing, "platform call %llu", (unsigned long long)x[3]);
+        break;
+    }
+    return;
+  }</code></pre>
+<p>번호가 음수이면 <strong>Mach 트랩</strong>입니다. 부호를 뒤집어 트랩 번호를 얻고 인자를 모은 뒤, 80행에서 <code>mach(c, n, a)</code>를 호출하고 84행에서 결과를 <code>x0</code>에 넣습니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/trap.cpp#L72-L86"><code>kernel/trap.cpp</code> 72–86행</a>).</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/trap.cpp#L72-L75"><code>kernel/trap.cpp</code> 72–75행</a></p>
+<pre class="cpp" tabindex="0"><code>  if (static_cast&lt;int64_t&gt;(num) &lt; 0) {
+    int n = static_cast&lt;int&gt;(-static_cast&lt;int64_t&gt;(num));
+    uint64_t a[9];
+    for (int i = 0; i &lt; 9; ++i) a[i] = x[i];</code></pre>
+<p>양수이면 <strong>BSD 시스템 호출</strong>이고, 0이면 첫 인자에 진짜 번호가 들어 있는 간접 호출(<code>syscall()</code>)입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/trap.cpp#L87-L95"><code>kernel/trap.cpp</code> 87–95행</a></p>
+<pre class="cpp" tabindex="0"><code>  int n = static_cast&lt;int&gt;(num);
+  uint64_t a[9];
+  if (n == 0) {
+    n = static_cast&lt;int&gt;(x[0]);
+    for (int i = 0; i &lt; 8; ++i) a[i] = x[i + 1];
+    a[8] = 0;
+  } else {
+    for (int i = 0; i &lt; 9; ++i) a[i] = x[i];
+  }</code></pre>
+<p>99행에서 <code>bsd(c, n, a)</code>로 처리한 뒤(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/trap.cpp#L99"><code>kernel/trap.cpp</code> 99행</a>), 결과는 Darwin의 방식으로 돌려줍니다. 실패하면 <code>x0</code>에 오류 번호를 넣고 프로세서 상태(<code>pstate</code>)의 carry 비트(29번 비트)를 켭니다. 성공하면 <code>x0</code>과 <code>x1</code>에 결과를 넣고 carry 비트를 끕니다. iOS의 C 라이브러리는 이 carry 비트를 보고 <code>errno</code>를 설정합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/trap.cpp#L104-L112"><code>kernel/trap.cpp</code> 104–112행</a></p>
+<pre class="cpp" tabindex="0"><code>  constexpr uint64_t kCarry = 1ull &lt;&lt; 29;
+  if (r.err) {
+    x[0] = static_cast&lt;uint64_t&gt;(r.err);
+    uc-&gt;uc_mcontext.pstate |= kCarry;
+  } else {
+    x[0] = r.v0;
+    x[1] = r.v1;
+    uc-&gt;uc_mcontext.pstate &amp;= ~kCarry;
+  }</code></pre>
+<p>이 구조가 실제 XNU를 얼마나 충실히 따르는지는 XNU의 arm64 <code>svc</code> 처리 함수와 나란히 놓으면 분명해집니다. 아래는 README가 <code>kernel/gen/</code>의 이름표를 만들 때 썼다고 밝힌 XNU 태그 <code>xnu-12377.1.9</code>의 코드입니다. 플랫폼 호출을 먼저 처리하고, 음수는 Mach 트랩으로, 그 밖은 UNIX(BSD) 호출로 보내는 순서가 같습니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/osfmk/arm64/sleh.c#L2306-L2334">XNU <code>osfmk/arm64/sleh.c</code> 2306–2334행</a></p>
+<pre class="c" tabindex="0"><code>	if (trap_no == (int)PLATFORM_SYSCALL_TRAP_NO) {
+		platform_syscall(state);
+		panic("Returned from platform_syscall()?");
+	}
+
+	current_cached_proc_cred_update();
+
+	if (trap_no &lt; 0) {
+		switch (trap_no) {
+		case MACH_ARM_TRAP_ABSTIME:
+			handle_mach_absolute_time_trap(state);
+			return;
+		case MACH_ARM_TRAP_CONTTIME:
+			handle_mach_continuous_time_trap(state);
+			return;
+		}
+
+		/* Counting perhaps better in the handler, but this is how it's been done */
+		thread-&gt;syscalls_mach++;
+		mach_syscall(state);
+	} else {
+		/* Counting perhaps better in the handler, but this is how it's been done */
+		thread-&gt;syscalls_unix++;
+		p = get_bsdthreadtask_info(thread);
+
+		assert(p);
+
+		unix_syscall(state, thread, p);
+	}</code></pre>
+<p>XNU의 <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/bsd/dev/arm/systemcalls.c#L495-L520">BSD 호출 처리 코드</a>도 오류가 나면 <code>x[0]</code>에 오류 번호를 넣고 "cerror 루틴을 실행하도록 carry 비트를 설정한다"는 주석과 함께 <code>PSR64_CF</code>를 켭니다. iDroid의 104–112행은 이와 같은 오류 규약, 즉 <code>x0</code>에 오류 번호를 넣고 carry 비트를 켜는 방식을 따릅니다. 세부까지 같지는 않습니다. 예를 들어 XNU는 오류일 때 <code>x[1]</code>도 0으로 만들고 <code>ERESTART</code>, <code>EJUSTRETURN</code> 같은 특수한 경우를 따로 처리하지만, 인용한 iDroid 코드에는 그 처리가 없습니다.</p>
+<p><code>mach()</code>와 <code>bsd()</code> 안에는 번호별 <code>switch</code>가 있습니다. 예를 들어 Mach 쪽의 <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/mach.cpp#L122"><code>task_self_trap</code></a>은 자기 태스크 포트를 돌려주고, <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/mach.cpp#L133"><code>mach_reply_port</code></a>는 새 응답 포트를 만들며, <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/mach.cpp#L211"><code>mach_msg2_trap</code></a>은 메시지를 보내고 받습니다. <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/mach.cpp#L339"><code>iokit_user_client_trap</code></a>은 IOKit으로 연결됩니다. BSD 쪽에서는 <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/bsd.cpp#L1208-L1210"><code>posix_spawn</code>과 <code>fork</code></a>가 프로세스 생성 코드로 이어집니다. 각 번호의 이름표는 XNU의 <code>syscalls.master</code>와 <code>syscall_sw.c</code> 표에서 자동 생성한 것입니다(README의 Layout 절, <code>kernel/gen/</code>).</p>
+<p><strong>Mach IPC와 커널 객체로 가는 MIG 요청.</strong> README가 괄호 안에 나열한 "ports, rights, messages, MIG requests to kernel objects"는 <code>kernel/ipc.cpp</code>의 <code>mach_msg</code>에서 만납니다. 메시지를 보낼 때 <code>ikernel</code>은 목적지 포트가 <strong>커널 객체</strong>의 포트인지 먼저 확인합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/ipc.cpp#L1915-L1919"><code>kernel/ipc.cpp</code> 1915–1919행</a></p>
+<pre class="cpp" tabindex="0"><code>      Entry* re = entry(a.remote);
+      if (re &amp;&amp; !re-&gt;dead_urefs &amp;&amp; re-&gt;port != kDead &amp;&amp; g-&gt;ports[re-&gt;port].kind == Kind::kKobj) {
+        kind = g-&gt;ports[re-&gt;port].kobj;
+        kdata = g-&gt;ports[re-&gt;port].kobj_data;
+      } else {</code></pre>
+<p>일반 포트라면 메시지를 목적지 포트의 큐에 넣고, 받는 프로세스가 나중에 꺼냅니다. 예를 들어 <code>launchd</code>와 데몬 사이의 메시지가 이 경로를 탑니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/ipc.cpp#L1931-L1935"><code>kernel/ipc.cpp</code> 1931–1935행</a></p>
+<pre class="cpp" tabindex="0"><code>          send_err = copyin_msg(buf, a.send_size, a.bits, a.local, a.id, &amp;m, &amp;deallocs);
+          if (!send_err) {
+            m-&gt;dest_right = right == R_RECEIVE ? R_SEND : right;
+            enqueue(dest_id, m);
+          }</code></pre>
+<p>커널 객체라면 받을 사람이 커널, 즉 <code>ikernel</code> 자신입니다. 그래서 MIG 요청을 해석하고(<code>mig::parse</code>), 직접 처리하고(<code>mig::serve</code>), 그 뒤 이어지는 코드에서 응답을 보낸 쪽의 응답 포트로 돌려줍니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/ipc.cpp#L1941-L1947"><code>kernel/ipc.cpp</code> 1941–1947행</a></p>
+<pre class="cpp" tabindex="0"><code>    if (kind != mig::Kobj::kNone) {
+      mig::Request rq{a.bits, a.send_size, a.remote, a.local, a.voucher, a.id, buf + 24};
+      rq.kobj_data = kdata;
+      mig::parse(rq);
+      uint8_t reply[4096];
+      uint32_t rsize = 0;
+      mig::serve(c, kind, rq, reply, sizeof reply, &amp;rsize);</code></pre>
+<p><code>ikernel</code>이 커널 객체로 다루는 종류는 열거형 하나에 모여 있습니다. 태스크, 호스트, 스레드, 시계, 세마포어, IOKit의 각종 객체, 메모리 엔트리, IOSurface, 바우처 등이 있습니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/mig.h#L14"><code>kernel/mig.h</code> 14행</a></p>
+<pre class="cpp" tabindex="0"><code>enum class Kobj : uint8_t { kNone, kTask, kHost, kHostPriv, kThread, kClock, kSemaphore, kIoMain, kMemEntry, kIoObject, kIoIterator, kIoConnect, kFileport, kIoSurface, kVoucher, kWorkInterval };</code></pre>
+<p><strong>kqueue/kevent와 pthread workqueue.</strong> kqueue와 kevent는 BSD 계열의 이벤트 통지 장치로, 리눅스의 epoll에 해당합니다. Darwin에서는 파일 디스크립터뿐 아니라 Mach 포트, 타이머, 사용자 이벤트도 감시할 수 있습니다. <strong>pthread workqueue</strong>는 커널이 작업 스레드의 생성과 대기를 관리해 주는 Darwin 고유의 장치입니다. Apple의 동시성 라이브러리 libdispatch(GCD)가 이 장치와 kevent의 workloop에 의존한다는 점은 널리 알려져 있지만, 이 문서에서 별도 출처로 확인하지는 않았습니다. <code>ikernel</code>은 Mach 포트, 타이머, 사용자 이벤트를 직접 구현하고, 파일 디스크립터 감시는 호스트의 epoll로 처리합니다. 프로세스의 workqueue kqueue에서 생긴 이벤트는 workqueue 스레드에 전달됩니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/kevent.h#L3-L5"><code>kernel/kevent.h</code> 3–5행의 설명 주석</a>).</p>
+<p>게스트 스레드는 pthread든 workqueue 스레드든 모두 호스트(Linux) 스레드 하나가 게스트 코드를 직접 실행하는 형태입니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/threads.h#L3-L4"><code>kernel/threads.h</code> 3–4행의 설명 주석</a>). BSD 호출 표에서는 workqueue를 여는 호출을 그냥 성공으로 처리하고, workqueue 스레드의 요청은 스레드 모듈로 넘깁니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/bsd.cpp#L1406-L1407"><code>kernel/bsd.cpp</code> 1406–1407행</a></p>
+<pre class="cpp" tabindex="0"><code>    case B_workq_open: return Sys::ok();
+    case B_workq_kernreturn: return threads::workq_kernreturn(c, a);</code></pre>
+<p><strong>IOKit.</strong> 마지막으로 나열된 IOKit 요청은 레지스트리 조회와 사용자 클라이언트 호출이며, <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/iokit.cpp"><code>kernel/iokit.cpp</code></a>가 처리합니다. 내용은 네 번째 항목에서 하드웨어와 함께 설명합니다.</p>
+<p><strong>README 문장과 실제 코드의 차이: 빠른 경로.</strong> README는 "Every <code>svc #0x80</code> ... is trapped by a seccomp filter"라고 쓰지만, 저장하신 README와 같은 시점의 코드는 이미 한 단계 더 나아가 있습니다. 하루 전 커밋 <a href="https://github.com/tiann/iDroid/commit/96dacf958dde6dccd618417f78827822f843d769"><code>96dacf9</code></a>("kernel: add userspace fast-svc trampoline bypassing seccomp/SIGSYS")는 공유 캐시를 매핑할 때 <code>libsystem_kernel.dylib</code>와 캐시 안 dyld의 <code>svc #0x80</code> 명령어를 사용자 공간 트램펄린(trampoline)으로 가는 분기 명령어로 바꿔 씁니다. 이렇게 하면 시스템 호출이 커널을 왕복하며 신호를 주고받지 않고, 같은 프로세스 안에서 함수 호출처럼 디스패처에 도착합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/loader.cpp#L322-L325"><code>kernel/loader.cpp</code> 322–325행</a></p>
+<pre class="cpp" tabindex="0"><code>// Rewrites `mrs xN, tpidr_el0` -&gt; `mov xN, xzr` (so TPIDR_EL0 can hold ThreadHost* in
+// guest mode) and redirects `svc #0x80` in libsystem_kernel.dylib and in-cache dyld to
+// userspace trampolines, bypassing seccomp/SIGSYS on &gt;99% of guest traps.
+void patch_shared_cache_fast_svc() {</code></pre>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/loader.cpp#L204"><code>kernel/loader.cpp</code> 204행</a></p>
+<pre class="cpp" tabindex="0"><code>constexpr uint32_t kSvcInsn = 0xD4001001u;           // svc #0x80</code></pre>
+<p><code>0xD4001001</code>은 <code>svc #0x80</code>의 A64 기계어 인코딩으로, <code>svc #0</code>의 인코딩 <code>0xD4000001</code>에 즉시값 <code>0x80</code>을 5비트 왼쪽으로 밀어 더한 값입니다. 이 교체는 공유 캐시를 매핑하는 함수에서 호출되고(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/loader.cpp#L455"><code>kernel/loader.cpp</code> 455행</a>), 트램펄린이 도착하는 어셈블리 진입점은 <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/entry.S#L71-L80"><code>kernel/entry.S</code> 71–80행</a>에 있습니다. 앞에서 인용한 <code>entry.S</code> 머리 주석의 "no seccomp/SIGSYS round-trip"과 "any remaining <code>svc</code> or fault comes back through idroid_signal_entry"가 이 두 경로를 가리킵니다.</p>
+<p>따라서 README의 문장은 <strong>기본 원리이자 안전망</strong>을 설명한 것으로 읽는 것이 정확합니다. 실제로는 주석의 표현대로 게스트 트랩의 99% 이상이 빠른 경로로 처리되고, 다시 쓰지 않은 나머지 <code>svc</code>는 seccomp와 <code>SIGSYS</code> 경로로 처리됩니다. 두 경로는 모두 같은 디스패처에 도착합니다. 커밋 메시지는 <code>getppid</code> 20만 번 호출이 275 ms에서 3 ms로, 에뮬레이터의 웜 부팅이 12.03초에서 8.38초로 줄었다고 보고하지만, 이 수치는 프로젝트가 직접 잰 값이며 이 문서에서 검증하지는 않았습니다. 비슷한 생각은 gVisor의 Systrap에도 있습니다. 그 발표 글은 x86_64에서 시스템 호출 명령어 부분을 트램펄린 코드로 가는 점프로 바꾸는 최적화를 설명하고, 글을 쓴 시점에 ARM 쪽에는 이 최적화가 없다고 밝힙니다(<a href="https://gvisor.dev/blog/2023/04/28/systrap-release/">Releasing Systrap</a>). iDroid는 같은 발상을 arm64의 <code>svc #0x80</code>에 적용한 셈입니다. 이 빠른 경로는 현재 코드에도 남아 있습니다.</p>
+<h4 id="2-각-ios-프로세스는-linux-프로세스입니다">2. 각 iOS 프로세스는 Linux 프로세스입니다</h4>
+<p>README의 둘째 항목은 각 iOS 프로세스가 <code>fork</code>로 만들어진 Linux 프로세스이고, 프로세스들이 공유하는 커널 상태(포트, 메시지, 프로세스 표)는 하나의 공유 메모리 아레나(arena)에 있다고 말합니다.</p>
+<p><strong>배경: 진짜 커널과 무엇이 다른가.</strong> 실제 XNU는 모든 프로세스 위에 하나의 커널 주소 공간을 두고, 포트 표나 메시지 큐 같은 전역 상태를 그 안에 보관합니다. <code>ikernel</code>은 특권이 없는 사용자 프로그램이므로 그런 공간이 없습니다. 대신 각 iOS 프로세스 안에 <code>ikernel</code>의 코드가 함께 들어 있습니다. 첫 <code>ikernel</code> 프로세스가 <code>fork</code>하면 자식도 <code>ikernel</code> 코드와 seccomp 필터를 그대로 물려받습니다. 그래서 각 프로세스는 자기 안의 <code>ikernel</code>이 자기 시스템 호출을 처리합니다. 다만 "프로세스 A가 프로세스 B의 포트로 보낸 메시지"처럼 모두가 함께 봐야 하는 상태는 따로 모아 두어야 합니다.</p>
+<p><strong>fork.</strong> iOS 프로그램이 BSD <code>fork</code>를 호출하면, <code>ikernel</code>은 공유 프로세스 표에 새 항목을 만들고 새 Mach 태스크를 만든 뒤 실제로 호스트의 <code>fork</code>를 호출합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/proc.cpp#L584-L587"><code>kernel/proc.cpp</code> 584–587행</a></p>
+<pre class="cpp" tabindex="0"><code>// fork(): the child is a copy of this process (the host's fork) with only the calling
+// thread, as a new task with an empty port space that inherits the special ports.
+// Returns the child's pid and 0 to the parent, and (anything, 1) to the child.
+trap::Sys fork() {</code></pre>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/proc.cpp#L612"><code>kernel/proc.cpp</code> 612행</a></p>
+<pre class="cpp" tabindex="0"><code>  pid_t host = ::fork();</code></pre>
+<p><code>launchd</code>가 데몬을 띄울 때 주로 쓰는 <code>posix_spawn</code>도 같은 방식입니다. 호스트에서 <code>fork</code>한 뒤 자식 쪽에서 <code>exec_image</code>로 새 프로그램을 적재합니다. <code>setexec</code>는 새 프로세스를 만들지 않고 현재 프로세스를 새 프로그램으로 바꾸라는 플래그입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/proc.cpp#L508"><code>kernel/proc.cpp</code> 508행</a></p>
+<pre class="cpp" tabindex="0"><code>  pid_t host = setexec ? 0 : ::fork();</code></pre>
+<p><strong>공유 아레나.</strong> 공유해야 하는 커널 상태는 <code>memfd</code>로 만든 메모리 하나에 들어 있습니다. 첫 프로세스가 다른 무엇보다 먼저 이 메모리를 매핑하고, <code>fork</code>된 자식은 <strong>같은 주소에</strong> 그 매핑을 물려받습니다. 주소가 같으므로 아레나 안의 포인터가 모든 프로세스에서 그대로 유효합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/shm.h#L3-L6"><code>kernel/shm.h</code> 3–6행</a></p>
+<pre class="cpp" tabindex="0"><code>// Kernel memory shared by every guest process: one memfd mapped by the first ikernel
+// process before anything else and inherited by fork at the same address, so pointers
+// into it are valid in every process. Holds the IPC tables, messages and the process
+// table. Locks and futexes in it are process-shared.</code></pre>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/shm.cpp#L158-L160"><code>kernel/shm.cpp</code> 158–160행</a></p>
+<pre class="cpp" tabindex="0"><code>  int fd = static_cast&lt;int&gt;(syscall(SYS_memfd_create, "ikernel-shared", 1 /*MFD_CLOEXEC*/));
+  if (fd &lt; 0 || ftruncate(fd, static_cast&lt;off_t&gt;(kArenaSize)) != 0) fatal("shared arena: memfd");
+  void* p = mmap(nullptr, kArenaSize, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_NORESERVE, fd, 0);</code></pre>
+<p><code>MAP_SHARED</code>이므로 한 프로세스가 쓴 내용을 다른 프로세스가 바로 봅니다. 아레나 크기는 8 GiB로 잡지만 가상 크기일 뿐이며, 실제 메모리는 사용한 페이지만큼만 할당됩니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/shm.cpp#L27"><code>kernel/shm.cpp</code> 27행</a>).</p>
+<p><strong>프로세스 사이의 잠금.</strong> 여러 프로세스가 같은 표를 고치므로 프로세스 사이에서 동작하는 잠금이 필요합니다. 여기에는 Android 환경 때문에 생긴 흥미로운 제약이 하나 있습니다. Linux에는 잠금을 쥔 프로세스가 죽었을 때 커널이 대신 풀어 주는 "robust futex" 장치가 있지만, Android의 앱용 seccomp 필터가 그 설정 호출(<code>set_robust_list</code>)을 거부합니다. 그래서 iDroid는 잠금 값에 소유자의 스레드 ID를 넣어 두고, 오래 기다린 쪽이 소유자가 사라졌는지 확인해 잠금을 가져옵니다. <code>launchd</code>가 데몬을 <code>SIGKILL</code>로 끄는 일은 iOS에서 흔하므로 이 처리가 꼭 필요합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/shm.h#L26-L30"><code>kernel/shm.h</code> 26–30행</a></p>
+<pre class="cpp" tabindex="0"><code>// A futex lock that works across processes (shared, not private, futexes). The word
+// holds the owner's thread id: if a process dies holding the lock (SIGKILL from launchd,
+// a crash inside the kernel), a locker that has waited a while finds the owner gone and
+// takes it. (Not Linux's robust futex list: Android's seccomp filter for app processes
+// rejects set_robust_list.)</code></pre>
+<h4 id="3-공유-캐시는-부팅-전에-한-번-준비합니다">3. 공유 캐시는 부팅 전에 한 번 준비합니다</h4>
+<p>README의 셋째 항목은 공유 캐시를 부팅 전에 한 번(<code>fwprep cache</code>) 준비한다고 말합니다. 준비 내용은 슬라이드 0으로 리베이스하고 스레드 포인터 읽기를 다시 쓰는 것이며, arm64e 코드는 포인터 인증 키를 끈 상태로 실행하므로 서명된 포인터가 일반 포인터와 같아진다고 덧붙입니다.</p>
+<p><code>fwprep</code>은 Go로 작성된 펌웨어 준비 도구로, Android 앱 안(<code>libfwprep.so</code>)과 개발용 컴퓨터에서 같은 코드가 실행됩니다. 캐시 준비 코드의 머리 주석이 이 항목의 요약입니다. 원래 커널과 dyld가 <strong>매 부팅마다</strong> 하는 일을 <strong>한 번, 파일 자체에</strong> 해 둔다는 것이 요지입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L22-L36"><code>tools/fwprep/cache.go</code> 22–36행</a></p>
+<pre class="go" tabindex="0"><code>// The shared cache, prepared for a host that maps it itself. ikernel maps the cache at its
+// unslid base (slide 0) and runs arm64e code with the pointer-authentication keys off, so a
+// signed pointer is the plain pointer. This does once, in place, what the kernel and dyld
+// would do at every boot:
+//
+//   - applies slide info v5 with slide 0: every chained rebase becomes the raw pointer
+//     (regular: value_add + offset | high8 &lt;&lt; 56; auth: value_add + offset, no signature);
+//   - rewrites `mrs xN, tpidrro_el0` to `mov xN, x18` in executable mappings (Linux keeps
+//     TPIDRRO_EL0 at zero; ikernel keeps the guest's thread pointer in x18, which Apple's
+//     ABI leaves to the platform);
+//   - rewrites the address-authentication instructions to their plain forms, and LDAPR to
+//     LDAR for a host without RCpc (rewriteCode);
+//   - and makes the code patches below.
+//
+// The rebases are not idempotent: a file is prepared once, from the firmware's own.</code></pre>
+<p>마지막 줄의 "The rebases are not idempotent"는 중요한 단서입니다. 리베이스는 포인터 자리에 있던 인코딩된 값을 실제 주소로 덮어쓰므로, 같은 파일에 두 번 적용하면 망가집니다. 그래서 반드시 펌웨어 원본에서 한 번만 준비합니다.</p>
+<p><strong>슬라이드 0 리베이스.</strong> iOS 27 캐시의 slide info는 버전 5 형식입니다. 이 형식에서 고쳐야 할 포인터는 페이지마다 사슬(chain)로 이어져 있습니다. 각 64비트 자리 하나에 "대상 오프셋", "다음 자리까지의 거리", "인증 포인터인지 여부"가 함께 인코딩되어 있습니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L112-L128"><code>tools/fwprep/cache.go</code> 112–128행</a> (함수 전체는 <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L98-L131">98–131행</a>)</p>
+<pre class="go" tabindex="0"><code>		for {
+			raw := le.Uint64(b[loc:])
+			offset := raw &amp; (1&lt;&lt;34 - 1)
+			next := (raw &gt;&gt; 52) &amp; 0x7FF
+			var value uint64
+			if raw&gt;&gt;63 != 0 {
+				value = valueAdd + offset
+			} else {
+				value = (valueAdd + offset) | ((raw&gt;&gt;34)&amp;0xFF)&lt;&lt;56
+			}
+			le.PutUint64(b[loc:], value)
+			fixed++
+			if next == 0 {
+				break
+			}
+			loc += next * 8
+		}</code></pre>
+<p>하위 34비트(<code>offset</code>)가 대상 위치이고, 52번 비트부터의 11비트(<code>next</code>)가 8바이트 단위로 센 다음 자리까지의 거리이며, 최상위 비트가 인증 포인터 표시입니다. 일반 포인터라면 34번 비트부터의 8비트(<code>high8</code>)를 최상위 바이트에 되돌려 놓습니다. 인증 포인터라면 서명 없이 주소만 씁니다. Apple dyld 소스의 참조 의사 코드와 비교하면 차이가 분명합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/apple-oss-distributions/dyld/blob/dyld-1378/include/mach-o/dyld_cache_format.h#L515-L530">Apple dyld <code>include/mach-o/dyld_cache_format.h</code> 515–530행</a> (Apple 원문의 <code>high8 &lt; 56</code>은 <code>&lt;&lt;</code>의 오타로 보이지만 원문 그대로 옮겼습니다)</p>
+<pre class="c" tabindex="0"><code>// The code for processing a linked list (chain) is:
+//
+//    uint32_t delta = pageStarts[pageIndex];
+//    dyld_cache_slide_pointer5* loc = pageStart;
+//    do {
+//        loc += delta;
+//        delta = loc-&gt;offsetToNextPointer;
+//        newValue = loc-&gt;regular.target + value_add + results-&gt;slide;
+//        if ( loc-&gt;auth.authenticated ) {
+//            newValue = sign_using_the_various_bits(newValue);
+//        }
+//        else {
+//            newValue = newValue | (loc-&gt;regular.high8 &lt; 56);
+//        }
+//        loc-&gt;raw = newValue;
+//    } while (delta != 0);</code></pre>
+<p>Apple의 방식은 <code>value_add</code>에 <strong>무작위 슬라이드</strong>를 더하고, 인증 포인터라면 <strong>키로 서명</strong>합니다. iDroid는 슬라이드를 0으로 두고 서명 단계를 건너뜁니다. 서명을 건너뛰어도 되는 이유는 실행할 때 포인터 인증 키를 끄기 때문입니다. 키가 꺼져 있으면 서명이 없는 포인터도 확인을 통과합니다.</p>
+<p><strong>스레드 포인터 읽기 다시 쓰기.</strong> 공통 개념 절에서 본 대로 Linux에서는 <code>TPIDRRO_EL0</code>가 항상 0입니다. 그래서 캐시의 실행 코드 전체를 4바이트씩 훑어 <code>mrs xN, tpidrro_el0</code> 명령어를 찾고, 같은 목적 레지스터의 <code>mov xN, x18</code>로 바꿉니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L133-L142"><code>tools/fwprep/cache.go</code> 133–142행</a></p>
+<pre class="go" tabindex="0"><code>func rewriteTpidrro(b []byte, m mapping) int {
+	n := 0
+	for off := m.foff; off+4 &lt;= m.foff+m.size; off += 4 {
+		if w := le.Uint32(b[off:]); w&amp;mrsTpidrroMask == mrsTpidrro {
+			le.PutUint32(b[off:], movFromX18|(w&amp;0x1F))
+			n++
+		}
+	}
+	return n
+}</code></pre>
+<p>상수는 바로 위에 정의되어 있습니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L38-L43"><code>tools/fwprep/cache.go</code> 38–43행</a>). <code>0xD53BD060</code>은 <code>mrs x0, tpidrro_el0</code>의 인코딩이고, 마스크 <code>0xFFFFFFE0</code>은 하위 5비트(목적 레지스터 번호)를 무시합니다. <code>0xAA1203E0</code>은 <code>mov x0, x18</code>의 인코딩이며, 여기에 원래 명령어의 하위 5비트를 붙여 목적 레지스터를 유지합니다. 이 방법이 통하는 이유는 두 가지입니다. Apple의 ABI가 <code>x18</code>을 플랫폼 예약으로 두어 iOS 앱과 라이브러리 코드가 <code>x18</code>을 건드리지 않습니다. 그리고 <code>ikernel</code>이 게스트 진입 때 <code>x18</code>에 스레드 포인터를 넣어 두고, 플랫폼 호출 2번이 오면 갱신합니다. 그 플랫폼 호출의 처리 코드는 첫 번째 항목의 <code>trap.cpp</code> 인용에서 보았습니다. 같은 이유로 Android 쪽에서 <code>x18</code>을 쓰는 shadow call stack과 충돌하지 않도록 <code>entry.S</code>가 경계에서 <code>x18</code>을 바꿔 끼웁니다.</p>
+<p><strong>포인터 인증 명령어 다시 쓰기.</strong> 키를 끄면 하드웨어가 서명과 확인 명령어를 사실상 아무 일도 하지 않게 처리합니다. 그런데도 캐시의 명령어를 일반 명령어로 바꾸는 이유는 주석에 있습니다. 포인터 인증이 <strong>없는</strong> CPU에서는 이 명령어들이 트랩을 일으키고, 캐시에는 그런 명령어가 약 3,400만 개 있으며 대부분의 함수 반환에 하나씩 들어 있기 때문입니다. 트랩마다 소프트웨어로 처리하면 너무 느리므로, 모든 호스트에서 미리 일반 명령어로 바꿉니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L144-L153"><code>tools/fwprep/cache.go</code> 144–153행</a></p>
+<pre class="go" tabindex="0"><code>// With the address keys off (ikernel turns them off on a host that has them) an
+// authenticated branch is the plain branch, a PAC/AUT leaves its register alone and LDRAA
+// is a load from the unsigned address. A host without PAuth traps on each of them (ikernel
+// then does it in software: kernel/isa_compat.cpp), and the cache has some 34 million of
+// them, one in most functions' return: so they become their plain forms here, on every
+// host. XPACD becomes a NOP too: the data pointers it strips were never signed (a canonical
+// user address has nothing where the signature would be), and dyld4 strips one in each
+// step of its loader lists (AuthenticatedValue). PACGA (a keyed hash: there is no plain
+// form), XPACI, LDRAA whose offset no LDR takes and FJCVTZS are left; so is code outside
+// the cache (dyld itself, the programs).</code></pre>
+<p>가장 단순한 예는 반환 명령어입니다. 서명을 확인하고 반환하는 <code>retaa</code>, <code>retab</code>는 그냥 <code>ret</code>가 됩니다. 나머지 인증 분기, 서명·확인 명령어, <code>ldraa</code> 같은 인증 적재 명령어의 변환은 <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L198-L225"><code>plainPauth</code> 함수 전체(198–225행)</a>에 있습니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L200-L201"><code>tools/fwprep/cache.go</code> 200–201행</a></p>
+<pre class="go" tabindex="0"><code>	case w == insnRetaa || w == insnRetab:
+		return insnRet</code></pre>
+<p>예외가 하나 있습니다. 암호 라이브러리 corecrypto는 시작할 때 FIPS 자체 검사로 자기 코드 영역의 해시를 계산하므로, 한 바이트라도 바뀌면 검사에 실패하고 <code>launchd</code>가 부팅을 멈춥니다. 그래서 이 라이브러리의 코드는 다시 쓰지 않습니다. 그 안의 포인터 인증 명령어는 실행 시점에 키가 꺼진 하드웨어가 처리하거나, 포인터 인증이 없는 CPU에서는 트랩 후 소프트웨어가 처리합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L227-L229"><code>tools/fwprep/cache.go</code> 227–229행</a></p>
+<pre class="go" tabindex="0"><code>// Images whose code checks itself: corecrypto's FIPS self-test at start-up hashes its own
+// __TEXT and fails on any change to it (launchd then stops the boot).
+var codeKeep = map[string]bool{"/usr/lib/system/libcorecrypto.dylib": true}</code></pre>
+<p><strong>실행 시점에 키 끄기.</strong> 실제로 키를 끄는 코드는 <code>ikernel</code>이 게스트 스레드를 준비할 때 실행됩니다. <code>prctl</code>의 60번 옵션이 <code>PR_PAC_SET_ENABLED_KEYS</code>이고, <code>0xf</code>는 주소용 키 네 개(IA, IB, DA, DB)를 고르는 마스크이며, 뒤의 <code>0</code>은 그 키들을 모두 끄라는 뜻입니다. 이 호출이 실패해도 CPU에 포인터 인증 자체가 없다면 끌 키가 없으므로 계속 진행합니다. 포인터 인증이 있는데 끌 수 없으면, 즉 커널이 5.13보다 오래되었으면 오류로 멈춥니다. README가 "Linux 5.13 or later (5.10 where the processor has no pointer authentication)"라고 조건을 둘로 나눈 이유가 이것입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/signals.cpp#L311-L317"><code>kernel/signals.cpp</code> 311–317행</a></p>
+<pre class="cpp" tabindex="0"><code>  // Apple's code signs pointers; with the address keys off every PAC* leaves the
+  // pointer as it is and every AUT* passes, as the preprocessed cache expects.
+  // A processor without PAuth has no keys (its PAC instructions trap: isa_compat.cpp); one
+  // with them cannot run the cache with its keys on, which needs Linux 5.13 to turn off.
+  if (prctl(60 /* PR_PAC_SET_ENABLED_KEYS */, 0xf, 0, 0, 0) != 0 &amp;&amp; (getauxval(AT_HWCAP) &amp; HWCAP_PACA))
+    fatal("the processor has pointer authentication, and its keys cannot be turned off "
+          "(PR_PAC_SET_ENABLED_KEYS needs Linux 5.13 or later)");</code></pre>
+<p>범용 인증 키(APGA)는 마스크에 없으므로, 그 키를 쓰는 <code>PACGA</code> 명령어는 위의 다시 쓰기 대상에서도 빠져 있습니다. 앞의 <code>cache.go</code> 주석에 "PACGA (a keyed hash: there is no plain form)"라고 적혀 있습니다. Linux 커널 문서는 <code>fork</code>와 <code>clone</code>으로 만든 프로세스가 이 키 설정을 물려받는다고 설명하므로(<a href="https://docs.kernel.org/arch/arm64/pointer-authentication.html">Pointer authentication in AArch64 Linux</a>), 두 번째 항목의 <code>fork</code> 기반 프로세스 모델과도 잘 맞습니다. 다만 <code>PR_PAC_SET_ENABLED_KEYS</code>가 Linux 5.13에서 처음 들어왔다는 버전 정보는 iDroid 코드와 README의 설명을 따른 것이며, 이 문서에서 커널 변경 기록으로 따로 확인하지는 않았습니다.</p>
+<p><strong>README에 없는 나머지 패치.</strong> 머리 주석의 마지막 항목 "the code patches below"는 그래픽 관련 패치 두 개입니다. 기본 설정에는 Metal GPU가 없으므로 Core Animation의 창 서버가 GPU 렌더러 대신 CPU 렌더러(<code>sw_renderer</code>)를 쓰도록 분기 명령어 하나를 바꿉니다. 또 없는 가속기를 30초 동안 기다리는 함수가 즉시 <code>NULL</code>을 돌려주게 합니다. 네 번째 항목의 "Core Animation's software renderer"는 이 패치 덕분에 동작합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/cache.go#L53-L65"><code>tools/fwprep/cache.go</code> 53–65행</a></p>
+<pre class="go" tabindex="0"><code>// Code patches, by unslid address (a patch already made is left; expect, where given, is
+// what must be there otherwise). New ones go here; `fwprep cache -patch-only` adds them to
+// a prepared cache.
+var codePatches = []codePatch{
+	// QuartzCore: no Metal device exists, so the window server composites in software.
+	// CA::WindowServer::AccelServer::renderer() becomes a jump to Server::sw_renderer()
+	// (the CPU renderer every server carries); render_update/render_surface take whatever
+	// renderer() returns. (Where the GPU's host runs, ikernel undoes this at load:
+	// kernel/loader.cpp.)
+	{0x184301BB4, []uint32{0xD503237F}, []uint32{branch(0x184301BB4, 0x1846713D8)}},
+	// CAMetalContextCreate() waits 30 s for an IOAcceleratorES service: return NULL at once.
+	{0x1846BA540, nil, []uint32{0xD2800000, 0xD65F03C0}},
+}</code></pre>
+<h4 id="4-하드웨어는-에뮬레이션하지-않고-기술합니다">4. 하드웨어는 에뮬레이션하지 않고 기술합니다</h4>
+<p>README의 넷째 항목의 핵심은 "described, not emulated"라는 대비입니다. QEMU 같은 에뮬레이터는 가상의 칩을 레지스터 수준에서 흉내 내고, 운영체제의 드라이버가 그 가짜 칩을 조작합니다. iDroid에는 커널 드라이버가 실행될 커널이 없으므로 그 방식이 필요 없습니다. 대신 iOS의 <strong>사용자 공간</strong> 프레임워크가 IOKit 레지스트리에서 찾을 서비스와 속성을 미리 <strong>기술</strong>(describe)해 두고, <code>ikernel</code>이 그 서비스의 사용자 클라이언트 요청에 답합니다. 이것은 이 문서의 해석이며, README는 이어지는 문장들로 화면, 터치, 버튼, 스피커를 구체적으로 설명합니다.</p>
+<p><strong>기기 자신의 디바이스 트리로 만든 레지스트리.</strong> <code>fwprep registry</code>는 iPhone 14의 실제 디바이스 트리를 읽어 레지스트리 파일을 만들고, <code>ikernel</code>은 그 파일을 읽어 서비스합니다. 실제 Apple 문서는 I/O 레지스트리를 부팅할 때마다 만들어지는 동적 데이터베이스로 설명하는데, iDroid는 그 결과를 미리 계산해 파일로 저장한다는 점이 다릅니다. 파일 머리 주석에 따르면 이 파일에는 두 가지가 들어 있습니다. 하나는 iBoot가 XNU에 넘기는 형태의 기기 디바이스 트리이며, 빈 자리를 채워 <code>IODeviceTree</code> 관점에 둡니다. 다른 하나는 시스템이 찾는 <code>IOService</code> 관점의 서비스들로, AMFI, IOResources, 전원, 저장 장치, 입력, 디스플레이가 여기에 속합니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/registry.go#L17-L20"><code>tools/fwprep/registry.go</code> 17–20행</a>).</p>
+<p><strong>터치와 버튼은 HID 이벤트 서비스.</strong> 실제 iPhone의 터치 센서는 별도 펌웨어와 보정 데이터가 필요한 복잡한 장치입니다. iDroid는 그 대신 "완성된 터치 이벤트를 보고하는 일반 HID 디지타이저"를 하나 기술합니다. Android에서 받은 터치가 이미 완성된 좌표이기 때문입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/registry.go#L374-L379"><code>tools/fwprep/registry.go</code> 374–379행</a></p>
+<pre class="go" tabindex="0"><code>	// Input. Touch: the panel's sensor as a generic HID digitizer (an IOHIDEventService the
+	// HID event system in backboardd opens through IOHIDEventServicePlugin). On the phone
+	// the sensor is AppleMultitouchSPI, whose frames a user-space plug-in turns into events
+	// with firmware and calibration that are not here; a touch screen that reports
+	// finished digitizer events is what the host's touches amount to. Buttons: the side
+	// and volume buttons, keys of the consumer page.</code></pre>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/registry.go#L395-L396"><code>tools/fwprep/registry.go</code> 395–396행</a></p>
+<pre class="go" tabindex="0"><code>	services = append(services, hid("touchscreen", "Touchscreen", 0x0D, 0x04, vDict{{"DisplayIntegrated", vBool(true)}}))
+	services = append(services, hid("buttons", "Buttons", 0x0C, 0x01, nil))</code></pre>
+<p><code>0x0D, 0x04</code>와 <code>0x0C, 0x01</code>은 USB HID 표준의 사용 페이지(usage page)와 사용 번호(usage)입니다. 각각 Digitizer 페이지의 Touch Screen, Consumer 페이지의 Consumer Control에 해당합니다. 이 대응은 HID 표준의 일반 지식이며, 이 문서에서 HID 사용표 원문을 따로 인용하지는 않았습니다. <code>ikernel</code> 쪽에서는 <code>backboardd</code>의 HID 이벤트 시스템이 이 서비스의 사용자 클라이언트를 열고 이벤트 큐를 매핑합니다. Android에서 온 터치가 그 큐에 들어갑니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/iokit.cpp#L996-L1004"><code>kernel/iokit.cpp</code> 996–1004행</a>).</p>
+<p><strong>없는 하드웨어는 지웁니다.</strong> "기술"에는 <strong>없는 것을 기술하지 않는 것</strong>도 포함됩니다. 디바이스 트리에 Wi-Fi 칩(<code>wlan</code>) 노드가 있으면 <code>launchd</code>가 <code>wifid</code>를 띄우고, 다른 데몬들이 응답하지 않는 <code>wifid</code>를 영원히 기다립니다. 그래서 <code>wlan</code>과 모뎀(<code>baseband</code>) 노드를 지워, 해당 서비스 조회가 즉시 실패하고 iOS가 Wi-Fi 전용 기기처럼 동작하게 합니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/registry.go#L429-L436"><code>tools/fwprep/registry.go</code> 429–436행</a>).</p>
+<p><strong>화면은 프레임버퍼 서비스.</strong> 디바이스 트리의 디스플레이 파이프(<code>disp0</code>) 아래에 프레임버퍼 서비스를 붙입니다. <code>IOMobileFramebuffer.framework</code>가 그 위치에서 화면을 찾기 때문입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/tools/fwprep/registry.go#L437-L444"><code>tools/fwprep/registry.go</code> 437–444행</a></p>
+<pre class="go" tabindex="0"><code>	// Display: the framebuffer service sits on the DeviceTree's display pipe (disp0), where
+	// IOMobileFramebuffer.framework looks for device_type and the panel properties.
+	if disp0 := find(tree, "disp0"); disp0 != nil {
+		disp0.children = append(disp0.children, &amp;regNode{name: "disp0", class: "IOMobileFramebufferShim",
+			chain: append([]string{"IOMobileFramebufferShim", "IOMobileFramebuffer"}, base...), planes: 1, id: id.take(),
+			props: vDict{{"IOClass", vStr("IOMobileFramebufferShim")}, {"IOProviderClass", vStr("AppleARMIODevice")},
+				{"IOUserClientClass", vStr("IOMobileFramebufferUserClient")}, {"IOMFBDisplayExternal", vBool(false)}}})
+	}</code></pre>
+<p>Core Animation의 CPU 렌더러가 그린 화면 버퍼를 <code>backboardd</code>가 프레임버퍼로 넘기면(swap), <code>ikernel</code>은 그 버퍼를 앞 버퍼로 붙잡아 둡니다. 그리고 실제 패널이 받은 버퍼를 계속 읽어 내보내듯, 보낼 것이 있을 때 그 버퍼를 읽어 보냅니다. <code>backboardd</code>는 초당 60번 스왑하지만 대부분 같은 그림이므로 매번 보내지 않습니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/iokit.cpp#L749-L752"><code>kernel/iokit.cpp</code> 749–752행의 설명 주석</a>).</p>
+<p>화면과 터치가 Android 앱과 만나는 곳은 <strong>패널 링크</strong>입니다. 실제 iPhone에서 화면과 터치 센서가 SoC에 배선되어 있는 자리에, iDroid는 루프백 TCP 소켓을 둡니다. 이 소켓에서 호스트 쪽 프로그램이 프레임버퍼의 화면을 받아 가고, 디지타이저가 보고할 터치를 보냅니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/kernel/hostlink.h#L3-L6"><code>kernel/hostlink.h</code> 3–6행의 설명 주석</a>). README의 Development 절에 따르면 주소는 127.0.0.1:27042이고, 프레임버퍼를 가진 프로세스(<code>backboardd</code>)가 서비스합니다. 이 소켓의 Android 쪽 끝은 다섯 번째 항목에서 봅니다.</p>
+<p><strong>스피커는 iOS 안에서 실행되는 iDroid의 드라이버.</strong> 소리는 방향이 반대입니다. iDroid는 하드웨어를 기술하는 대신 <strong>iOS 안에</strong> 자신의 오디오 드라이버를 넣습니다. 이 드라이버는 Apple이 공개한 외부 개발자용 확장 지점인 CoreAudio의 AudioServerPlugIn 인터페이스로 만든 플러그인입니다. README가 "loaded by the phone's audio server as a third party's would be"라고 쓴 것도 그래서입니다. 드라이버는 iOS 오디오 서버가 섞은 소리를 <code>/dev/idroid-audio</code>에 쓰고, <code>ikernel</code>이 그것을 두 번째 소켓(27043)으로 Android 앱에 보냅니다. 볼륨, 경로 선택, 믹싱 같은 그 위의 모든 처리는 펌웨어 자신의 코드입니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/guest/audio/idroid_audio.c#L3-L12"><code>guest/audio/idroid_audio.c</code> 3–12행</a></p>
+<pre class="c" tabindex="0"><code>// The phone's speaker, as the iOS audio server sees it: a CoreAudio server plug-in (the
+// public AudioServerPlugIn interface) that audiomxd's HAL loads from
+// /Library/Audio/Plug-Ins/HAL beside the firmware's own drivers. On a phone the built-in
+// devices come from BuiltinAudioPlugin, over the kernel's IOAudio2 family; here there is no
+// such hardware, and this driver stands for it: one output device, 48 kHz stereo, 16-bit.
+//
+// What the HAL mixes for the device is written, as it comes, to /dev/idroid-audio, which
+// ikernel has in devfs and passes on to the host (kernel/hostlink.h): first what the
+// samples are, then one write per IO cycle. The clock is the host's time; nothing paces
+// the device but that.</code></pre>
+<h4 id="5-android-앱이-곧-전화기입니다">5. Android 앱이 곧 전화기입니다</h4>
+<p>README의 마지막 항목은 Android 앱의 역할을 설명합니다. 앱은 <code>ikernel</code>을 네이티브 라이브러리로 가지고 다니고, 펌웨어를 자기 데이터 디렉터리에 두고, 열릴 때 <code>launchd</code>를 부팅하고, 화면을 보여 주고 소리를 재생합니다. 그리고 모든 iOS 프로세스는 앱 프로세스의 자식으로서 앱의 uid를 가지고 앱의 샌드박스 안에서 실행됩니다.</p>
+<p><strong>"네이티브 라이브러리로 가지고 다닌다"의 정확한 뜻.</strong> 이 표현은 오해하기 쉽습니다. <code>ikernel</code>은 Java 프로세스 안에 <code>System.loadLibrary</code>로 적재되는 공유 라이브러리가 아닙니다. <code>ikernel</code>은 <strong>독립 실행 파일</strong>이며, 이름만 <code>libikernel.so</code>로 붙여 APK의 네이티브 라이브러리 자리에 넣은 것입니다. 앱은 이 파일을 별도의 자식 프로세스로 실행합니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/app/src/dev/idroid/panel/Kernel.java#L15-L20"><code>app/src/dev/idroid/panel/Kernel.java</code> 15–20행</a></p>
+<pre class="java" tabindex="0"><code>/**
+ * iOS on this device: ikernel (the native library libikernel.so of this package, an
+ * executable) running the firmware in the app's data directory, launchd first. Its
+ * processes are children of the app's process and share its identity and sandbox. So is
+ * the GPU's host (Gpu), started before them where the device has a GPU for it.
+ */</code></pre>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/app/src/dev/idroid/panel/Kernel.java#L46-L61"><code>app/src/dev/idroid/panel/Kernel.java</code> 46–61행</a></p>
+<pre class="java" tabindex="0"><code>        String ikernel = c.getApplicationInfo().nativeLibraryDir + "/libikernel.so";
+        java.util.List&lt;String&gt; cmd = new java.util.ArrayList&lt;&gt;();
+        cmd.add(ikernel);
+        cmd.add("--root");
+        cmd.add(new File(home, "root").getPath());
+        GuestFiles.install(c, new File(home, "root"));  // the speaker's driver, the app installer, an 8-bit framebuffer
+        cmd.addAll(Gpu.start(c, home));  // hardware rendering, where the GPU's host starts
+        cmd.addAll(lines(new File(home, "ikernel.args")));
+        java.util.List&lt;String&gt; program = lines(new File(home, "ikernel.run"));
+        if (program.isEmpty()) cmd.add("/sbin/launchd"); else cmd.addAll(program);
+        try {
+            process = new ProcessBuilder(cmd)
+                    .directory(home)
+                    .redirectErrorStream(true)
+                    .redirectOutput(new File(home, "ikernel.log"))
+                    .start();</code></pre>
+<p>명령줄은 <code>libikernel.so --root &lt;앱 데이터&gt;/root [GPU 옵션] [ikernel.args의 옵션] /sbin/launchd</code> 형태가 됩니다. <code>files/ikernel.run</code>에 다른 프로그램을 적으면 <code>launchd</code> 대신 그 프로그램이 실행되는데, README의 Development 절이 설명하는 기능입니다. 출력은 <code>files/ikernel.log</code>로 가며, README가 iOS 로그를 보는 방법으로 안내하는 <code>adb shell run-as dev.idroid.panel cat files/ikernel.log</code>가 이 파일을 읽습니다.</p>
+<p><strong>화면을 보여 주고 소리를 재생하는 쪽.</strong> README의 "shows the screen and plays the sound"는 네 번째 항목에서 본 두 소켓의 Android 쪽 끝입니다. 패널 링크의 클라이언트는 <code>PanelLink.java</code>입니다. 이 클래스는 127.0.0.1의 27042번 포트에 연결하고, 연결이 끊기면 다시 연결합니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/app/src/dev/idroid/panel/PanelLink.java#L96-L97"><code>PanelLink.java</code> 96–97행</a>). 들어오는 쪽에서는 16바이트 머리 다음에 오는 화면 전원 상태와 RGBA 화면을 읽어 화면 뷰에 넘깁니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/app/src/dev/idroid/panel/PanelLink.java#L112-L120"><code>app/src/dev/idroid/panel/PanelLink.java</code> 112–120행</a></p>
+<pre class="java" tabindex="0"><code>                    if (magic == POWER) {
+                        if (b &gt; 0) listener.onRefreshRate(b);
+                        listener.onPower(a != 0);
+                    } else if (magic == FRAME &amp;&amp; a &gt; 0 &amp;&amp; b &gt; 0 &amp;&amp; a &lt;= 8192 &amp;&amp; b &lt;= 8192) {
+                        int size = a * b * 4;
+                        if (pixels == null || pixels.capacity() != size) pixels = ByteBuffer.allocate(size);
+                        in.readFully(pixels.array(), 0, size);
+                        pixels.rewind();
+                        listener.onFrame(a, b, pixels);</code></pre>
+<p>나가는 쪽에서는 Android의 터치를 손가락 번호, 단계(누름, 이동, 뗌), 좌표로 된 작은 패킷으로 보내고, 볼륨 키 같은 버튼은 HID Consumer 페이지(<code>0x0C</code>)의 사용 번호로 보냅니다. 앞에서 본 레지스트리의 <code>Buttons</code> 서비스가 같은 페이지를 쓰는 것과 맞물립니다. <code>ikernel</code>은 이 패킷을 받아 HID 이벤트 큐에 넣습니다.</p>
+<p><strong>인용 코드</strong> — <a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/app/src/dev/idroid/panel/PanelLink.java#L72-L82"><code>app/src/dev/idroid/panel/PanelLink.java</code> 72–82행</a></p>
+<pre class="java" tabindex="0"><code>    synchronized void touch(long nanos, int finger, int phase, float x, float y) {
+        if (nanos != touchTime) {
+            touchTime = nanos;
+            send(packet(TIME).putLong(nanos).putLong(0));
+        }
+        send(packet(TOUCH).putInt(finger).putInt(phase).putFloat(x).putFloat(y));
+    }
+
+    void key(int usage, boolean down) {
+        send(packet(KEY).putInt(0x0C).putInt(usage).putInt(down ? 1 : 0).putInt(0));
+    }</code></pre>
+<p>소리는 <code>AudioLink.java</code>가 맡습니다. 이 클래스는 패널 포트의 다음 번호(27043)에 연결하고, 먼저 받은 형식 정보(표본 주파수, 채널 수, 16비트)로 Android의 <code>AudioTrack</code>을 만들어 스트리밍 모드로 재생합니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/app/src/dev/idroid/panel/AudioLink.java#L47-L71"><code>AudioLink.java</code> 47–71행</a>).</p>
+<p><strong>왜 이렇게 할까요.</strong> Android 10부터 대상 API 수준이 29 이상인 앱은 자기 홈 디렉터리의 파일을 <code>execve()</code>로 직접 실행할 수 없고, APK에 포함된 바이너리 코드만 적재해야 합니다(<a href="https://developer.android.com/about/versions/10/behavior-changes-10">Behavior changes: apps targeting Android 10</a>의 "Removed execute permission for app home directory"). 네이티브 라이브러리 디렉터리는 설치 시점에 APK에서 풀린 코드이므로, 그곳의 실행 파일은 실행할 수 있습니다. 이 해석은 Android 문서의 설명과 일치하지만, 문서가 <code>nativeLibraryDir</code>을 명시적으로 지목하지는 않으므로 추정입니다. 매니페스트의 <code>android:extractNativeLibs="true"</code>는 이 파일이 APK 안에 압축된 채로 남지 않고 실제 파일로 풀리게 합니다(<a href="https://github.com/tiann/iDroid/blob/b71e97e5ff603d82479b5cf68745f785033b08ea/app/AndroidManifest.xml#L21"><code>app/AndroidManifest.xml</code> 21행</a>). 같은 방식으로 펌웨어 준비 도구가 <code>libfwprep.so</code>라는 이름으로 들어 있습니다.</p>
+<p><strong>루트가 필요 없는 이유와 남는 제약.</strong> 모든 iOS 프로세스는 앱 프로세스의 자식이므로 앱과 같은 Linux uid와 같은 앱 샌드박스를 가집니다. 인용한 <code>Kernel.java</code> 주석은 "identity and sandbox"라고만 적습니다. Android의 앱 샌드박스는 uid 분리와 SELinux 도메인, 앱용 seccomp 필터 등으로 이루어지므로, 자식 프로세스도 이 제약을 함께 받는다고 보는 것이 이 문서의 해석입니다. 여기서 필요한 기능, 즉 seccomp 필터 설치, <code>fork</code>, 공유 메모리, 포인터 인증 키 끄기, 루프백 소켓은 모두 특권 없는 프로세스에 허용됩니다. 그래서 루트가 필요 없습니다. 대신 Android가 앱에 거는 제약도 그대로 받습니다. 첫 번째 메모 검토에서 다룬 자식 프로세스 32개 제한이 그 예이고, 두 번째 항목에서 본 <code>set_robust_list</code> 거부도 Android 앱용 seccomp 필터에서 온 제약입니다. 앱이 백그라운드에 있어도 iOS는 계속 실행되지만, 앱을 강제 종료하면 iOS도 함께 끝나는 것도 같은 구조 때문입니다(README의 Getting started 절).</p>
+<h2 id="정리">정리</h2>
+<p>iDroid의 "How it works"는 다섯 줄이지만, 각 줄은 서로 다른 층의 문제를 하나씩 풀고 있습니다.</p>
+<ol type="1">
+<li><strong>커널 대신 <code>ikernel</code></strong>: iOS 코드의 <code>svc #0x80</code>을 명령어 주소 기준 seccomp 필터, 또는 그보다 훨씬 빠른 다시 쓴 트램펄린으로 붙잡습니다. 그다음 XNU와 같은 규칙으로 BSD 호출, Mach 트랩, Mach 메시지와 커널 객체 MIG 요청, kevent, workqueue, IOKit에 답합니다.</li>
+<li><strong>프로세스 모델</strong>: iOS 프로세스 하나가 Linux 프로세스 하나이며, <code>fork</code>로 <code>ikernel</code> 코드와 필터를 물려받습니다. 전역 커널 상태는 같은 주소에 매핑된 공유 메모리 아레나에 둡니다.</li>
+<li><strong>ABI 차이 메우기</strong>: 공유 캐시를 한 번 준비하면서 슬라이드 0 리베이스, <code>tpidrro_el0</code> 읽기를 <code>x18</code>로 바꾸기, 포인터 인증 명령어를 일반 명령어로 바꾸기를 해 둡니다. 실행할 때는 포인터 인증 키를 끕니다.</li>
+<li><strong>하드웨어</strong>: 가짜 칩을 흉내 내지 않고, 사용자 공간 프레임워크가 찾는 IOKit 서비스를 기기 자신의 디바이스 트리로 기술합니다. 화면과 터치는 패널 링크로, 소리는 iOS 안의 오디오 플러그인과 오디오 링크로 Android 앱과 이어집니다.</li>
+<li><strong>앱이 곧 기기</strong>: <code>ikernel</code>은 APK의 네이티브 라이브러리 자리에 들어 있는 실행 파일이며, 앱의 자식 프로세스로서 앱의 권한 안에서만 동작합니다.</li>
+</ol>
+<p>첫 문단에 붙인 요약 메모는 이 그림과 잘 맞습니다. 보충할 점은 네 가지입니다. 실행되는 것은 사용자 공간뿐이고, 펌웨어는 앱이 Apple 서버에서 내려받습니다. "실제 코드"는 공유 캐시를 미리 조금 다시 쓴 코드입니다. 루트는 필요 없지만 자식 프로세스 제한을 푸는 설정 변경과 넉넉한 메모리, 저장 공간이 필요합니다.</p>
+<h2 id="참고-자료">참고 자료</h2>
+<p>iDroid 프로젝트(모든 코드 링크는 저장하신 README와 같은 커밋에 고정되어 있습니다)</p>
+
+<p class="reference">the iDroid authors, <span>iDroid 저장소 (커밋 b71e97e, 2026-12-10, 저장하신 README 판)</span>, GPL-3.0-or-later. (<a aria-label="iDroid 저장소 (커밋 b71e97e, 2026-12-10, 저장하신 README 판)" href="https://github.com/tiann/iDroid/tree/b71e97e5ff603d82479b5cf68745f785033b08ea">링크</a>)</p>
+<p class="reference">the iDroid authors, <span>iDroid 저장소 현재 판</span>. (<a aria-label="iDroid 저장소 현재 판" href="https://github.com/tiann/iDroid">링크</a>)</p>
+<p class="reference">the iDroid authors, <span>docs/architecture.md (현재 판의 설계 문서, 커밋 c572ec2, 2026-12-16)</span>. (<a aria-label="docs/architecture.md (현재 판의 설계 문서, 커밋 c572ec2, 2026-12-16)" href="https://github.com/tiann/iDroid/blob/c572ec255714b03ca17653e5143e8c950a667995/docs/architecture.md">링크</a>)</p>
+<p class="reference">weishu, <span>커밋 96dacf9 "kernel: add userspace fast-svc trampoline bypassing seccomp/SIGSYS" (2026-12-09)</span>. (<a aria-label='커밋 96dacf9 "kernel: add userspace fast-svc trampoline bypassing seccomp/SIGSYS" (2026-12-09)' href="https://github.com/tiann/iDroid/commit/96dacf958dde6dccd618417f78827822f843d769">링크</a>)</p>
+
+<p>Apple 오픈 소스(Apple Public Source License 2.0)</p>
+
+<p class="reference">Apple, <span>XNU <code>osfmk/arm64/sleh.c</code>, <code>handle_svc</code> (태그 xnu-12377.1.9)</span>. (<a aria-label="XNU osfmk/arm64/sleh.c, handle_svc (태그 xnu-12377.1.9)" href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/osfmk/arm64/sleh.c#L2291-L2335">링크</a>)</p>
+<p class="reference">Apple, <span>XNU <code>bsd/dev/arm/systemcalls.c</code>, 반환값과 carry 비트 처리 (태그 xnu-12377.1.9)</span>. (<a aria-label="XNU bsd/dev/arm/systemcalls.c, 반환값과 carry 비트 처리 (태그 xnu-12377.1.9)" href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/bsd/dev/arm/systemcalls.c#L495-L520">링크</a>)</p>
+<p class="reference">Apple, <span>XNU <code>osfmk/arm/machdep_call.c</code>, <code>TPIDRRO_EL0</code> 스레드 포인터 (태그 xnu-12377.1.9)</span>. (<a aria-label="XNU osfmk/arm/machdep_call.c, TPIDRRO_EL0 스레드 포인터 (태그 xnu-12377.1.9)" href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/osfmk/arm/machdep_call.c#L48-L75">링크</a>)</p>
+<p class="reference">Apple, <span>XNU <code>EXTERNAL_HEADERS/mach-o/loader.h</code>, Mach-O 파일 종류 정의 (태그 xnu-12377.1.9)</span>. (<a aria-label="XNU EXTERNAL_HEADERS/mach-o/loader.h, Mach-O 파일 종류 정의 (태그 xnu-12377.1.9)" href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/EXTERNAL_HEADERS/mach-o/loader.h">링크</a>)</p>
+<p class="reference">Apple, <span>dyld <code>include/mach-o/dyld_cache_format.h</code>, slide info v5 (태그 dyld-1378)</span>. (<a aria-label="dyld include/mach-o/dyld_cache_format.h, slide info v5 (태그 dyld-1378)" href="https://github.com/apple-oss-distributions/dyld/blob/dyld-1378/include/mach-o/dyld_cache_format.h#L506-L549">링크</a>)</p>
+
+<p>Apple 문서</p>
+
+<p class="reference">Apple, <span>Kernel Architecture Overview, Kernel Programming Guide (2013-08-08 갱신)</span>. (<a aria-label="Kernel Architecture Overview, Kernel Programming Guide (2013-08-08 갱신)" href="https://developer.apple.com/library/archive/documentation/Darwin/Conceptual/KernelProgramming/Architecture/Architecture.html">링크</a>)</p>
+<p class="reference">Apple, <span>Mach Overview, Kernel Programming Guide (2013-08-08 갱신)</span>. (<a aria-label="Mach Overview, Kernel Programming Guide (2013-08-08 갱신)" href="https://developer.apple.com/library/archive/documentation/Darwin/Conceptual/KernelProgramming/Mach/Mach.html">링크</a>)</p>
+<p class="reference">Apple, <span>The I/O Registry, IOKit Fundamentals (2014-04-09 갱신)</span>. (<a aria-label="The I/O Registry, IOKit Fundamentals (2014-04-09 갱신)" href="https://developer.apple.com/library/archive/documentation/DeviceDrivers/Conceptual/IOKitFundamentals/TheRegistry/TheRegistry.html">링크</a>)</p>
+<p class="reference">Apple, <span>Writing ARM64 code for Apple platforms (날짜 미표기)</span>. (<a aria-label="Writing ARM64 code for Apple platforms (날짜 미표기)" href="https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms">링크</a>)</p>
+<p class="reference">Apple, <span>Preparing your app to work with pointer authentication (날짜 미표기)</span>. (<a aria-label="Preparing your app to work with pointer authentication (날짜 미표기)" href="https://developer.apple.com/documentation/security/preparing-your-app-to-work-with-pointer-authentication">링크</a>)</p>
+
+<p>Linux, Android, 도구 체인</p>
+
+<p class="reference">The Linux kernel documentation, <span>Seccomp BPF (SECure COMPuting with filters)</span>. (<a aria-label="Seccomp BPF (SECure COMPuting with filters)" href="https://docs.kernel.org/userspace-api/seccomp_filter.html">링크</a>)</p>
+<p class="reference">Linux kernel, <span><code>include/uapi/linux/seccomp.h</code> (v6.12)</span>. (<a aria-label="include/uapi/linux/seccomp.h (v6.12)" href="https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/seccomp.h">링크</a>)</p>
+<p class="reference">Linux kernel, <span><code>arch/arm64/kernel/syscall.c</code> (v6.12)</span>. (<a aria-label="arch/arm64/kernel/syscall.c (v6.12)" href="https://github.com/torvalds/linux/blob/v6.12/arch/arm64/kernel/syscall.c#L149-L151">링크</a>)</p>
+<p class="reference">Linux kernel, <span><code>arch/arm64/kernel/process.c</code> (v6.12)</span>. (<a aria-label="arch/arm64/kernel/process.c (v6.12)" href="https://github.com/torvalds/linux/blob/v6.12/arch/arm64/kernel/process.c#L439-L451">링크</a>)</p>
+<p class="reference">The Linux kernel documentation, <span>Pointer authentication in AArch64 Linux</span>. (<a aria-label="Pointer authentication in AArch64 Linux" href="https://docs.kernel.org/arch/arm64/pointer-authentication.html">링크</a>)</p>
+<p class="reference">Linux man-pages project, <span>syscall(2)</span>. (<a aria-label="syscall(2)" href="https://man7.org/linux/man-pages/man2/syscall.2.html">링크</a>)</p>
+<p class="reference">Paul Lawrence, <span>Seccomp filter in Android O, Android Developers Blog (2017-07-20)</span>. (<a aria-label="Seccomp filter in Android O, Android Developers Blog (2017-07-20)" href="https://android-developers.googleblog.com/2017/07/seccomp-filter-in-android-o.html">링크</a>)</p>
+<p class="reference">Android Developers, <span>Behavior changes: apps targeting Android 10</span>. (<a aria-label="Behavior changes: apps targeting Android 10" href="https://developer.android.com/about/versions/10/behavior-changes-10">링크</a>)</p>
+<p class="reference">LLVM Project, <span>ShadowCallStack, Clang documentation</span>. (<a aria-label="ShadowCallStack, Clang documentation" href="https://clang.llvm.org/docs/ShadowCallStack.html">링크</a>)</p>
+<p class="reference">Konstantin Bogomolov, <span>Releasing Systrap - A high-performance gVisor platform, gVisor blog (2023-04-28)</span>. (<a aria-label="Releasing Systrap - A high-performance gVisor platform, gVisor blog (2023-04-28)" href="https://gvisor.dev/blog/2023/04/28/systrap-release/">링크</a>)</p>
+</section>
+</article>
+</main>
+</body>
+</html>
