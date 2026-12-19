@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16T12:44:24Z",
+  "updated_at": "2026-12-19T00:21:53Z",
   "articles": {
     "1815258460": {
       "slug": "effectful-storage-abstraction-explained",
@@ -722,6 +722,34 @@
         "writer_model": "global.anthropic.claude-opus-5-5",
         "reviewer_model": "claude-sonnet-5-5",
         "generation_model": "global.anthropic.claude-opus-5-5"
+      },
+      "delivery_owner": "scheduler",
+      "kindle_delivery_owner": "user_managed",
+      "deleted_superseded_bookmark_ids": []
+    },
+    "2065516695": {
+      "slug": "github-tiann-idroid-open-an-app-you-re-2065516695",
+      "title": "GitHub - tiann/iDroid: Open an app. You're in iOS. — iDroid 해설: Android 앱 안에서 iOS 사용자 공간을 부팅하는 원리",
+      "source_title": "GitHub - tiann/iDroid: Open an app. You're in iOS.",
+      "article_title": "iDroid 해설: Android 앱 안에서 iOS 사용자 공간을 부팅하는 원리",
+      "source_bookmark_id": "2065516695",
+      "cypher_source_bookmark_id": "2065516695",
+      "source_url": "https://github.com/tiann/iDroid",
+      "article_format": 2,
+      "source_sha256": "91904501843d66d7e72f192c6102e1338f58a5ef6c25105c4cdc73774ccc2ca2",
+      "html_sha256": "87fd472eff8908497b120d05caa13496cea7012bffaebbdc9da944f29d869112",
+      "canonical_url": "https://beila.github.io/my-collection/annotated-explanations/github-tiann-idroid-open-an-app-you-re-2065516695/",
+      "instapaper_url": "https://beila.github.io/my-collection/annotated-explanations/github-tiann-idroid-open-an-app-you-re-2065516695/index.html",
+      "instapaper_bookmark_id": "2066752580",
+      "instapaper_api_verification": {
+        "status": "passed",
+        "verified_at": "2026-12-19T00:21:53Z"
+      },
+      "generation_workflow": {
+        "research_model": "claude-opus-5-5",
+        "writer_model": "claude-opus-5-5",
+        "reviewer_model": "claude-sonnet-5-5",
+        "generation_model": "claude-opus-5-5"
       },
       "delivery_owner": "scheduler",
       "kindle_delivery_owner": "user_managed",
