@@ -58,7 +58,8 @@
  --outstanding:repeating-linear-gradient(90deg,var(--command) 0 1px,transparent 1px 4px);
  --running:color-mix(in srgb,var(--command) 87%,white);--continued:color-mix(in srgb,var(--command) 72%,black);
  --deferred:color-mix(in srgb,var(--command) 82%,#aaa);--skipped:color-mix(in srgb,var(--command) 78%,#666);
- --unknown:color-mix(in srgb,var(--command) 76%,#444)
+ --unknown:color-mix(in srgb,var(--command) 76%,#444);
+ --unfinished:var(--outstanding);--broker:var(--outstanding)
 }
 #profile-legend{display:grid;gap:6px;margin:0 0 12px}
 #profile-legend .key{width:15px;height:5px;border-radius:1px;vertical-align:middle}
@@ -86,12 +87,17 @@
 .profile-name{display:block;padding:5px 0;font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .profile-body{position:relative;isolation:isolate}
 .profile-markers{position:absolute;pointer-events:none;inset:0 4px 0 calc(var(--label-width) + var(--gap) + 4px);z-index:1}
-.profile-markers i{position:absolute;top:0;bottom:0;opacity:.7}
+.profile-markers i{position:absolute;top:0;bottom:0;opacity:.7;pointer-events:auto}
 .profile-markers i:not(.queue-poll)::before{content:"";position:absolute;top:0;left:-4px;border:3px solid transparent;border-top:4px solid var(--marker)}
 .profile-body:has(.profile-markers){padding-top:7px;min-height:24px}
 .profile-executors{height:18px;position:relative;margin-inline:4px}.profile-executors i{position:absolute;top:7px;height:5px;min-width:2px;background:#454342}
 .profile-row svg{position:relative;z-index:2}
-#profile-trigger-times ul{list-style:none;padding:0;font-variant-numeric:tabular-nums}
+#profile-observations ol{list-style:none;padding:0;margin:8px 0;font-size:13px;max-height:min(30rem,65vh);overflow-y:auto;scrollbar-gutter:stable}
+#profile-observations li{display:grid;grid-template-columns:24ch minmax(0,1fr);gap:4px 12px;border-bottom:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+#profile-observations time{color:var(--muted);font-variant-numeric:tabular-nums}
+#profile-event-pages{display:flex;align-items:center;gap:8px}
+#profile-event-pages[hidden]{display:none}
+@media(max-width:540px){#profile-observations li{grid-template-columns:1fr}}
 .profile-scale,.profile-plot{margin-inline:4px}
 .profile-scale{position:relative;height:34px;font-size:10px;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
 .profile-scale time{position:absolute;text-align:center;transform:translateX(-50%);white-space:nowrap}
@@ -137,7 +143,7 @@
  <section class="panel wide" id="agent-access"><div class="panel-head"><h2>Agent CLI calls by feature</h2><select id="access-agents-agent" aria-label="Agent CLI"><option value="">All agents</option><option value="codex">Codex</option><option value="claude">Claude</option><option value="kiro-cli">Kiro CLI</option></select></div><p class="caption" id="access-agents-caption"></p><div class="facts" id="agents-facts"></div><div id="access-agents-chart" class="chart"></div><div id="access-agents-legend" class="legend"></div><div id="access-agents-readout" class="readout" aria-live="polite"></div><details><summary>Agent call values</summary><div id="access-agents-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="facebook-profile-timeline">
   <div class="panel-head"><h2>Facebook profile timeline</h2><label>Purpose <select id="profile-purpose"><option value="">All purposes</option></select></label></div>
-  <p class="caption"><span id="profile-poll-status"></span> A triangle marks a trigger. Pickup is when Taygeta starts processing a request. Each request is dashed from queue entry to pickup and solid from pickup to Electra’s receipt. A dotted line indicates an unknown pickup time. A raspberry × marks failure. Other outcomes use a circle. Smaller marks on list rows show scroll results. Hover for UTC times or drag to zoom.</p>
+  <p class="caption"><span id="profile-poll-status"></span> A thin vertical line marks a queue check and a triangle marks a trigger. A dashed line shows time in the queue. A filled square marks a request file download. A solid bar shows recorded browser execution. A dotted line shows a wait. A circle marks a finish and a raspberry × marks failure. Small marks on list rows show scroll results. A hollow diamond marks Electra’s receipt and a hollow square marks a broker wait decision. Hover for UTC times or drag to zoom.</p>
   <div id="profile-navigation" role="group" aria-label="Timeline navigation" hidden>
    <button type="button" id="profile-last-24h" aria-pressed="false">Last 24 hours</button><button type="button" id="profile-last-4h" aria-pressed="false">Last 4 hours</button>
    <button type="button" id="profile-zoom-in" title="Show the latest half of the current view">Zoom in</button><button type="button" id="profile-zoom-out">Zoom out</button>
@@ -147,7 +153,11 @@
   <div id="profile-legend" class="legend" aria-label="Command colours and statuses"></div><div id="profile-trigger-legend" class="legend" aria-label="Queue checks and trigger markers"></div>
   <div id="profile-chart"></div>
   <p class="readout" id="profile-coverage"></p>
-  <details id="profile-trigger-times" hidden><summary>Queue checks and triggers (UTC)</summary><ul></ul></details>
+  <details id="profile-observations" open><summary>Recorded observations (UTC)</summary>
+   <p class="caption" id="profile-event-count" aria-live="polite"></p>
+   <ol id="profile-event-list" tabindex="0" aria-label="Facebook observations, oldest first"></ol>
+   <div id="profile-event-pages" role="group" aria-label="Observation pages" hidden><button type="button" id="profile-event-first">First</button><button type="button" id="profile-event-prev">Previous</button><button type="button" id="profile-event-next">Next</button><button type="button" id="profile-event-last">Last</button></div>
+  </details>
  </section>
  <section class="panel wide" id="instapaper-usage">
   <h2>Folder cloud</h2><p class="caption">Circle area shows folder size. Select a folder to see its bookmark count and history.</p>
@@ -753,7 +763,7 @@ function renderKindle(){
   (d.status==="sent"?sentDay(d):d.day)+" #"+(d.sequence||1),d.status,d.reason,optional(d,"articles"),optional(d,"candidates"),optional(d,"skipped"),optional(d,"bytes",n=>(n/1048576).toFixed(2)),optional(d,"images"),optional(d,"words"),optional(d,"headings"),optional(d,"repeated"),optional(d,"build_seconds",n=>n.toFixed(1))
  ]),["UTC date","Status","Trigger","Articles","Candidates","Skipped","MiB","Images","Words","Headings","Repeated","Build seconds"]):'<p class="caption">No digest records in this period.</p>';
 }
-const profileStages = {queued:"Awaiting pickup",outstanding:"Pickup unknown · queue entry to recorded result",running:"Picked up · awaiting result",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
+const profileStages = {queued:"Queued",outstanding:"Browser start unknown",unfinished:"Browser finish unknown",running:"Awaiting browser finish",broker:"Broker wait",succeeded:"Succeeded",failed:"Failed",continued:"Continued",deferred:"Deferred",skipped:"Skipped",unknown:"Outcome unknown"};
 const profileCommandColours = new Map([
  ["List posts","#20887c"],["List posts · Cypher","#120e4e"],["Scroll","#1e4329"],
  ["Fetch post","#9c780d"],["Fetch post · Cypher","#893410"],["Fetch post · history","#6d168d"],
@@ -764,29 +774,53 @@ const profileMarkerLabels = {"queue-poll":"Executor checked queue",...profileTri
 
 function profileCommandColour(purpose){return profileCommandColours.get(purpose)??"#58636a";}
 
-function requestPhases(request,snapshot){
- const {queued,started,finished,received}=request, phases=[];
- const hasReceipt=Number.isFinite(received);
- const resultAt=hasReceipt?received:finished;
+function profileResultStage(result){
+ if(result==="ready"||result==="ok")return "succeeded";
+ if(result==="continue")return "continued";
+ if(["succeeded","continued","deferred","skipped"].includes(result))return result;
+ if(/fail|error|exception|timeout|timed[-_ ]out|reject|denied|abort/i.test(result||""))return "failed";
+ return "unknown";
+}
+
+function legacyResultOnly(request){
+ return request.purpose!=="Scroll"&&!request.broker_wait&&Number.isFinite(request.finished)&&
+  ![request.started,request.downloaded,request.received].some(Number.isFinite);
+}
+
+function requestPhases(request,snapshot,captureOutcome=request.result,resultOnly=false){
+ const {queued,downloaded,started,finished,received}=request, phases=[];
+ const point=(at,stage,marker)=>{if(Number.isFinite(at))phases.push({from:at,to:at,stage,marker});};
+ const result=profileResultStage(captureOutcome);
+ if(request.purpose==="Scroll"){
+  point(finished,result,"finished");
+  return phases;
+ }
+ point(downloaded,"downloaded","downloaded");
+ if(request.broker_wait){
+  const at=Number.isFinite(request.broker_wait)?request.broker_wait:received??finished;
+  if(Number.isFinite(queued))phases.push({from:queued,to:Math.max(queued,at??queued),stage:"broker"});
+  point(at,"broker","broker");
+  return phases;
+ }
+ const hasStart=Number.isFinite(started),hasFinish=Number.isFinite(finished);
+ const resultAt=hasFinish?finished:received;
  const open=request.open===true&&!Number.isFinite(resultAt)&&Number.isFinite(snapshot);
- const result=Object.hasOwn(profileStages,request.result)?request.result:"unknown";
- if(request.purpose==="Scroll")return Number.isFinite(finished)?[{from:finished,to:finished,stage:result,hasResult:true}]:[];
- const hasStart=Number.isFinite(started);
- const hasInterval=hasStart&&Number.isFinite(resultAt)&&started<=resultAt;
  if(Number.isFinite(queued)){
-  if(!hasStart&&Number.isFinite(resultAt)&&resultAt>queued){
-   phases.push({from:queued,to:resultAt,stage:"outstanding"});
-  }else{
-   const end=hasStart?started:open?snapshot:queued;
-   const ordered=end>=queued&&(!hasReceipt||end<=received);
-   phases.push({from:queued,to:ordered?end:queued,stage:"queued"});
+  const end=hasStart?started:Number.isFinite(resultAt)?resultAt:open?snapshot:queued;
+  const ordered=end>=queued&&(!Number.isFinite(received)||end<=received);
+  phases.push({from:queued,to:ordered?end:queued,stage:!hasStart&&Number.isFinite(resultAt)&&end>=queued?"outstanding":"queued"});
+ }
+ if(hasStart&&hasFinish&&started<=finished){
+  phases.push({from:started,to:finished,stage:result,marker:"finished"});
+ }else{
+  if(hasStart){
+   const end=open?snapshot:received;
+   if(Number.isFinite(end)&&end>started)phases.push({from:started,to:end,stage:open?"running":"unfinished"});
+   point(started,"unfinished","started");
   }
+  point(finished,result,resultOnly?"reported":"finished");
  }
- if(hasStart){
-  const end=hasInterval?resultAt:open?snapshot:started;
-  phases.push({from:started,to:Math.max(started,end),stage:hasInterval?result:open?"running":"unknown",hasResult:hasInterval});
- }
- if(Number.isFinite(resultAt)&&!hasInterval)phases.push({from:resultAt,to:resultAt,stage:result,hasResult:true});
+ point(received,"received","received");
  return phases;
 }
 
@@ -795,13 +829,36 @@ function comparePurposes(a,b){
  return rank(a)-rank(b)||a.localeCompare(b);
 }
 
+const legacyScanIndex=new WeakMap();
 function profileTrackPurpose(request,requests){
  if(request.purpose!=="Scroll")return request.purpose;
  if(request.list_purpose)return request.list_purpose;
- // Older snapshots lack the scan type. Use the execution times when they identify one type.
- const candidates=new Set(requests.filter(r=>r.purpose.startsWith("List posts")&&Number.isFinite(r.started)&&r.started<=request.started&&
-  (r.finished>=request.finished||r.open===true)).map(r=>r.purpose));
- return candidates.size===1?[...candidates][0]:"List posts (type unknown)";
+ // Earlier snapshots omit the scan type. Match a scroll only if one type contains its interval.
+ if(!legacyScanIndex.has(requests)){
+  const scans=new Map();
+  for(const r of requests){
+   if(!r.purpose.startsWith("List posts")||r.broker_wait||!Number.isFinite(r.started))continue;
+   const end=Number.isFinite(r.finished)?r.finished:r.open?Infinity:-Infinity;
+   if(!scans.has(r.purpose))scans.set(r.purpose,[]);
+   scans.get(r.purpose).push({start:r.started,end});
+  }
+  for(const intervals of scans.values()){
+   intervals.sort((a,b)=>a.start-b.start);
+   for(let i=1;i<intervals.length;i++)intervals[i].end=Math.max(intervals[i].end,intervals[i-1].end);
+  }
+  legacyScanIndex.set(requests,scans);
+ }
+ const candidates=[];
+ for(const [purpose,intervals] of legacyScanIndex.get(requests)){
+  let low=0,high=intervals.length;
+  while(low<high){
+   const mid=Math.floor((low+high)/2);
+   if(intervals[mid].start<=request.started)low=mid+1;
+   else high=mid;
+  }
+  if(low&&intervals[low-1].end>=request.finished)candidates.push(purpose);
+ }
+ return candidates.length===1?candidates[0]:"List posts (type unknown)";
 }
 
 function clampProfileZoom(bounds,zoom){
@@ -813,11 +870,91 @@ function clampProfileZoom(bounds,zoom){
  return {from:zoom.from,to:zoom.from+span};
 }
 
-function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[],zoom=null,hours=0,fitPurpose=purpose,queuePolls=[]){
+const profileEventLabels={
+ ...profileMarkerLabels,"executor-started":"Executor started","executor-finished":"Executor finished",
+ queued:"Request queued","request-downloaded":"Request file downloaded",dequeue:"Browser started",
+ "capture-finished":"Browser finished",scroll:"Scroll finished",job:"Electra decision or receipt",
+ "result-received":"Result received by Electra","broker-wait":"Broker wait",
+ "reported-result":"Recorded result (browser times unknown)",
+ scan:"Profile scan",delivery:"Delivery",discovery:"Discovery",other:"Other observation"
+};
+const profileEventCache=new WeakMap();
+
+function profileObservations(recorded,profiles,triggers,runs,polls){
+ if(Array.isArray(recorded)){
+  if(!profileEventCache.has(recorded)){
+   const ordered=recorded.filter(e=>Number.isFinite(e?.at)).sort((a,b)=>a.at-b.at);
+   profileEventCache.set(recorded,ordered);
+  }
+  return profileEventCache.get(recorded);
+ }
+ const events=[...triggers];
+ const add=(at,kind,fields)=>{if(Number.isFinite(at))events.push({at,kind,...fields});};
+ for(const at of polls)add(at,"queue-poll");
+ for(const run of runs){
+  const fields={executor_id:run.executor_id};
+  add(run.started,"executor-started",fields);
+  add(run.finished,"executor-finished",{...fields,outcome:run.outcome});
+ }
+ for(const {name,requests} of profiles){
+  for(const request of requests){
+   const {purpose,executor_id,result,queued,downloaded,started,finished,received}=request;
+   const fields={purpose,profile:name,executor_id,list_purpose:request.list_purpose};
+   if(purpose==="Scroll"){
+    add(finished,"scroll",{...fields,list_purpose:profileTrackPurpose(request,requests),outcome:result,started});
+    continue;
+   }
+   add(queued,"queued",fields);
+   add(downloaded,"request-downloaded",fields);
+   if(request.broker_wait){
+    add(Number.isFinite(request.broker_wait)?request.broker_wait:received??finished,"broker-wait",{...fields,outcome:result});
+   }else{
+    add(started,"dequeue",fields);
+    add(finished,legacyResultOnly(request)?"reported-result":"capture-finished",{...fields,outcome:Number.isFinite(received)?undefined:result});
+    add(received,"result-received",{...fields,outcome:result});
+   }
+  }
+ }
+ return events.filter(e=>Number.isFinite(e.at)).sort((a,b)=>a.at-b.at);
+}
+
+function eventWindow(events,from,to){
+ const boundary=(at,inclusive)=>{
+  let low=0,high=events.length;
+  while(low<high){
+   const mid=Math.floor((low+high)/2);
+   if(events[mid].at<at||(inclusive&&events[mid].at===at))low=mid+1;
+   else high=mid;
+  }
+  return low;
+ };
+ return events.slice(boundary(from,false),boundary(to,true));
+}
+
+function captureKey(at,profile,purpose,executor){
+ return JSON.stringify([Math.round(at*1000),profile,purpose,executor]);
+}
+
+const profileCaptureCache=new WeakMap();
+function profileCaptureOutcomes(observations){
+ if(profileCaptureCache.has(observations))return profileCaptureCache.get(observations);
+ const captures=new Map();
+ for(const event of observations){
+  if(event.kind!=="capture-finished"||!event.outcome)continue;
+  const key=captureKey(event.at,event.profile,event.purpose,event.executor_id);
+  // Coincident outcomes can differ. The public data omits request identifiers.
+  captures.set(key,captures.has(key)&&captures.get(key)!==event.outcome?null:event.outcome);
+ }
+ profileCaptureCache.set(observations,captures);
+ return captures;
+}
+
+function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorRuns=[],zoom=null,hours=0,fitPurpose=purpose,queuePolls=[],observations=[],legacy=false){
  const fitted={from:Infinity,to:-Infinity},matching={from:Infinity,to:-Infinity};
  const include=(span,from,to)=>{
   span.from=Math.min(span.from,Math.max(from,begin));span.to=Math.max(span.to,Math.min(to,end));
  };
+ const captures=profileCaptureOutcomes(observations);
  const groups=[];
  for(const profile of profiles){
   const entries=[];
@@ -826,19 +963,28 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
    const matches=!purpose||request.purpose===purpose||track===purpose;
    const fits=!fitPurpose||request.purpose===fitPurpose||track===fitPurpose;
    if(!matches&&!fits)continue;
-   const phases=requestPhases(request,snapshot).filter(p=>p.to>=begin&&p.from<=end);
+   const split=Number.isFinite(request.received)&&Number.isFinite(request.finished);
+   const captureOutcome=split?captures.get(captureKey(request.finished,profile.name,request.purpose,request.executor_id)):request.result;
+   const phases=requestPhases(request,snapshot,captureOutcome??"unknown",legacy&&legacyResultOnly(request))
+    .filter(p=>p.to>=begin&&p.from<=end);
    if(!phases.length)continue;
    for(const p of phases){
     if(fits)include(fitted,p.from,p.to);
     if(matches)include(matching,p.from,p.to);
    }
-   if(matches)entries.push({request,phases,track});
+   if(matches)entries.push({request,phases,track,captureOutcome});
   }
   if(entries.length)groups.push({profile,entries});
  }
  const triggers=events.filter(({kind,at})=>Object.hasOwn(profileTriggers,kind)&&Number.isFinite(at)&&at>=begin&&at<=end);
  const polls=queuePolls.filter(at=>Number.isFinite(at)&&at>=begin&&at<=end);
  const runs=executorRuns.filter(r=>Number.isFinite(r.started)&&r.started<=end&&(r.finished??r.started)>=begin);
+ const periodEvents=eventWindow(observations,begin,end);
+ const hasPurpose=(e,p)=>e.purpose===p||e.list_purpose===p||(e.kind==="scroll"&&p==="Scroll");
+ for(const e of periodEvents){
+  if(!fitPurpose||hasPurpose(e,fitPurpose))include(fitted,e.at,e.at);
+  if(purpose&&hasPurpose(e,purpose))include(matching,e.at,e.at);
+ }
  if(!fitPurpose){
   for(const {at} of triggers)include(fitted,at,at);
   for(const at of polls)include(fitted,at,at);
@@ -849,17 +995,25 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
  const range=clampProfileZoom(bounds,zoom??recent), view=range??bounds;
  const overlaps=(a,b)=>b>=view.from&&a<=view.to;
  const lanes=[],stagesByPurpose=new Map();
- let finishCount=0,receivedCount=0;
+ let finishCount=0,receivedCount=0,scrollCount=0,downloadCount=0,brokerCount=0,requestCount=0,reportedCount=0;
  for(const group of groups){
   const entries=[],byTrack=new Map();
-  for(const {request,phases,track} of group.entries){
+  for(const {request,phases,track,captureOutcome} of group.entries){
    const visible=phases.filter(p=>overlaps(p.from,p.to));
    if(!visible.length)continue;
-   if(visible.some(p=>p.hasResult&&overlaps(p.to,p.to))){
-    if(Number.isFinite(request.received))receivedCount++;
-    else finishCount++;
+   if(request.purpose!=="Scroll")requestCount++;
+   for(const phase of visible){
+    if(!overlaps(phase.to,phase.to))continue;
+    if(phase.marker==="finished"){
+     if(request.purpose==="Scroll")scrollCount++;
+     else finishCount++;
+    }
+    if(phase.marker==="received")receivedCount++;
+    if(phase.marker==="reported")reportedCount++;
+    if(phase.marker==="downloaded")downloadCount++;
+    if(phase.marker==="broker")brokerCount++;
    }
-   const p=request.purpose,entry={request,phases:visible};
+   const p=request.purpose,entry={request,phases:visible,captureOutcome};
    entries.push(entry);
    if(!byTrack.has(track))byTrack.set(track,[]);
    byTrack.get(track).push(entry);
@@ -870,7 +1024,8 @@ function profileTimeline(profiles,purpose,begin,end,snapshot,events=[],executorR
   if(entries.length)lanes.push({profile:group.profile,entries,tracks});
  }
  const inContext=(from,to)=>overlaps(from,to)&&(!purpose||(to>=matching.from&&from<=matching.to));
- return {lanes,stagesByPurpose,finishCount,receivedCount,...view,bounds,zoom:range,
+ return {lanes,stagesByPurpose,finishCount,receivedCount,scrollCount,downloadCount,brokerCount,requestCount,reportedCount,...view,bounds,zoom:range,
+  observations:eventWindow(periodEvents,view.from,view.to).filter(e=>!purpose||!e.purpose||hasPurpose(e,purpose)),
   polls:polls.filter(at=>overlaps(at,at)),
   triggers:triggers.filter(e=>inContext(e.at,e.at)),runs:runs.filter(r=>inContext(r.started,r.finished??r.started))};
 }
@@ -894,7 +1049,10 @@ function profileCommandLegend(stagesByPurpose){
   const keys=commands.map(p=>`<span class="profile-command-key" style="--command:${profileCommandColour(p)}"><i class="key" style="background:var(--${swatch})"></i>${esc(p)}</span>`);
   groups.push(`<div class="profile-legend-row"><strong>${stage==="queued"?"Queued / Succeeded":label}</strong>${keys.join("")}</div>`);
  }
- if(stagesByPurpose.get("Scroll")?.has("succeeded"))groups.push(`<div><i class="key scroll-key" style="background:${profileCommandColour("Scroll")}"></i>Scroll succeeded</div>`);
+ for(const stage of stagesByPurpose.get("Scroll")||[]){
+  if(stage==="failed")continue;
+  groups.push(`<div class="profile-command-key" style="--command:${profileCommandColour("Scroll")}"><i class="key scroll-key" style="background:var(--${stage})"></i>Scroll ${profileStages[stage].toLowerCase()}</div>`);
+ }
  if([...stagesByPurpose.values()].some(stages=>stages.has("failed")))groups.push(`<div><svg class="failure-key" viewBox="-6 -6 12 12" aria-hidden="true">${profileFailureMark(0,0,1)}</svg>Failed (all commands)</div>`);
  return groups.join("");
 }
@@ -915,6 +1073,27 @@ function profileStamp(at){
 
 function profilePosition(at,from,to){
  return from===to?50:Math.min(100,Math.max(0,(at-from)*100/(to-from)));
+}
+
+function profileGraphMarkers(polls,triggers,from,to,width){
+ // The graph shares one line per kind and pixel. The list retains every timestamp.
+ const pixels=new Map();
+ const add=(kind,at)=>{
+  const position=profilePosition(at,from,to),key=kind+" "+Math.round(position*width/100);
+  const group=pixels.get(key);
+  if(group){
+   group.count++;
+   group.first=Math.min(group.first,at);
+   group.last=Math.max(group.last,at);
+  }else pixels.set(key,{kind,position,first:at,last:at,count:1});
+ };
+ for(const at of polls)add("queue-poll",at);
+ for(const {kind,at} of triggers)add(kind,at);
+ return [...pixels.values()].map(({kind,position,first,last,count})=>{
+  const times=profileStamp(first)+(last!==first?" – "+profileStamp(last):"")+" UTC";
+  const title=[profileMarkerLabels[kind],times,count>1&&count+" observations"].filter(Boolean).join(" · ");
+  return `<i class="${kind}" style="left:${position}%" title="${esc(title)}"></i>`;
+ }).join("");
 }
 
 function profileTriggerNotes(events,runs){
@@ -960,67 +1139,137 @@ function drawProfileTrack(plot,entries,from,to){
  if(width<=0)return;
  plot.setAttribute("viewBox",`0 0 ${width} 29`);
  const x=at=>profilePosition(at,from,to)*width/100;
- const marks=entries.flatMap(({request,phases},index)=>phases.map(p=>({...p,index,scroll:request.purpose==="Scroll",left:x(p.from),right:x(p.to)})));
+ let marks=entries.flatMap(({request,phases},index)=>phases.map(p=>({...p,index,scroll:request.purpose==="Scroll",left:x(p.from),right:x(p.to)})));
+ if(marks.length>Math.max(500,width*2)){
+  // Keep a representative of each visible shape. The list retains coincident observations.
+  const groups=new Map();
+  for(const mark of marks){
+   const endpoint=mark.marker&&mark.to>=from&&mark.to<=to?mark.marker:"";
+   const key=[mark.stage,mark.scroll,endpoint,Math.round(mark.left),Math.round(mark.right)].join("/");
+   const group=groups.get(key);
+   if(group)group.count++;
+   else groups.set(key,{...mark,count:1});
+  }
+  marks=[...groups.values()];
+ }
  // Draw short requests last so that a long wait leaves them visible.
  marks.sort((a,b)=>(b.right-b.left)-(a.right-a.left)||Number(a.stage==="failed")-Number(b.stage==="failed"));
  const labels=[];
- const shapes=marks.map(({index,from:a,to:b,stage,left,right,hasResult},i)=>{
-  if(hasResult&&a===b)return "";
+ const shapes=marks.map(({index,from:a,to:b,stage,left,right,marker,count})=>{
+  if(marker&&a===b)return "";
   const length=right-left,mid=(left+right)/2,duration=profileDuration(b-a);
   const labelWidth=duration.length*6+10;
   if(a>=from&&b<=to&&(length>=Math.max(62,labelWidth)||(b-a>=3600&&length>=5))){
    const centre=Math.max(labelWidth/2,Math.min(width-labelWidth/2,mid));
-   const hidden=marks.slice(i+1).some(m=>m.left<=left&&m.right>=right);
-   if(!hidden&&!labels.some(l=>Math.abs(l.centre-centre)<(l.width+labelWidth)/2)){
+   if(!labels.some(l=>Math.abs(l.centre-centre)<(l.width+labelWidth)/2)){
     labels.push({centre,width:labelWidth,html:`<text class="profile-duration" x="${centre}" y="11">${duration}</text>`});
    }
   }
-  const dash=stage==="queued"?"4 3":stage==="outstanding"?"1 3":null;
+  const dash=stage==="queued"?"4 3":["outstanding","unfinished","running","broker"].includes(stage)?"1 3":null;
   const shape=dash
    ?`<line x1="${a===b?left-1:left}" x2="${a===b?right+1:right}" y1="20" y2="20" stroke="var(--command)" stroke-width="4" stroke-dasharray="${dash}"/>`
-   :`<rect x="${a===b?left-1:left}" y="17" width="${Math.max(2,length)}" height="6" fill="var(--${stage})"/>`;
-  const request=entries[index].request;
-  const label=hasResult&&Number.isFinite(request.received)?"Pickup to Electra receipt · "+profileStages[stage]:profileStages[stage];
-  const title=`${request.purpose} · ${label} · ${profileStamp(a)}${a===b?" UTC":" – "+profileStamp(b)+" UTC · "+duration}`;
+   :`<rect x="${left}" y="17" width="${length}" height="6" fill="var(--${stage})"/>`;
+  const {request,captureOutcome}=entries[index];
+  const label=marker==="finished"?"Browser execution":profileStages[stage];
+  const title=[request.purpose,label,profileStamp(a)+(a===b?" UTC":" – "+profileStamp(b)+" UTC · "+duration),marker&&captureOutcome,request.executor_id&&"Executor "+request.executor_id,count>1&&"One of "+count+" overlapping marks"].filter(Boolean).join(" · ");
   return `<g><title>${esc(title)}</title><rect x="${left-3}" y="8" width="${length+6}" height="21" fill="transparent"/>${shape}</g>`;
  }).join("");
- const results=marks.filter(m=>m.hasResult&&m.to>=from&&m.to<=to)
-  .sort((a,b)=>Number(a.stage==="failed")-Number(b.stage==="failed")||Number(a.scroll)-Number(b.scroll))
-  .map(({index,stage,scroll,to:b,right})=>{
-   const {purpose,started,received}=entries[index].request;
-   const recorded=Number.isFinite(received)?"Received by Electra":"Finished";
-   const title=`${purpose} · ${profileStages[stage]} · ${recorded} ${profileStamp(b)} UTC${Number.isFinite(started)&&started<b?" · "+profileDuration(b-started):""}`;
+ const results=marks.filter(m=>m.marker&&m.to>=from&&m.to<=to)
+  .sort((a,b)=>Number(a.stage==="failed")-Number(b.stage==="failed")||Number(b.scroll)-Number(a.scroll))
+  .map(({index,stage,scroll,to:b,right,marker,count})=>{
+   const {purpose,started,finished,result,executor_id}=entries[index].request;
+   const label={downloaded:"Request file downloaded",received:"Received by Electra",broker:"Broker wait",started:"Browser started",
+    reported:"Recorded result (browser times unknown)",finished:scroll?"Scroll finished":"Browser finished"}[marker];
+   const parts=[purpose,label+" "+profileStamp(b)+" UTC"];
+   if(marker==="finished")parts.push(entries[index].captureOutcome||"Outcome unknown");
+   if(["received","broker","reported"].includes(marker))parts.push(result||"Outcome unknown");
+   if(marker==="finished"||marker==="received"){
+    parts.push(Number.isFinite(started)?"Started "+profileStamp(started)+" UTC":"Start unknown");
+    if(marker==="finished"&&Number.isFinite(started)&&b>=started)parts.push(profileDuration(b-started));
+    if(marker==="received")parts.push(Number.isFinite(finished)?"Browser finished "+profileStamp(finished)+" UTC":"Browser finish unknown");
+   }
+   if(marker==="started")parts.push("Browser finish unknown");
+   if(executor_id)parts.push("Executor "+executor_id);
+   if(count>1)parts.push("One of "+count+" overlapping marks");
+   const title=parts.join(" · ");
+   if(marker==="downloaded")return `<rect class="profile-download" x="${right-3}" y="2" width="6" height="6" fill="var(--command)"><title>${esc(title)}</title></rect>`;
+   if(marker==="received"||marker==="broker"){
+    const failed=profileResultStage(result)==="failed";
+    const shape=marker==="received"?"M0 -4 L4 0 0 4 -4 0 Z":"M-3 -3 H3 V3 H-3 Z";
+    return `<path class="profile-${marker}" transform="translate(${right} 12)" d="${shape}${failed?" M-2 -2 L2 2 M-2 2 L2 -2":""}" fill="var(--panel)" stroke="${failed?"var(--failed)":"var(--command)"}" stroke-width="2"><title>${esc(title)}</title></path>`;
+   }
+   if(marker==="started")return `<path class="profile-start" d="M${right} 16v8" stroke="var(--command)" stroke-width="2"><title>${esc(title)}</title></path>`;
    if(stage==="failed")return profileFailureMark(right,20,scroll?2/3:1,title);
    const fill=scroll&&stage==="succeeded"?profileCommandColour("Scroll"):`var(--${stage})`;
    return `<circle class="profile-result" cx="${right}" cy="20" r="${scroll?3:4.5}"${scroll?' style="stroke-width:1px"':""} fill="${fill}"><title>${esc(title)}</title></circle>`;
   }).join("");
- plot.innerHTML=shapes+results+labels.map(l=>l.html).join("");
+ plot.innerHTML=shapes+labels.map(l=>l.html).join("")+results;
 }
 
 let profileView=null,profileNavigation={};
+let profileEventPage=0;
+const profileEventsPerPage=100;
+
+function renderProfileObservations(events,legacy,triggerNotes){
+ const pages=Math.ceil(events.length/profileEventsPerPage);
+ profileEventPage=Math.max(0,Math.min(profileEventPage,pages-1));
+ const first=profileEventPage*profileEventsPerPage,last=Math.min(first+profileEventsPerPage,events.length);
+ $("profile-event-count").textContent=(events.length
+  ? `${num(first+1)}–${num(last)} of ${num(events.length)} recorded observation${events.length===1?"":"s"}, oldest first.`
+  : "No observations in this view.")+(legacy?" This older snapshot shows only the times it retained.":"");
+ const list=$("profile-event-list");
+ list.start=first+1;
+ list.innerHTML=events.slice(first,last).map(event=>{
+  const {at,kind,purpose,profile,executor_id,outcome}=event;
+  const stamp=profileStamp(at),label=Object.hasOwn(profileEventLabels,kind)?profileEventLabels[kind]:kind;
+  const details=[executor_id&&"Executor "+executor_id,purpose,event.list_purpose!==purpose&&event.list_purpose,profile,outcome&&"Outcome "+outcome];
+  if(Number.isFinite(event.started))details.push("Started "+profileStamp(event.started)+" UTC");
+  if(Number.isFinite(event.finished))details.push("Finished "+profileStamp(event.finished)+" UTC");
+  const counts={...event.counts};
+  for(const key of ["count","files","requests","downloaded","scrolls","posts","items","observed","new_count"]){
+   if(Number.isFinite(event[key]))counts[key]=event[key];
+  }
+  for(const [key,value] of Object.entries(counts)){
+   if(Number.isFinite(value))details.push(key.replaceAll("_"," ")+" "+num(value));
+  }
+  if(Object.hasOwn(profileTriggers,kind))details.push(triggerNotes.get(at));
+  const context=details.filter(Boolean).map(esc).join(" · ");
+  return `<li><time datetime="${stamp.replace(" ","T")}Z">${stamp}</time><span><strong>${esc(label)}</strong>${context?" · "+context:""}</span></li>`;
+ }).join("");
+ const previous=$("profile-event-prev"),next=$("profile-event-next"),earliest=$("profile-event-first"),latest=$("profile-event-last");
+ $("profile-event-pages").hidden=pages<=1;
+ earliest.disabled=previous.disabled=profileEventPage===0;
+ latest.disabled=next.disabled=profileEventPage+1>=pages;
+ const turn=page=>{profileEventPage=page;list.scrollTop=0;renderProfileObservations(events,legacy,triggerNotes);};
+ previous.onclick=()=>turn(profileEventPage-1);next.onclick=()=>turn(profileEventPage+1);
+ earliest.onclick=()=>turn(0);latest.onclick=()=>turn(pages-1);
+}
 
 function renderProfileTimeline(end=Date.now()/1000){
  const target=$("profile-chart"), purpose=$("profile-purpose");
- const queuePolls=data.facebook_queue_polls||[];
- const pollStatus=$("profile-poll-status");
- if(localFile||data.live){
-  const last=queuePolls.at(-1);
-  pollStatus.textContent=Number.isFinite(last)
-   ? "Taygeta’s latest recorded queue check was at "+profileStamp(last)+" UTC. A thin vertical line marks each check in view."
-   : "This snapshot has no recorded Taygeta queue checks.";
- }else{
-  pollStatus.textContent="Exact Taygeta queue-check times appear in the private statistics view.";
- }
  const profiles=(data.facebook_profiles||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
- const purposes=[...new Set(profiles.flatMap(p=>p.requests.map(r=>r.purpose)))].sort(comparePurposes), selected=purpose.value;
+ const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
+ const queuePolls=data.facebook_queue_polls||[],executorRuns=data.facebook_executor_runs||[];
+ const observations=profileObservations(data.facebook_events,profiles,events,executorRuns,queuePolls);
+ const choices=new Set(profiles.flatMap(p=>p.requests.map(r=>r.purpose)));
+ for(const e of observations){
+  if(e.purpose)choices.add(e.purpose);
+  if(e.kind==="scroll")choices.add("Scroll");
+ }
+ const purposes=[...choices].sort(comparePurposes),selected=purpose.value;
  purpose.replaceChildren(new Option("All purposes",""),...purposes.map(p=>new Option(p,p)));
  purpose.value=purposes.includes(selected)?selected:"";
  const snapshot=Date.parse(data.generated_at)/1000,begin=Date.parse(start(end*1000)+"T00:00:00Z")/1000;
- const events=data.facebook_triggers??(data.screen_unlocks||[]).map(at=>({at,kind:"screen-unlock"}));
  const {hours,range}=profileNavigation;
  const fitPurpose=purposes.includes(profileNavigation.fitPurpose)?profileNavigation.fitPurpose:"";
- const {lanes,stagesByPurpose,finishCount,receivedCount,from,to,triggers,polls,runs,bounds,zoom}=profileTimeline(profiles,purpose.value,begin,end,snapshot,events,data.facebook_executor_runs||[],range,hours,fitPurpose,queuePolls);
- profileView={from,to,end};
+ const legacy=!Array.isArray(data.facebook_events);
+ const model=profileTimeline(profiles,purpose.value,begin,end,snapshot,events,executorRuns,range,hours,fitPurpose,queuePolls,observations,legacy);
+ const {lanes,stagesByPurpose,from,to,triggers,polls,runs,bounds,zoom}=model;
+ if(profileView?.purpose!==purpose.value||profileView?.navigation!==profileNavigation||profileView?.range!==range)profileEventPage=0;
+ profileView={from,to,end,purpose:purpose.value,navigation:profileNavigation,range};
+ const lastPoll=polls.reduce((last,at)=>Math.max(last,at),-Infinity);
+ $("profile-poll-status").textContent=Number.isFinite(lastPoll)
+  ?"Latest queue check in view at "+profileStamp(lastPoll)+" UTC.":"No recorded queue checks in this view.";
  $("profile-navigation").hidden=false;
  for(const h of [24,4])$("profile-last-"+h+"h").setAttribute("aria-pressed",String(hours===h&&!range));
  $("profile-zoom-in").disabled=Math.round((to-from)*1000)<=1;
@@ -1032,23 +1281,16 @@ function renderProfileTimeline(end=Date.now()/1000){
  $("profile-span").title=`${profileStamp(from)} – ${profileStamp(to)} UTC`;
  $("profile-legend").innerHTML=profileCommandLegend(stagesByPurpose);
  $("profile-trigger-legend").innerHTML=Object.entries(profileMarkerLabels).map(([kind,label])=>`<span><i class="trigger-key ${kind}"></i>${label}</span>`).join("");
- const observations=[...polls.map(at=>({at,kind:"queue-poll"})),...triggers].sort((a,b)=>a.at-b.at);
- const times=$("profile-trigger-times");
- times.hidden=!observations.length;
- const notes=profileTriggerNotes(events,data.facebook_executor_runs);
- times.querySelector("ul").innerHTML=observations.slice().reverse().map(({at,kind})=>{
-  const stamp=profileStamp(at);
-  return `<li><i class="trigger-key ${kind}"></i><time datetime="${stamp.replace(" ","T")}Z">${stamp}</time> · ${profileMarkerLabels[kind]}${kind!=="queue-poll"&&notes.has(at)?" · "+notes.get(at):""}</li>`;
- }).join("");
+ renderProfileObservations(model.observations,legacy,legacy?profileTriggerNotes(events,data.facebook_executor_runs):new Map());
  if(!Number.isFinite(from)){
   target.innerHTML='<p class="caption">No matching activity in this period.</p>';
   $("profile-coverage").textContent="";return;
  }
- const markers=observations
-  .map(({kind,at})=>`<i class="${kind}" style="left:${profilePosition(at,from,to)}%"></i>`).join("");
+ const markers=profileGraphMarkers(polls,triggers,from,to,target.clientWidth);
  const executorBars=runs.map(r=>{
   const left=profilePosition(r.started,from,to),right=profilePosition(r.finished??r.started,from,to);
-  return `<i style="left:${left}%;width:${right-left}%" title="${profileStamp(r.started)} UTC${Number.isFinite(r.finished)?" – "+profileStamp(r.finished)+" UTC":""}"></i>`;
+  const title=[r.executor_id&&"Executor "+r.executor_id,"Started "+profileStamp(r.started)+" UTC",Number.isFinite(r.finished)?"Finished "+profileStamp(r.finished)+" UTC":"Finish unknown",r.outcome].filter(Boolean).join(" · ");
+  return `<i style="left:${left}%;width:${right-left}%" title="${esc(title)}"></i>`;
  }).join("");
  target.innerHTML=`<div class="profile-axis"><span class="profile-utc">Time (UTC)</span><div class="profile-scale"></div></div>
   <div class="profile-body">${markers?`<div class="profile-markers" aria-hidden="true">${markers}</div>`:""}
@@ -1061,13 +1303,13 @@ function renderProfileTimeline(end=Date.now()/1000){
  scale.innerHTML=profileAxis(from,to,scale.clientWidth);
  const rows=target.querySelectorAll(".profile-group");
  rows.forEach((row,i)=>row.querySelectorAll("svg").forEach((plot,j)=>drawProfileTrack(plot,lanes[i].tracks[j].entries,from,to)));
- const count=lanes.reduce((n,lane)=>n+lane.entries.length,0);
+ const counts=[[model.requestCount,"request"],[model.finishCount,"browser finish","browser finishes"],
+  [model.scrollCount,"scroll finish","scroll finishes"],[model.downloadCount,"file download"],[model.receivedCount,"Electra receipt"],
+  [model.brokerCount,"broker decision"],[model.reportedCount,"result with unknown browser timing","results with unknown browser timing"],
+  [triggers.length,"trigger"],[polls.length,"queue check"],[runs.length,"executor run"]];
  const open=lanes.some(l=>l.entries.some(e=>e.request.open));
- $("profile-coverage").textContent=(count?`${count===1?"1 request":num(count)+" requests"} across ${lanes.length===1?"1 profile":num(lanes.length)+" profiles"}.`:"No requests in this view.")+
-  (count&&(finishCount||!receivedCount)?` ${num(finishCount)} finished in view.`:"")+
-  (receivedCount?` Electra received ${num(receivedCount)} result${receivedCount===1?"":"s"} in view.`:"")+
-  (triggers.length?` ${num(triggers.length)} recorded trigger${triggers.length===1?"":"s"}.`:" No triggers recorded in this view.")+
-  (open?" Open requests extend to the snapshot at "+profileStamp(snapshot)+" UTC.":"");
+ $("profile-coverage").textContent=counts.filter(([n])=>n>0).map(([n,singular,plural])=>num(n)+" "+(n===1?singular:plural||singular+"s")).join(" · ")+
+  (open?" · Open requests shown through the snapshot at "+profileStamp(snapshot)+" UTC.":"");
 }
 function bindProfileNavigation(){
  const chart=$("profile-chart");
@@ -1095,7 +1337,7 @@ function bindProfileNavigation(){
 
  let drag=null;
  chart.addEventListener("pointerdown",e=>{
-  if(!e.isPrimary||e.button!==0||$("profile-zoom-in").disabled||!e.target.closest(".profile-scale,.profile-executors,.profile-plot"))return;
+  if(!e.isPrimary||e.button!==0||$("profile-zoom-in").disabled||!e.target.closest(".profile-scale,.profile-executors,.profile-plot,.profile-markers i"))return;
   const scale=chart.querySelector(".profile-scale"),rect=scale.getBoundingClientRect();
   if(!rect.width||e.clientX<rect.left||e.clientX>rect.right)return;
   drag={id:e.pointerId,start:e.clientX,scale,rect,view:profileView};
