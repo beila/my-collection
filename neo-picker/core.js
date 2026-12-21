@@ -34,41 +34,116 @@ const NeoPickerCore = (() => {
   }
 
   function normalizedUrl(value) {
-    const url = new URL(value, "https://www.instapaper.com");
-    url.hash = "";
+    let url;
+    try {
+      url = new URL(value, "https://www.instapaper.com");
+    } catch {
+      return value;
+    }
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+      return value;
+    }
     url.hostname = url.hostname.toLowerCase().replace(/^www\./, "");
-    if (url.pathname.length > 1) {
-      url.pathname = url.pathname.replace(/\/+$/, "");
+    url.pathname = url.pathname.replace(/\/+$/, "");
+    if (["youtube.com", "m.youtube.com", "youtu.be"].includes(url.host)) {
+      const parts = url.pathname.split("/");
+      let video;
+      if (url.host === "youtu.be") {
+        video = parts[1];
+      } else if (url.pathname === "/watch") {
+        video = url.searchParams.get("v");
+      } else if (["embed", "live", "shorts", "v"].includes(parts[1])) {
+        video = parts[2];
+      }
+      url.searchParams.delete("si");
+      if (video && /^[\w-]{11}$/.test(video)) {
+        url.searchParams.delete("v");
+        url.pathname = "/watch";
+        url.search = `v=${video}${url.search ? "&" + url.search.slice(1) : ""}`;
+        url.host = "youtube.com";
+      } else if (url.host !== "youtu.be") {
+        url.host = "youtube.com";
+        try {
+          const handle = decodeURIComponent(parts[1]);
+          if (/^@[^\s\x00-\x1f\x7f/?#%\\]+$/u.test(handle)) {
+            parts[1] = handle.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+            url.pathname = parts.join("/");
+          }
+        } catch {
+          // Keep the stored path if the handle has invalid escapes.
+        }
+      }
+      url.protocol = "https:";
+    } else {
+      url.hash = "";
     }
     return url.href;
   }
 
-  function matchItems(rssItems, profileItems) {
-    const profiles = new Map();
-    for (const item of profileItems) {
-      const key = normalizedUrl(item.url);
-      profiles.set(key, [...(profiles.get(key) || []), item]);
+  function rssBookmarkId(guid, url) {
+    if (guid === url) return "";
+    if (/^\d+$/.test(guid)) return guid;
+    return guid.match(
+      /^(?:https?:\/\/(?:www\.)?instapaper\.com)?\/read\/(\d+)(?:\/content)?\/?$/i,
+    )?.[1] || "";
+  }
+
+  function matchItems(rssItems, profileItems, hasNext = false) {
+    const key = hasNext ? (url) => url : normalizedUrl;
+    const byId = new Map();
+    const byUrl = new Map();
+    for (const row of profileItems) {
+      const id = String(row.id);
+      if (!row.id || !row.url || byId.has(id)) continue;
+      byId.set(id, row);
+      const url = key(row.url);
+      if (!byUrl.has(url)) byUrl.set(url, []);
+      byUrl.get(url).push(row);
     }
-    return rssItems.map((item) => {
-      const matches = profiles.get(normalizedUrl(item.url)) || [];
-      if (matches.length !== 1) {
-        throw new Error(
-          matches.length
-            ? `Neo RSS item has multiple profile matches: ${item.title}`
-            : `Neo RSS item has no profile match: ${item.title}`,
-        );
+    const pairs = [];
+    for (const [index, item] of rssItems.entries()) {
+      const rows = item.id
+        ? [byId.get(String(item.id))]
+        : byUrl.get(key(item.url)) || [];
+      const saved = Date.parse(item.published) / 1000;
+      for (const row of rows) {
+        if (!row) continue;
+        const exact = item.url === row.url;
+        const time = saved === row.time;
+        const title = Boolean(item.title) && item.title === (row.title || row.url);
+        const agrees = exact && (time || !Number.isFinite(saved)) && (title || !item.title);
+        // A later page can supply a stronger match.
+        if (!hasNext || item.id || agrees) {
+          pairs.push({index, row, id: Boolean(item.id), exact, time, title});
+        }
       }
+    }
+    // Equal candidates retain feed order and then folder order.
+    pairs.sort((a, b) =>
+      b.id - a.id || b.exact - a.exact || b.time - a.time || b.title - a.title
+    );
+    const selected = new Map();
+    for (const {index, row} of pairs) {
+      if (!selected.has(index) && byId.has(String(row.id))) {
+        selected.set(index, row);
+        byId.delete(String(row.id));
+      }
+    }
+    if (hasNext && selected.size < rssItems.length) return null;
+    return rssItems.map((item, index) => {
+      const row = selected.get(index);
+      if (!row) throw new Error(`Neo RSS item has no profile match: ${item.title}`);
       return {
-        ...matches[0],
-        title: item.title || matches[0].title,
-        description: item.description || matches[0].description || "",
+        ...row,
+        title: item.title || row.title,
+        description: item.description || row.description || "",
         published: item.published || "",
       };
     });
   }
 
   function youtubeSource(value) {
-    const url = new URL(value);
+    const url = new URL(value, "https://www.instapaper.com");
     const host = url.hostname.toLowerCase().replace(/^www\./, "");
     if (host === "youtu.be") {
       return "oembed";
@@ -134,6 +209,7 @@ const NeoPickerCore = (() => {
     normalizedUrl,
     pageUrl,
     rssPath,
+    rssBookmarkId,
     selectItem,
     youtubeSource,
   };
