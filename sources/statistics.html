@@ -272,7 +272,10 @@ function chart(id,rows,series,{stack=false,stackTopFirst=false,overlay=[],second
  const x=r=>L+(last===first?w/2:pad+(stamp(r)-first)/(last-first)*(w-2*pad));
  // Whole-number ticks need a scale of at least three, or rounding repeats labels.
  const primaryMax=rows.reduce((largest,r)=>Math.max(largest,stack?series.reduce((n,s)=>n+(r[s]||0),0):series.reduce((n,s)=>Math.max(n,r[s]||0),0)),Math.max(dailyLimit??0,format===num?3:1));
- const max=sharedScale?rows.reduce((largest,r)=>Math.max(largest,...overlay.map(s=>r[s]||0)),primaryMax):primaryMax;
+ const observedMax=sharedScale?rows.reduce((largest,r)=>Math.max(largest,...overlay.map(s=>r[s]||0)),primaryMax):primaryMax;
+ const tickStep=categorical?Math.ceil(observedMax/5):observedMax/3;
+ const tickCount=categorical?Math.ceil(observedMax/tickStep):3;
+ const max=categorical?tickCount*tickStep:observedMax;
  const y=n=>T+h-n/max*h;
  const overlayMax=secondary&&!sharedScale?rows.reduce((largest,r)=>Math.max(largest,...overlay.map(s=>r[s]||0)),1):max;
  const overlayY=n=>T+h-n/overlayMax*h;
@@ -284,7 +287,7 @@ function chart(id,rows,series,{stack=false,stackTopFirst=false,overlay=[],second
   svg+='</defs>';
  }
  const allMissing=rows.every(r=>r.missing);
- if(!allMissing)for(let i=0;i<4;i++){const n=max*i/3;svg+='<line class="gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(n)+'" y2="'+y(n)+'"/><text x="'+(L-8)+'" y="'+(y(n)+4)+'" text-anchor="end"'+(secondary?' style="fill:'+leftColor+'"':"")+'>'+format(n)+'</text>';}
+ if(!allMissing)for(let i=0;i<=tickCount;i++){const n=tickStep*i;svg+='<line class="gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(n)+'" y2="'+y(n)+'"/><text x="'+(L-8)+'" y="'+(y(n)+4)+'" text-anchor="end"'+(secondary?' style="fill:'+leftColor+'"':"")+'>'+format(n)+'</text>';}
  if(axisLabels.length&&!allMissing)svg+='<text class="axis-title" transform="translate(12 '+(T+h/2)+') rotate(-90)" text-anchor="middle" dy=".35em" style="fill:'+leftColor+'">'+esc(axisLabels[0])+'</text>';
  if(secondary&&!allMissing){
   svg+='<text class="axis-title" transform="translate('+(W-12)+' '+(T+h/2)+') rotate(90)" text-anchor="middle" dy=".35em" style="fill:'+rightColor+'">'+esc(axisLabels[1])+'</text>';
