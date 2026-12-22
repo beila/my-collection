@@ -182,10 +182,10 @@
  <section class="panel wide" id="instapaper-changes"><h2>Archived and deleted</h2><p class="caption">Archived counts existing bookmarks that entered Archive. Deleted counts bookmarks that disappeared from the library. A gap means the Archive count is unknown. A point marked ≥ gives the confirmed minimum.</p><div id="instapaper-changes-chart" class="chart"></div><div id="instapaper-changes-legend" class="legend"></div><div id="instapaper-changes-readout" class="readout" aria-live="polite"></div><details><summary>Change values</summary><div id="instapaper-changes-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="kindle"><div class="panel-head"><h2>Kindle digests</h2><a href="#kindle-history" id="kindle-history-link">Digest history ↓</a></div><p class="caption">Smith digests · selected period and interval · independent of the source and destination filters. A confirmed send means the email was accepted, not that a device was opened.</p><div class="facts" id="kindle-facts"></div></section>
  <section class="panel wide"><div class="panel-head"><h2>Digest output</h2><select id="kindle-measure" aria-label="Digest measure"><option value="sent">Confirmed sends</option><option value="built">Documents built</option><option value="articles">Articles sent</option><option value="bytes">Average EPUB size · MiB</option><option value="images">Images sent</option><option value="words">Words sent</option><option value="build_seconds">Average build time · seconds</option></select></div><p class="caption" id="kindle-caption"></p><div id="kindle-chart" class="chart"></div><div id="kindle-legend" class="legend"></div><div id="kindle-readout" class="readout" aria-live="polite"></div><details><summary>Digest values</summary><div id="kindle-values" class="table-wrap"></div></details></section>
- <section class="panel wide"><h2>Where the articles came from</h2><p class="caption">One point per confirmed Kindle digest at its send time. Sources are recorded before population. Returned Trinity articles remain Trinity; markers and series companions are excluded.</p><div id="kindle-origins"><div id="kindle-origins-chart" class="chart"></div><div id="kindle-origins-legend" class="legend"></div><div id="kindle-origins-readout" class="readout" aria-live="polite"></div></div><details><summary>Source values</summary><div id="kindle-origins-values" class="table-wrap"></div></details></section>
+ <section class="panel wide"><h2>Where the articles came from</h2><p class="caption">Each point counts articles included in the sent EPUB, grouped by their source before Smith was populated. Returned Trinity articles count under Trinity. Markers and series companions are excluded.</p><div id="kindle-origins"><div id="kindle-origins-chart" class="chart"></div><div id="kindle-origins-legend" class="legend"></div><div id="kindle-origins-readout" class="readout" aria-live="polite"></div></div><details><summary>Source values</summary><div id="kindle-origins-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="kindle-readnext">
   <h2>Readnext pulls by source folder</h2>
-  <p class="caption">Each point is one confirmed digest, oldest first. Colors show the source folder. Solid bands count bookmarks moved to Smith and striped bands count companions moved to Morpheus. A question mark means the pull history is unavailable.</p>
+  <p class="caption">Each point counts Readnext moves for one confirmed digest, oldest first. Smith pulls include bookmarks later omitted from the EPUB. Colors show the source folder. Solid bands show moves to Smith and striped bands show moves to Morpheus. A question mark means the pull history is unavailable.</p>
   <div id="kindle-readnext-chart" class="chart"></div>
   <div id="kindle-readnext-legend" class="legend"></div>
   <div id="kindle-readnext-readout" class="readout" aria-live="polite"></div>
@@ -766,7 +766,7 @@ function renderReadnextPulls(digests, digestLabel){
   stack:true,categorical:true,axisLabels:["Bookmarks pulled"],
   palette:Object.fromEntries(routes.map(r=>[r.key,r.color])),label:s=>labels.get(s),
   hatched:routes.filter(r=>r.dest==="morpheus").map(r=>r.key),describe,
-  tableHtml:table(values,["UTC digest","Destination","Total",...folders.map(folderName)])
+  tableHtml:table(values,["UTC digest","Destination","Bookmarks moved",...folders.map(folderName)])
  });
 }
 function renderKindle(){
@@ -793,7 +793,7 @@ function renderKindle(){
   ["unread_above","Unread · above marker",colors[2]],
   ["smith_below","Smith · below marker",colors[1]],
   ["unread_below","Unread · below marker",colors[3]],
-  ["readnext","Readnext",colors[5]],
+  ["readnext","Readnext · in EPUB",colors[5]],
   ["unknown","Unknown",colors[6]],
   ["trinity","Trinity",colors[4]]
  ];
