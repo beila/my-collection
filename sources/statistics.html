@@ -48,6 +48,14 @@
  .ridge-layout{padding:10px 8px}.ridge-label,.ridge-headings text{font-size:12px}.ridge-name{font-size:14px}.ridge-count{font-size:13px}
 }
 .chart .axis-title{font-size:12px;font-weight:600}
+.pull-history{overflow:auto;max-height:36rem;font-variant-numeric:tabular-nums}
+.pull-digest{display:grid;grid-template-columns:minmax(9em,auto) 1fr;align-items:center;gap:3px 16px;padding:8px 2px;border-top:1px solid var(--line)}
+.pull-digest strong{grid-row:span 2;font-size:13px}
+.pull-route{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:12px}
+.pull-track{display:flex;height:12px;background:var(--paper);overflow:hidden}
+.pull-route b{text-align:right;font-weight:500}
+.pull-route.missing .pull-track{height:1px;border-top:1px dashed var(--line)}
+@media(max-width:560px){.pull-digest{grid-template-columns:1fr}.pull-digest strong{grid-row:auto}}
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
@@ -181,7 +189,16 @@
  <section class="panel wide" id="instapaper-changes"><h2>Archived and deleted</h2><p class="caption">Archived counts existing bookmarks that entered Archive. Deleted counts bookmarks that disappeared from the library. A gap means the Archive count is unknown. A point marked ≥ gives the confirmed minimum.</p><div id="instapaper-changes-chart" class="chart"></div><div id="instapaper-changes-legend" class="legend"></div><div id="instapaper-changes-readout" class="readout" aria-live="polite"></div><details><summary>Change values</summary><div id="instapaper-changes-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="kindle"><div class="panel-head"><h2>Kindle digests</h2><a href="#kindle-history" id="kindle-history-link">Digest history ↓</a></div><p class="caption">Smith digests · selected period and interval · independent of the source and destination filters. A confirmed send means the email was accepted, not that a device was opened.</p><div class="facts" id="kindle-facts"></div></section>
  <section class="panel wide"><div class="panel-head"><h2>Digest output</h2><select id="kindle-measure" aria-label="Digest measure"><option value="sent">Confirmed sends</option><option value="built">Documents built</option><option value="articles">Articles sent</option><option value="bytes">Average EPUB size · MiB</option><option value="images">Images sent</option><option value="words">Words sent</option><option value="build_seconds">Average build time · seconds</option></select></div><p class="caption" id="kindle-caption"></p><div id="kindle-chart" class="chart"></div><div id="kindle-legend" class="legend"></div><div id="kindle-readout" class="readout" aria-live="polite"></div><details><summary>Digest values</summary><div id="kindle-values" class="table-wrap"></div></details></section>
- <section class="panel wide"><h2>Where the articles came from</h2><p class="caption">One point per confirmed Kindle digest at its send time. Sources are recorded before population. Returned Trinity articles remain Trinity; markers and series companions are excluded.</p><div id="kindle-origins"><div id="kindle-origins-chart" class="chart"></div><div id="kindle-origins-legend" class="legend"></div><div id="kindle-origins-readout" class="readout" aria-live="polite"></div></div><details><summary>Source values</summary><div id="kindle-origins-values" class="table-wrap"></div></details><h2 style="margin-top:22px">Directly into Smith</h2><p class="caption">One point per digest at its send time. Program additions require a delivery record; unattributed does not prove manual addition. Missing history is marked “?”. These charts keep individual digests in every interval.</p><div id="kindle-entries"><div id="kindle-entries-chart" class="chart"></div><div id="kindle-entries-legend" class="legend"></div><div id="kindle-entries-readout" class="readout" aria-live="polite"></div></div><details><summary>Smith entry values</summary><div id="kindle-entries-values" class="table-wrap"></div></details></section>
+ <section class="panel wide"><h2>Where the articles came from</h2><p class="caption">One point per confirmed Kindle digest at its send time. Sources are recorded before population. Returned Trinity articles remain Trinity; markers and series companions are excluded.</p><div id="kindle-origins"><div id="kindle-origins-chart" class="chart"></div><div id="kindle-origins-legend" class="legend"></div><div id="kindle-origins-readout" class="readout" aria-live="polite"></div></div><details><summary>Source values</summary><div id="kindle-origins-values" class="table-wrap"></div></details></section>
+ <section class="panel wide" id="kindle-readnext">
+  <h2>Readnext pulls by source folder</h2>
+  <p class="caption">Each digest shows the bookmarks Readnext moved into Smith and the series companions it moved into Morpheus. Both bars use the same scale. A dash means the pull history is unavailable.</p>
+  <div id="kindle-readnext-legend" class="legend"></div>
+  <div id="kindle-readnext-chart" class="pull-history"></div>
+  <div id="kindle-readnext-readout" class="readout" aria-live="polite"></div>
+  <details><summary>Readnext pull values</summary><div id="kindle-readnext-values" class="table-wrap"></div></details>
+ </section>
+ <section class="panel wide"><h2>Directly into Smith</h2><p class="caption">One point per digest at its send time. Program additions require a delivery record; unattributed does not prove manual addition. Missing history is marked “?”. These charts keep individual digests in every interval.</p><div id="kindle-entries"><div id="kindle-entries-chart" class="chart"></div><div id="kindle-entries-legend" class="legend"></div><div id="kindle-entries-readout" class="readout" aria-live="polite"></div></div><details><summary>Smith entry values</summary><div id="kindle-entries-values" class="table-wrap"></div></details></section>
  <details class="panel wide folded-panel" id="kindle-history"><summary><h2>Digest history</h2></summary><p class="caption" id="kindle-history-caption"></p><div id="kindle-history-table" class="table-wrap"></div></details>
  <details class="panel wide folded-panel" id="kindle-measurements-panel"><summary><h2>Digest measurements</h2></summary><p class="caption">Confirmed sends in this period. Averages exclude missing historical measurements.</p><div id="kindle-measurements" class="table-wrap"></div></details>
  <section class="panel wide" id="image-storage"><h2>Image storage · GitHub & Backblaze</h2><p class="caption">Stored image bytes over time · GitHub deployed images form the bottom band. New GitHub backups and new Backblaze images have their own bands, excluded from the legacy bands. Each location counts its stored copy.</p><div id="image-storage-facts" class="facts storage-facts"></div><div id="image-storage-chart" class="chart"></div><div id="image-storage-legend" class="legend"></div><div id="image-storage-readout" class="readout" aria-live="polite"></div><p id="image-storage-history-note" class="storage-note"></p><details><summary>Image storage values</summary><div id="image-storage-values" class="table-wrap"></div></details><details id="migration"><summary>Legacy migration details</summary><p class="caption" id="migration-caption">Loading the latest deployment measurements…</p><progress id="migration-progress" class="migration-progress" aria-label="Verified legacy image uploads" max="1" value="0" hidden></progress><div id="migration-facts" class="facts storage-facts"></div><p id="migration-note" class="storage-note"></p><div id="migration-batch" class="table-wrap"></div></details></section>
@@ -706,6 +723,45 @@ function renderAccesses(){
  const agentHidden=renderFeatureChart("agents",agents.filter(agentMatches),featureRows.filter(r=>agentMatches(r)&&r.status==="ok"));
  $("access-agents-caption").textContent="Global · successful calls through this automation's agent launcher, stacked by the instapaper-picker feature that started each call. The service measure does not apply; only successful calls count. Authentication failures, unavailable agents, and polling do not count. CLI calls are separate from model requests or tool calls. "+(agentHidden.length?"“Other features” combines "+num(agentHidden.length)+" smaller features. ":"")+(featureSince?"Feature attribution began "+featureSince+"; earlier calls appear as “Before feature recording”. ":"")+(since?"History begins with access recording on "+since+"; earlier calls are unknown.":"Waiting for access recording.");
 }
+function renderReadnextPulls(digests, digestLabel){
+ const destinations=["smith","morpheus"];
+ const foldersIn=docs=>new Set(docs.flatMap(doc=>destinations.flatMap(dest=>Object.keys(doc.readnext_pulls?.[dest]??{}))));
+ const allFolders=[...foldersIn(data.kindle||[])].sort((a,b)=>a.localeCompare(b));
+ const palette=new Map(allFolders.map((name,i)=>[name,colors[i]??`hsl(${(i*137.508)%360} 42% 44%)`]));
+ const visible=foldersIn(digests), folders=allFolders.filter(name=>visible.has(name));
+ const groups=digests.slice().reverse().map(doc=>({
+  label:digestLabel(doc),
+  routes:destinations.map(dest=>{
+   const counts=doc.readnext_pulls?.[dest];
+   const total=counts?Object.values(counts).reduce((sum,count)=>sum+count,0):null;
+   return {destination:folderName(dest),counts,total};
+  })
+ }));
+ const largest=groups.reduce((max,group)=>Math.max(max,...group.routes.map(route=>route.total??0)),1);
+ const values=[];
+ $("kindle-readnext-legend").innerHTML=folders.map(name=>`<span><i class="key" style="background:${palette.get(name)}"></i>${esc(folderName(name))}</span>`).join("");
+ const chart=$("kindle-readnext-chart");
+ chart.innerHTML=groups.map(({label,routes},index)=>{
+  const bars=routes.map(({destination,counts,total})=>{
+   const cells=folders.map(name=>counts?(Object.hasOwn(counts,name)?counts[name]:0):null);
+   values.push([label,destination,total??"—",...cells.map(n=>n??"—")]);
+   const segments=[], breakdown=[];
+   for(const [i,n] of cells.entries()){
+    if(!n)continue;
+    const name=folders[i], detail=folderName(name)+" · "+num(n);
+    breakdown.push(detail);
+    segments.push(`<span style="width:${100*n/largest}%;background:${palette.get(name)}" title="${esc(detail)}"></span>`);
+   }
+   const description=[label,"Into "+destination,total===null?"Pull history unavailable":num(total)+(total===1?" bookmark":" bookmarks"),...breakdown].join(" · ");
+   return `<div class="pull-route${total===null?" missing":""}" role="img" tabindex="0" data-chart="kindle-readnext" data-row="${index}" aria-label="${esc(description)}"><span>${destination}</span><span class="pull-track">${segments.join("")}</span><b>${total===null?"—":num(total)}</b></div>`;
+  });
+  return `<div class="pull-digest"><strong>${esc(label)}</strong>${bars.join("")}</div>`;
+ }).join("")||'<p class="empty">No confirmed digests in this period.</p>';
+ $("kindle-readnext-readout").textContent="";
+ chart.onpointerover=describeChartPoint;
+ chart.onclick=describeChartPoint;
+ $("kindle-readnext-values").innerHTML=table(values,["UTC digest","Destination","Total",...folders.map(folderName)]);
+}
 function renderKindle(){
  const sentDay=d=>Number.isFinite(d.sent_at)?dayOf(d.sent_at*1000):d.day;
  const docs=(data.kindle||[]).filter(d=>inPeriod(d.day)||(d.status==="sent"&&inPeriod(sentDay(d))));
@@ -744,6 +800,7 @@ function renderKindle(){
  chart("kindle-origins",originRows,origins.map(([,label])=>label),{
   stack:true,stackTopFirst:true,time:true,palette:Object.fromEntries(origins.map(([,label,color])=>[label,color]))
  });
+ renderReadnextPulls(composition,digestLabel);
  chart("kindle-entries",entryRows,Object.values(entries),{stack:true,time:true,format:n=>n===null?"—":num(n)});
  const measurements=[
   ["EPUB size · smallest", "bytes", docs=>Math.min(...docs.map(d=>d.bytes))/1048576, "MiB"],
