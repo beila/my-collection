@@ -49,6 +49,10 @@
 }
 .chart .axis-title{font-size:12px;font-weight:600}
 .legend .key.hatched{background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.85) 3px 5px)}
+.legend .key.dashed{background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.85) 2px 3px)}
+.legend .key.bar{width:7px;height:11px;border-radius:1px;vertical-align:-1px}.legend .legend-group{display:flex;flex-wrap:wrap;gap:inherit}.legend .legend-title{color:var(--muted)}
+.grouped-bars rect{shape-rendering:crispEdges}.grouped-bars .zero{fill:var(--muted)}.grouped-bars .tick{stroke:var(--line)}
+.grouped-bars g:is(:hover,:focus-visible) .slot{fill:var(--tint)}
 .migration-progress{width:100%;height:12px;accent-color:var(--accent)}.storage-facts{margin-bottom:18px}.storage-note{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:28px}.wide{grid-column:auto}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact{padding:14px}.filters label{flex:1;min-width:120px}.filters select{width:100%;max-width:100%}.filters .source{flex-basis:100%}header nav{gap:12px}.fact strong{font-size:26px}.chart{padding:9px}}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .12s,background .12s}}
@@ -185,7 +189,7 @@
  <section class="panel wide"><h2>Where the articles came from</h2><p class="caption">Each point counts articles included in the sent EPUB, grouped by their source before Smith was populated. Returned Trinity articles count under Trinity. Markers and series companions are excluded.</p><div id="kindle-origins"><div id="kindle-origins-chart" class="chart"></div><div id="kindle-origins-legend" class="legend"></div><div id="kindle-origins-readout" class="readout" aria-live="polite"></div></div><details><summary>Source values</summary><div id="kindle-origins-values" class="table-wrap"></div></details></section>
  <section class="panel wide" id="kindle-readnext">
   <h2>Readnext pulls by source folder</h2>
-  <p class="caption">Each point counts Readnext moves for one confirmed digest, oldest first. Smith pulls include bookmarks later omitted from the EPUB. Colors show the source folder. Solid bands show moves to Smith and striped bands show moves to Morpheus. A question mark means the pull history is unavailable.</p>
+  <p class="caption">Each pair of bars counts Readnext moves for one confirmed digest, oldest first. The solid left bar shows moves to Smith and the striped right bar shows moves to Morpheus. Smith pulls include bookmarks later omitted from the EPUB. Colors within a bar show the source folder. A short mark on the baseline is a recorded zero. A question mark means the pull history is unavailable. A long period makes the bars thinner, and a thin Morpheus bar is a dashed line.</p>
   <div id="kindle-readnext-chart" class="chart"></div>
   <div id="kindle-readnext-legend" class="legend"></div>
   <div id="kindle-readnext-readout" class="readout" aria-live="polite"></div>
@@ -255,39 +259,29 @@ function filledBuckets(rows){
  return out;
 }
 // Stacked charts draw areas, so a long period fits the panel width without scrolling.
-function chart(id,rows,series,{stack=false,stackTopFirst=false,overlay=[],secondary=false,sharedScale=false,axisLabels=[],label=s=>s,legendLabel=label,palette=null,peak=false,format=num,exactFormat=format,minimum=()=>false,time=false,gaps=false,fill=false,dailyLimit=null,categorical=false,hatched=[],describe=null,tableHtml=null}={}){
+function chart(id,rows,series,{stack=false,stackTopFirst=false,overlay=[],secondary=false,sharedScale=false,axisLabels=[],label=s=>s,legendLabel=label,palette=null,peak=false,format=num,exactFormat=format,minimum=()=>false,time=false,gaps=false,fill=false,dailyLimit=null}={}){
  if(fill)rows=filledBuckets(rows);
  if(gaps){const formatter=format,exact=exactFormat;format=n=>Number.isFinite(n)?formatter(n):"—";exactFormat=n=>Number.isFinite(n)?exact(n):"—";}
  const allSeries=[...series,...overlay],color=s=>palette?.[s]||colors[allSeries.indexOf(s)%colors.length];
- const patterns=new Map(hatched.map((s,i)=>[s,id+"-hatch-"+i]));
- const bandFill=s=>patterns.has(s)?"url(#"+patterns.get(s)+")":color(s);
- $(id+"-legend").innerHTML=allSeries.map(s=>'<span><i class="key'+(overlay.includes(s)?" line":patterns.has(s)?" hatched":"")+'" style="'+(overlay.includes(s)?"border-color:":"background-color:")+color(s)+'"></i>'+esc(legendLabel(s))+'</span>').join("");
+ $(id+"-legend").innerHTML=allSeries.map(s=>'<span><i class="key'+(overlay.includes(s)?" line":"")+'" style="'+(overlay.includes(s)?"border-color:":"background-color:")+color(s)+'"></i>'+esc(legendLabel(s))+'</span>').join("");
  const prefix=(s,row)=>minimum(s,row)?"≥":"";
- $(id+"-values").innerHTML=tableHtml??valuesTable(rows,allSeries,(n,s,row)=>prefix(s,row)+exactFormat(n,s,row),label);
+ $(id+"-values").innerHTML=valuesTable(rows,allSeries,(n,s,row)=>prefix(s,row)+exactFormat(n,s,row),label);
  const target=$(id+"-chart");target.onpointermove=null;$(id+"-readout").textContent="";
  if(!rows.length){target.innerHTML='<p class="empty">No observations recorded in this period.</p>';return;}
  const W=Math.max(280,target.clientWidth-24),H=240,L=secondary||axisLabels.length?80:time?78:46,R=secondary?80:16,T=secondary||axisLabels.length?30:14,B=time?50:30,w=W-L-R,h=H-T-B,pad=stack?20:8;
- const indices=categorical?new Map(rows.map((row,i)=>[row,i])):null;
- const stamp=r=>indices?indices.get(r):new Date(time?r.at:r.day+"T00:00:00Z").getTime(), first=stamp(rows[0]),last=stamp(rows.at(-1));
+ const stamp=r=>new Date(time?r.at:r.day+"T00:00:00Z").getTime(), first=stamp(rows[0]),last=stamp(rows.at(-1));
  const x=r=>L+(last===first?w/2:pad+(stamp(r)-first)/(last-first)*(w-2*pad));
  // Whole-number ticks need a scale of at least three, or rounding repeats labels.
  const primaryMax=rows.reduce((largest,r)=>Math.max(largest,stack?series.reduce((n,s)=>n+(r[s]||0),0):series.reduce((n,s)=>Math.max(n,r[s]||0),0)),Math.max(dailyLimit??0,format===num?3:1));
  const observedMax=sharedScale?rows.reduce((largest,r)=>Math.max(largest,...overlay.map(s=>r[s]||0)),primaryMax):primaryMax;
- const tickStep=categorical?Math.ceil(observedMax/5):observedMax/3;
- const tickCount=categorical?Math.ceil(observedMax/tickStep):3;
- const max=categorical?tickCount*tickStep:observedMax;
+ const max=observedMax,tickStep=max/3;
  const y=n=>T+h-n/max*h;
  const overlayMax=secondary&&!sharedScale?rows.reduce((largest,r)=>Math.max(largest,...overlay.map(s=>r[s]||0)),1):max;
  const overlayY=n=>T+h-n/overlayMax*h;
  const leftColor=secondary&&!stack&&series.length===1?color(series[0]):"var(--ink)",rightColor=secondary&&overlay.length===1?color(overlay[0]):"var(--ink)";
  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(id)+' trend; '+(axisLabels.length?'left axis: '+esc(axisLabels[0])+'; ':"")+(secondary?'right axis: '+esc(axisLabels[1])+'; ':"")+'exact values follow">';
- if(patterns.size){
-  svg+='<defs>';
-  for(const [s,key] of patterns)svg+='<pattern id="'+key+'" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="'+color(s)+'"/><path d="M-1 5L1 7M0 0L6 6M5 -1L7 1" fill="none" stroke="white" stroke-opacity=".85" stroke-width="1.5"/></pattern>';
-  svg+='</defs>';
- }
  const allMissing=rows.every(r=>r.missing);
- if(!allMissing)for(let i=0;i<=tickCount;i++){const n=tickStep*i;svg+='<line class="gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(n)+'" y2="'+y(n)+'"/><text x="'+(L-8)+'" y="'+(y(n)+4)+'" text-anchor="end"'+(secondary?' style="fill:'+leftColor+'"':"")+'>'+format(n)+'</text>';}
+ if(!allMissing)for(let i=0;i<4;i++){const n=tickStep*i;svg+='<line class="gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(n)+'" y2="'+y(n)+'"/><text x="'+(L-8)+'" y="'+(y(n)+4)+'" text-anchor="end"'+(secondary?' style="fill:'+leftColor+'"':"")+'>'+format(n)+'</text>';}
  if(axisLabels.length&&!allMissing)svg+='<text class="axis-title" transform="translate(12 '+(T+h/2)+') rotate(-90)" text-anchor="middle" dy=".35em" style="fill:'+leftColor+'">'+esc(axisLabels[0])+'</text>';
  if(secondary&&!allMissing){
   svg+='<text class="axis-title" transform="translate('+(W-12)+' '+(T+h/2)+') rotate(90)" text-anchor="middle" dy=".35em" style="fill:'+rightColor+'">'+esc(axisLabels[1])+'</text>';
@@ -302,8 +296,8 @@ function chart(id,rows,series,{stack=false,stackTopFirst=false,overlay=[],second
    const segments=[[]];
    rows.forEach((row,i)=>{if(row.missing||!Number.isFinite(bases[i])||(gaps&&!Number.isFinite(row[s]))){bases[i]=NaN;if(segments.at(-1).length)segments.push([]);return;}const base=bases[i],top=base+(row[s]||0);segments.at(-1).push({row,base,top});bases[i]=top;});
    for(const segment of segments){
-    if(segment.length===1){const {row,base,top}=segment[0];svg+='<rect data-series="'+esc(s)+'" x="'+(x(row)-bw/2)+'" y="'+y(top)+'" width="'+bw+'" height="'+(y(base)-y(top))+'" fill="'+bandFill(s)+'"/>';continue;}
-    if(segment.length){const points=[...segment.map(p=>x(p.row)+","+y(p.top)),...segment.slice().reverse().map(p=>x(p.row)+","+y(p.base))];svg+='<polygon data-series="'+esc(s)+'" points="'+points.join(" ")+'" fill="'+bandFill(s)+'"/>';}
+    if(segment.length===1){const {row,base,top}=segment[0];svg+='<rect data-series="'+esc(s)+'" x="'+(x(row)-bw/2)+'" y="'+y(top)+'" width="'+bw+'" height="'+(y(base)-y(top))+'" fill="'+color(s)+'"/>';continue;}
+    if(segment.length){const points=[...segment.map(p=>x(p.row)+","+y(p.top)),...segment.slice().reverse().map(p=>x(p.row)+","+y(p.base))];svg+='<polygon data-series="'+esc(s)+'" points="'+points.join(" ")+'" fill="'+color(s)+'"/>';}
    }
   }
   for(const row of rows)if(row.missing)svg+='<text x="'+x(row)+'" y="'+(T+h/2)+'" text-anchor="middle">?</text>';
@@ -315,17 +309,10 @@ function chart(id,rows,series,{stack=false,stackTopFirst=false,overlay=[],second
   const limitY=y(dailyLimit);
   svg+=`<line class="daily-limit" x1="${L}" x2="${W-R}" y1="${limitY}" y2="${limitY}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="8 5"><title>Daily cap · ${num(dailyLimit)}</title></line>`;
  }
- const pointText=describe??(row=>allSeries.map(s=>label(s,row)+": "+prefix(s,row)+format(row[s])).join(" · "));
+ const pointText=row=>allSeries.map(s=>label(s,row)+": "+prefix(s,row)+format(row[s])).join(" · ");
  const rowText=row=>row.day+" · "+(row.missing?(row.missingLabel||"History unavailable"):pointText(row));
  rows.forEach((row,index)=>{const desc=rowText(row);svg+='<g tabindex="0" data-chart="'+id+'" data-row="'+index+'" aria-label="'+esc(desc)+'"><title>'+esc(desc)+'</title><rect x="'+(x(row)-8)+'" y="'+T+'" width="16" height="'+h+'" fill="transparent"/>';const dots=stack?overlay:allSeries;dots.forEach(s=>{if(gaps&&!Number.isFinite(row[s]))return;const cy=(overlay.includes(s)?overlayY:y)(row[s]||0);svg+='<circle cx="'+x(row)+'" cy="'+cy+'" r="3" fill="'+color(s)+'"/>';if(minimum(s,row))svg+='<text x="'+(x(row)-5)+'" y="'+(cy-5)+'" text-anchor="end">≥</text>';});svg+='</g>';});
- if(categorical){
-  const ticks=Math.min(rows.length,Math.max(2,Math.floor(w/115)));
-  for(let i=0;i<ticks;i++){
-   const row=rows[ticks===1?0:Math.round(i*(rows.length-1)/(ticks-1))];
-   const anchor=ticks===1?"middle":i===0?"start":i===ticks-1?"end":"middle";
-   svg+='<text x="'+x(row)+'" y="'+(H-6)+'" text-anchor="'+anchor+'">'+esc(row.day)+'</text>';
-  }
- }else if(time){
+ if(time){
   (first===last?[.5]:W>600?[0,.5,1]:[0,1]).forEach(fraction=>{
    const date=new Date(first+(last-first)*fraction).toISOString(),position=L+(first===last?w/2:pad+fraction*(w-2*pad));
    svg+='<text x="'+position+'" y="'+(H-23)+'" text-anchor="'+(fraction===0?"start":fraction===1?"end":"middle")+'">'+date.slice(0,10)+'<tspan x="'+position+'" dy="14">'+date.slice(11,16)+'</tspan></text>';
@@ -338,11 +325,78 @@ function chart(id,rows,series,{stack=false,stackTopFirst=false,overlay=[],second
  }
  target.innerHTML=svg+'</svg>';
  target.onpointerover=describeChartPoint;target.onclick=describeChartPoint;
- target.onpointermove=time||categorical?e=>{
+ target.onpointermove=time?e=>{
   const bounds=target.querySelector("svg").getBoundingClientRect(),position=(e.clientX-bounds.left)*W/bounds.width;
   const nearest=rows.reduce((best,row)=>Math.abs(x(row)-position)<Math.abs(x(best)-position)?row:best);
   $(id+"-readout").textContent=rowText(nearest);
  }:null;
+}
+// All digests of the period must fit the panel width, so the bars become thinner as the period grows.
+function groupedBars(id,rows,bars,layers,{count,axisLabel,describe,tableHtml}){
+ $(id+"-values").innerHTML=tableHtml;
+ const target=$(id+"-chart");target.onpointermove=null;$(id+"-readout").textContent="";
+ if(!rows.length){$(id+"-legend").innerHTML="";target.innerHTML='<p class="empty">No observations recorded in this period.</p>';return;}
+ const W=Math.max(280,target.clientWidth-24),H=240,L=52,R=8,T=20,B=30,w=W-L-R,h=H-T-B,slot=w/rows.length;
+ // The bars keep a clear space between digests. The space between the two bars goes only when a digest has less than 5px.
+ const gap=slot>=24?2:slot>=5?1:0;
+ // A bar is never thinner than 1px. Below 1px for each bar, a pair covers a part of the next pair, and the readout line says so.
+ const bw=Math.max(1,Math.min(18,Math.floor((slot*.75-gap*(bars.length-1))/bars.length))),groupW=bars.length*bw+gap*(bars.length-1);
+ // Diagonal stripes are not clear on a bar thinner than 4px, so a thin bar has horizontal stripes and looks like a dashed line.
+ if(slot<bars.length)$(id+"-readout").textContent="Bars of adjacent digests overlap at this width. A shorter period or the values table shows each digest.";
+ const dashed=bw<4,stripes='<path d="'+(dashed?"M0 1H6M0 4H6":"M-1 5L1 7M0 0L6 6M5 -1L7 1")+'" fill="none" stroke="white" stroke-opacity=".85" stroke-width="'+(dashed?1.2:1.5)+'"/>';
+ const key=(css,color)=>'<i class="key'+css+'" style="background-color:'+color+'"></i>';
+ const keys=(title,entries)=>entries.length?'<span class="legend-group"><span class="legend-title">'+title+'</span>'+entries.join("")+'</span>':"";
+ $(id+"-legend").innerHTML=keys("Destination folder",bars.map(bar=>'<span data-bar="'+esc(bar.key)+'">'+key(" bar"+(bar.hatched?dashed?" dashed":" hatched":""),"var(--muted)")+esc(bar.label+" · "+bar.note)+'</span>'))
+  +keys("Source folder",layers.map(layer=>'<span data-series="'+esc(layer.key)+'">'+key("",layer.color)+esc(layer.label)+'</span>'));
+ const total=(row,bar)=>layers.reduce((n,layer)=>n+count(row,bar,layer),0);
+ const known=rows.filter(row=>!row.missing);
+ // Whole-number ticks need a scale of at least three, or rounding repeats labels.
+ const peak=known.reduce((largest,row)=>Math.max(largest,...bars.map(bar=>total(row,bar))),3);
+ const tickStep=Math.ceil(peak/5),tickCount=Math.ceil(peak/tickStep),max=tickStep*tickCount,y=n=>T+h-n/max*h;
+ const hatch=layer=>id+"-hatch-"+layers.indexOf(layer);
+ let svg='<svg class="grouped-bars" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(id)+' bars; left axis: '+esc(axisLabel)+'; exact values follow">';
+ if(bars.some(bar=>bar.hatched)){
+  svg+='<defs>';
+  for(const layer of layers)svg+='<pattern id="'+hatch(layer)+'" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="'+layer.color+'"/>'+stripes+'</pattern>';
+  svg+='</defs>';
+ }
+ if(known.length){
+  for(let i=0;i<=tickCount;i++){const n=tickStep*i;svg+='<line class="gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(n)+'" y2="'+y(n)+'"/><text x="'+(L-8)+'" y="'+(y(n)+4)+'" text-anchor="end">'+num(n)+'</text>';}
+  svg+='<text class="axis-title" transform="translate(12 '+(T+h/2)+') rotate(-90)" text-anchor="middle" dy=".35em" style="fill:var(--ink)">'+esc(axisLabel)+'</text>';
+ }
+ const rowText=row=>row.day+" · "+(row.missing?row.missingLabel:describe(row));
+ let lastUnknown=-Infinity;
+ rows.forEach((row,index)=>{
+  const desc=rowText(row),centre=L+(index+.5)*slot;
+  svg+='<g tabindex="0" data-chart="'+id+'" data-row="'+index+'" aria-label="'+esc(desc)+'"><title>'+esc(desc)+'</title><rect class="slot" x="'+(L+index*slot)+'" y="'+T+'" width="'+slot+'" height="'+h+'" fill="transparent"/>';
+  if(row.missing){
+   // Question marks of adjacent thin digests must not overlap, so a run of unknown digests shows a mark every 10px.
+   if(centre-lastUnknown>=10){svg+='<text x="'+centre+'" y="'+(T+h/2)+'" text-anchor="middle">?</text>';lastUnknown=centre;}
+  }else bars.forEach((bar,position)=>{
+   const x=Math.round(centre-groupW/2)+position*(bw+gap);
+   let base=0;
+   for(const layer of layers){
+    const n=count(row,bar,layer);
+    if(!n)continue;
+    // A 1px gap below each upper band separates bands of similar colors. The top edge stays exact.
+    const bottom=y(base)-(base?1:0),top=Math.min(y(base+n),bottom-1);
+    svg+='<rect data-bar="'+esc(bar.key)+'" data-series="'+esc(layer.key)+'" x="'+x+'" y="'+top+'" width="'+bw+'" height="'+(bottom-top)+'" fill="'+(bar.hatched?"url(#"+hatch(layer)+")":layer.color)+'"/>';
+    base+=n;
+   }
+   // A recorded zero gets a mark. An unknown digest gets no mark.
+   if(!base)svg+='<rect class="zero" data-bar="'+esc(bar.key)+'" x="'+x+'" y="'+(T+h-2)+'" width="'+bw+'" height="2"/>';
+   if(bw>=14)svg+='<text x="'+(x+bw/2)+'" y="'+(y(base)-5)+'" text-anchor="middle">'+num(base)+'</text>';
+  });
+  svg+='</g>';
+ });
+ const ticks=Math.min(rows.length,Math.max(2,Math.floor(w/140)));
+ for(let i=0;i<ticks;i++){
+  const index=ticks===1?0:Math.round(i*(rows.length-1)/(ticks-1)),centre=L+(index+.5)*slot;
+  const anchor=centre-L<42?"start":W-R-centre<42?"end":"middle";
+  svg+='<line class="tick" x1="'+centre+'" x2="'+centre+'" y1="'+(T+h)+'" y2="'+(T+h+5)+'"/><text x="'+(anchor==="start"?L:anchor==="end"?W-R:centre)+'" y="'+(H-6)+'" text-anchor="'+anchor+'">'+esc(rows[index].day)+'</text>';
+ }
+ target.innerHTML=svg+'</svg>';
+ target.onpointerover=describeChartPoint;target.onclick=describeChartPoint;
 }
 function table(rows,headers){return '<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</tbody></table>';}
 function instapaperFolderSeries(intervals){
@@ -741,31 +795,26 @@ function renderReadnextPulls(digests, digestLabel){
  const allFolders=[...new Set(destinations.flatMap(dest=>foldersFor(data.kindle||[],dest)))].sort((a,b)=>a.localeCompare(b));
  const visible=new Map(destinations.map(dest=>[dest,new Set(foldersFor(digests,dest))]));
  const folders=allFolders.filter(name=>destinations.some(dest=>visible.get(dest).has(name)));
- const routes=allFolders.flatMap((name,i)=>destinations.filter(dest=>visible.get(dest).has(name)).map(dest=>({
-  name,dest,key:dest+":"+name,label:folderName(name)+" → "+folderName(dest),
-  color:colors[i]??`hsl(${(i*137.508)%360} 42% 44%)`
- })));
+ // A folder keeps its color when the period changes, so the index comes from the full history.
+ const layers=allFolders.map((name,i)=>({key:name,label:folderName(name),color:colors[i]??`hsl(${(i*137.508)%360} 42% 44%)`})).filter(layer=>folders.includes(layer.key));
+ const routes=folders.flatMap(name=>destinations.filter(dest=>visible.get(dest).has(name)).map(dest=>({name,dest,label:folderName(name)+" → "+folderName(dest)})));
  const count=(counts,name)=>Object.hasOwn(counts,name)?counts[name]:0;
- const rows=digests.map(doc=>{
-  const pulls=doc.readnext_pulls;
-  const row={day:digestLabel(doc),missing:!pulls,missingLabel:"Pull history unavailable",pulls};
-  if(pulls)for(const route of routes)row[route.key]=count(pulls[route.dest],route.name);
-  return row;
- });
+ const rows=digests.map(doc=>({day:digestLabel(doc),missing:!doc.readnext_pulls,missingLabel:"Pull history unavailable",pulls:doc.readnext_pulls}));
  const total=counts=>Object.values(counts).reduce((sum,n)=>sum+n,0);
  const values=rows.slice().reverse().flatMap(row=>destinations.map(dest=>{
   const counts=row.pulls?.[dest];
   return [row.day,folderName(dest),counts?total(counts):"—",...folders.map(name=>counts?count(counts,name):"—")];
  }));
- const labels=new Map(routes.map(r=>[r.key,r.label]));
  const describe=row=>[
   ...destinations.map(dest=>folderName(dest)+" "+num(total(row.pulls[dest]))),
-  ...routes.filter(r=>row[r.key]>0).map(r=>r.label+" "+num(row[r.key]))
+  ...routes.filter(r=>count(row.pulls[r.dest],r.name)>0).map(r=>r.label+" "+num(count(row.pulls[r.dest],r.name)))
  ].join(" · ");
- chart("kindle-readnext",rows,routes.map(r=>r.key),{
-  stack:true,categorical:true,axisLabels:["Bookmarks pulled"],
-  palette:Object.fromEntries(routes.map(r=>[r.key,r.color])),label:s=>labels.get(s),
-  hatched:routes.filter(r=>r.dest==="morpheus").map(r=>r.key),describe,
+ // The bar position gives the destination. The stripes keep it clear when only one bar of a pair has a value.
+ groupedBars("kindle-readnext",rows,[
+  {key:"smith",label:"Smith",note:"left bar, solid"},
+  {key:"morpheus",label:"Morpheus",note:"right bar, striped",hatched:true}
+ ],layers,{
+  count:(row,bar,layer)=>count(row.pulls[bar.key],layer.key),axisLabel:"Bookmarks pulled",describe,
   tableHtml:table(values,["UTC digest","Destination","Bookmarks moved",...folders.map(folderName)])
  });
 }
