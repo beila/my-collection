@@ -1,0 +1,214 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Tell HN: Merry Christmas</title><meta name="hacker-news-discussion-id" content="51039205"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="hacker-news-discussion-content-hash" content="b3ac73b3acf47e2ca94335544d7cad9c9e7c6ab37d48fb5dbf742aac72d11001"><meta name="hacker-news-discussion-article-format" content="15"><link rel="canonical" href="https://beila.github.io/my-collection/hacker-news-discussion/51039205.html"><style>body{margin:0;color:#222;background:#fff;font:18px/1.65 Georgia,serif}.instapaper_body{max-width:48rem;margin:0 auto;padding:2rem 1.25rem 4rem}a{color:#075fad;overflow-wrap:anywhere}.discussion-replies{margin-left:1.25rem;padding-left:1rem;border-left:2px solid #ddd}.discussion-entry{margin:1.25rem 0}.discussion-counts{color:#666;font-size:.9em}pre{overflow-x:auto}img{max-width:100%;height:auto}</style><meta property="og:title" content="Tell HN: Merry Christmas"><meta property="og:description" content="Tell HN: Merry Christmas · Bluestein · 2026-12-24 · Hacker News source — Hacker News submission."><meta property="og:url" content="https://beila.github.io/my-collection/hacker-news-discussion/51039205.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary"></head><body><div class="instapaper_body"><p>Tell HN: Merry Christmas · Bluestein · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039205">Hacker News source</a> — Hacker News submission.</p><p></p><pre><code>  Virtual UM66T -- melody ROM dump (reconstruction)
+  Source: Ken Shirriff, 'Reverse-engineering a tiny 1980s chip that plays Christmas tunes'
+  Word = 6 bits: 4-bit pitch code + 2-bit duration (00=8th, 01=quarter, 10=half)
+
+  w00: 000100  START/loop code             
+  w01: 011100  E5  eighth                  Jingle Bells
+  w02: 011100  E5  eighth                  
+  w03: 011101  E5  quarter                 
+  w04: 011100  E5  eighth                  
+  w05: 011100  E5  eighth                  
+  w06: 011101  E5  quarter                 
+  w07: 011100  E5  eighth                  
+  w08: 100100  G5  eighth                  
+  w09: 010100  C5  eighth                  
+  w10: 011000  D5  eighth                  
+  w11: 011110  E5  half                    
+  w12: 100000  F5  eighth                  
+  w13: 100000  F5  eighth                  
+  w14: 100000  F5  eighth                  
+  w15: 100001  F5  quarter                 
+  w16: 100000  F5  eighth                  
+  w17: 011100  E5  eighth                  
+  w18: 011101  E5  quarter                 
+  w19: 011100  E5  eighth                  
+  w20: 011000  D5  eighth                  
+  w21: 011001  D5  quarter                 
+  w22: 011100  E5  eighth                  
+  w23: 011001  D5  quarter                 
+  w24: 100110  G5  half                    
+
+  w25: 001000  G4  eighth                  Santa Claus Is Coming to Town
+  w26: 001000  G4  eighth                  
+  w27: 011100  E5  eighth                  
+  w28: 100000  F5  eighth                  
+  w29: 100101  G5  quarter                 
+  w30: 001100  A4  eighth                  
+  w31: 001100  A4  eighth                  
+  w32: 100000  F5  eighth                  
+  w33: 100100  G5  eighth                  
+  w34: 101001  A5  quarter                 
+  w35: 010000  B4  eighth                  
+  w36: 010000  B4  eighth                  
+  w37: 100100  G5  eighth                  
+  w38: 101000  A5  eighth                  
+  w39: 101101  B5  quarter                 
+  w40: 110010  C6  half                    
+
+  w41: 010101  C5  quarter                 We Wish You a Merry Christmas
+  w42: 100000  F5  eighth                  
+  w43: 100000  F5  eighth                  
+  w44: 100100  G5  eighth                  
+  w45: 100000  F5  eighth                  
+  w46: 011100  E5  eighth                  
+  w47: 011001  D5  quarter                 
+  w48: 011001  D5  quarter                 
+  w49: 010101  C5  quarter                 
+  w50: 100000  F5  eighth                  
+  w51: 100000  F5  eighth                  
+  w52: 100100  G5  eighth                  
+  w53: 100000  F5  eighth                  
+  w54: 011100  E5  eighth                  
+  w55: 011101  E5  quarter                 
+  w56: 011101  E5  quarter                 
+  w57: 100100  G5  eighth                  
+  w58: 100100  G5  eighth                  
+  w59: 101000  A5  eighth                  
+  w60: 100100  G5  eighth                  
+  w61: 100000  F5  eighth                  
+  w62: 011110  E5  half                    
+  w63: 000100  START/loop code             (loop back)
+
+  Scale ROM (reconstructed; N = LFSR shifts, f = 32768/N):
+    code  note     start    N    f_out  cents off
+  000010    G4 1001010   84   390.1      -8.4
+  000011    A4 0000101   74   442.8     +11.0
+  000100    B4 0100011   66   496.5      +9.1
+  000101    C5 0100100   63   520.1     -10.4
+  000110    D5 0110110   56   585.1      -6.5
+  000111    E5 1011010   50   655.4     -10.3
+  001000    F5 1111011   47   697.2      -3.1
+  001001    G5 0011011   42   780.2      -8.4
+  001010    A5 1011000   37   885.6     +11.0
+  001011    B5 0100101   33   993.0      +9.1
+  001100    C6 1101001   31  1057.0     +17.3</code></pre><p></p><h2 id="discussion-heading">Discussion (40 selected of 324)</h2><hr class="discussion-entry-marker" data-entry-id="51043404" data-depth="0"><p>kens · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51043404">comment</a><br/>I wasn't expecting my melody chip to become a whole thing on HN. Anyway, Merry Christmas and happy holidays, everyone!</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51039762" data-depth="0"><p>whoisflavia · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039762">comment</a><br/>Merry Xmas! And happy holidays!</p><p></p><pre><code>         *             ,
+                     _/^\_
+                    &lt;     &gt;
+   *                 /.-.\         *
+            *        `/&amp;\`                   *
+                    ,@.*;@,
+                   /_o.I %_\    *
+      *           (`'--:o(_@;
+                 /`;--.,__ `')             *
+                ;@`o % O,*`'`&amp;\
+          *    (`'--)_@ ;o %'()\      *
+               /`;--._`''--._O'@;
+              /&amp;*,()~o`;-.,_ `""`)
+   *          /`,@ ;+&amp; () o*`;-';\
+             (`""--.,_0 +% @' &amp;()\
+             /-.,_    ``''--....-'`)  *
+        *    /@%;o`:;'--,.__   __.'\
+            ;*,&amp;(); @ % &amp;^;~`"`o;@();         *
+            /(); o^~; &amp; ().o@*&amp;`;&amp;%O\
+      jgs   `"="==""==,,,.,="=="==="`
+         __.----.(\-''#####---...___...-----._
+       '`         \)_`"""""`
+               .--' ')
+             o(  )_-\
+               `"""` `</code></pre><p></p><p class="discussion-counts" data-descendant-count="0">0 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51039960" data-depth="0"><p>Grosvenor · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039960">comment</a><br/>Hacker News reply.</p><p></p><pre><code>         *             ,
+                      _/^\_
+                     &lt;     &gt;
+    *                 /.-.\         *
+             *        `/&amp;\`                   *
+                     ,@.*;@,
+                    /_o.I %_\    *
+       *           (`'--:o(_@;
+                  /`;--.,__ `')             *
+                 ;@`o % O,*`'`&amp;\
+           *    (`'--)_@ ;o %'()\      *
+                /`;--._`''--._O'@;
+               /&amp;*,()~o`;-.,_ `""`)
+    *          /`,@ ;+&amp; () o*`;-';\
+              (`""--.,_0 +% @' &amp;()\
+              /-.,_    ``''--....-'`)  *
+         *    /@%;o`:;'--,.__   __.'\
+             ;*,&amp;(); @ % &amp;^;~`"`o;@();         *
+             /(); o^~; &amp; ().o@*&amp;`;&amp;%O\
+       jgs   `"="==""==,,,.,="=="==="`
+          __.----.(\-''#####---...___...-----._
+        '`         \)_`"""""`
+                .--' ')
+              o(  )_-\
+                `"""` `
+
+</code></pre><p>
+Merry Christmas HN!</p><p>Here's my X-Mas gift to you:
+<a href="https://kwc.im/wp-content/uploads/2026/12/GKP_2026_27-1.pdf">kwc.im/wp-content/uploads/2026/12/GKP_2026_27-1.pdf</a></p><p></p><p class="discussion-counts" data-descendant-count="6">6 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51045369" data-depth="0"><p>specproc · 2026-12-25 · <a href="https://news.ycombinator.com/item?id=51045369">comment</a><br/>To all the people, alone in their relationship, with their family, with a bottle of wine, dejected and tired and scared.</p><p>Merry Christmas.</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51040753" data-depth="0"><p>herbst · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51040753">comment</a><br/>Hacker News reply.</p><p></p><pre><code>           *
+          / \
+         /o.o\
+        /_x_x_\
+       /o..o..o\
+      /_x_x_x_x_\
+     /o..o..o..o.\
+    /_____________\
+          | |
+          |_|
+
+    MERRY CHRISTMAS
+       HACKER NEWS
+
+   while(alive) {
+     be_kind();
+     keep_hacking();
+   }</code></pre><p></p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51039861" data-depth="0"><p>jiag293 · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039861">comment</a><br/>⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⣀⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣄⠄⠄⠄⠄
+⠄⠄⠄⠄⠄⢀⣀⣀⡀⠄⠄⠄⡠⢲⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡀⠄⠄
+⠄⠄⠄⠔⣈⣀⠄⢔⡒⠳⡴⠊⠄⠸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⣿⣿⣧⠄⠄
+⠄⢜⡴⢑⠖⠊⢐⣤⠞⣩⡇⠄⠄⠄⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠄⠝⠛⠋⠐
+⢸⠏⣷⠈⠄⣱⠃⠄⢠⠃⠐⡀⠄⠄⠄⠄⠙⠻⢿⣿⣿⣿⣿⣿⣿⣿⡿⠛⠸⠄⠄⠄⠄
+⠈⣅⠞⢁⣿⢸⠘⡄⡆⠄⠄⠈⠢⡀⠄⠄⠄⠄⠄⠄⠉⠙⠛⠛⠛⠉⠉⡀⠄⠡⢀⠄⣀
+⠄⠙⡎⣹⢸⠄⠆⢘⠁⠄⠄⠄⢸⠈⠢⢄⡀⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠃⠄⠄⠄⠄⠄
+⠄⠄⠑⢿⠈⢆⠘⢼⠄⠄⠄⠄⠸⢐⢾⠄⡘⡏⠲⠆⠠⣤⢤⢤⡤⠄⣖⡇⠄⠄⠄⠄⠄
+⣴⣶⣿⣿⣣⣈⣢⣸⠄⠄⠄⠄⡾⣷⣾⣮⣤⡏⠁⠘⠊⢠⣷⣾⡛⡟⠈⠄⠄⠄⠄⠄⠄
+⣿⣿⣿⣿⣿⠉⠒⢽⠄⠄⠄⠄⡇⣿⣟⣿⡇⠄⠄⠄⠄⢸⣻⡿⡇⡇⠄⠄⠄⠄⠄⠄⠄
+⠻⣿⣿⣿⣿⣄⠰⢼⠄⠄⠄⡄⠁⢻⣍⣯⠃⠄⠄⠄⠄⠈⢿⣻⠃⠈⡆⡄⠄⠄⠄⠄⠄
+⠄⠙⠿⠿⠛⣿⣶⣤⡇⠄⠄⢣⠄⠄⠈⠄⢠⠂⠄⠁⠄⡀⠄⠄⣀⠔⢁⠃⠄⠄⠄⠄⠄
+⠄⠄⠄⠄⠄⣿⣿⣿⣿⣾⠢⣖⣶⣦⣤⣤⣬⣤⣤⣤⣴⣶⣶⡏⠠⢃⠌⠄⠄⠄⠄⠄⠄
+⠄⠄⠄⠄⠄⠿⠿⠟⠛⡹⠉⠛⠛⠿⠿⣿⣿⣿⣿⣿⡿⠂⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄
+⠠⠤⠤⠄⠄⣀⠄⠄⠄⠑⠠⣤⣀⣀⣀⡘⣿⠿⠙⠻⡍⢀⡈⠂⠄⠄⠄⠄⠄⠄⠄⠄⠄
+⠄⠄⠄⠄⠄⠄⠑⠠⣠⣴⣾⣿⣿⣿⣿⣿⣿⣇⠉⠄⠻⣿⣷⣄⡀⠄⠄⠄⠄⠄⠄⠄⠄</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51039487" data-depth="0"><p>icantevenhold · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039487">comment</a><br/>Hacker News reply.</p><p></p><pre><code>       ___
+      |___|
+     _|___|_
+     ( •‿• )
+  ──&lt;(  ●  )&gt;──
+    (   ●   )
+   (    ●    )
+    ‾‾‾‾‾‾‾‾‾</code></pre><p></p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51039806" data-depth="0"><p>7moritz7 · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039806">comment</a><br/>Merry Christmas! Enjoy the food, and let's see where humanity will stand during the next holidays. I'm staying optimistic and think 2027 will be a very rewarding year, atleast for nerds.</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51043745" data-depth="0"><p>realty_geek · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51043745">comment</a><br/>Merry Christmas everyone!!</p><p>I've just seen someone else sharing a game.  Hope its okay to share mine too.  Its a house price guessing game.  Currently UK only though now I think about it maybe I could do a global one specially for HN.  Will work on that.  In the meantime hope you enjoy this:<br/>sor.housepriceguess.com (<a href="https://sor.housepriceguess.com/">link</a>)</p><p></p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51039497" data-depth="0"><p>recursivedoubts · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039497">comment</a><br/>slopped out a player: <a href="https://1cg.github.io/um66t/">1cg.github.io/um66t/</a></p><p>merry christmas</p><hr class="discussion-entry-marker" data-entry-id="51039648" data-depth="1"><p>binary132 · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039648">comment</a><br/>doesn’t play on my ios safari</p><p class="discussion-counts" data-descendant-count="4" data-omitted-sibling-count="1">4 descendants. 1 later sibling omitted.</p><hr class="discussion-entry-marker" data-entry-id="51040352" data-depth="0"><p>wiradikusuma · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51040352">comment</a><br/>In the old days of monochrome Nokia phones, people used to send each other ASCII art and "collect" them. I miss those times. Merry Christmas!</p><p class="discussion-counts" data-descendant-count="2">2 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51039809" data-depth="0"><p>iugtmkbdfil834 · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039809">comment</a><br/>^^ merry christmas ye heathens</p><p class="discussion-counts" data-descendant-count="5">5 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51039512" data-depth="0"><p>Den_VR · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039512">comment</a><br/>And the NORAD Santa tracker still tracks.</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51039654" data-depth="0"><p>atheljcarlton · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039654">comment</a><br/>merry christmas and have a hacky new year</p><p class="discussion-counts" data-descendant-count="2">2 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51039957" data-depth="0"><p>bbkane · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039957">comment</a><br/>Merry Christmas!! I hope you and your family are well and taking some time to refresh and spend time together. God bless!!</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51043581" data-depth="0"><p>silisili · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51043581">comment</a><br/>No red and green numbers this year?  Or was that just Christmas day, I forget.</p><p>Edit:  Oh yeah, Merry Christmas everyone.</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51040508" data-depth="0"><p>__rito__ · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51040508">comment</a><br/>Merry Christmas!</p><p>Looking forward to the cake today!</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51044919" data-depth="0"><p>NKosmatos · 2026-12-25 · <a href="https://news.ycombinator.com/item?id=51044919">comment</a><br/>Merry Christmas - Καλά Χριστούγεννα (in modern Greek).</p><p>Many people tend to forget that Christmas actually has the name of Christ (Χριστός in Greek) and that’s the reason many westerners use Xmas or X-mas for this celebration.<br/>en.wikipedia.org/wiki/Christmas#Etymology (<a href="https://en.wikipedia.org/wiki/Christmas#Etymology">link</a>)</p><p>The meaning and celebrations of Christmas have changed all these years, and most importantly the number of religious people have drastically changed, but that doesn’t mean that we can’t celebrate(believers/non believers) and we can’t be joyous and keep only the good things from all of it.</p><p>Religious people can post crosses and verses from the Bible, but that doesn’t mean that they’re occultists, secularists, or fanatics. People can believe whatever they want or don’t believe at all. There is no reason to fight or hate each other, especially here in HN.</p><p>With so many religions in the world and so many sufferings caused by their followers (on their name), it’s understandable for educated and people in technology to have an aversion for religions, but please try to be open minded and let’s all focus on the important things :-)</p><p>Wishing a good and healthy holiday season for all and a happy new year!</p><p>P.S. Should we start fighting why we’re celebrating new year on January 1st? Should we argue about the actual date of the birth and why 25th of December was selected? Perhaps we can fight about the different calendars and why most of us are using the Gregorian calendar and have based our modern lives on it ;-)</p><p></p><p></p><p></p><p></p><p></p><p></p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51041632" data-depth="0"><p>tills13 · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51041632">comment</a><br/>And people say homosexuality is shoved down their throats by modern society... weird thread and inappropriate for HN.</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51039918" data-depth="0"><p>GaryBluto · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039918">comment</a><br/>Anybody notice the Christmas theme hasn't been enabled this year?</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51042242" data-depth="0"><p>rarisma · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51042242">comment</a><br/>Merry Chrysler</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51041711" data-depth="0"><p>lemiffe · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51041711">comment</a><br/>Merry Xmas!</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51039938" data-depth="0"><p>owen7 · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039938">comment</a><br/>Happy Holidays!</p><p class="discussion-counts" data-descendant-count="1">1 descendant.</p><hr class="discussion-entry-marker" data-entry-id="51041570" data-depth="0"><p>brent_noorda · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51041570">comment</a><br/>ABCDE
+FGHIJ
+KMNOP
+QRSTU
+VWXYZ</p><p class="discussion-counts" data-descendant-count="2">2 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51041774" data-depth="0"><p>tamimio · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51041774">comment</a><br/>It’s a good reminder that none of these celebrations have anything to do with Christ or Christianity in general, the timing was changed to match saturnalia, a pagan roman celebrations, plus other pagan festivals happened too around this time of the year during Roman times, like solis invictus. The rituals too are pagan from the Yule, the tree, bells, snow, colors, giving gifts, and all were all added later.</p><hr class="discussion-entry-marker" data-entry-id="51041962" data-depth="1"><p>TrnsltLife · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51041962">comment</a><br/>Christmas isn't pagan. Here's an article from an Eastern Orthodox writer but you can research the claims yourself.<br/>www.thegoodshepherd.org.au/blog/why-christmas-not-pa... (<a href="https://www.thegoodshepherd.org.au/blog/why-christmas-not-pagan">link</a>)</p><p>The Christian choice of December 25th is linked to it being 9 months after passover which was a traditional date for the annunciation of Jesus incarnation to Mary.</p><p>And Solis Invictus was declared by imperial decree at a date after we have Christians recorded as celebrating Christmas.</p><p>Christmas trees come from a religious pageant where the tree was from the garden of Eden. Etc.</p><p></p><p></p><p></p><p class="discussion-counts" data-descendant-count="8" data-omitted-sibling-count="4">8 descendants. 4 later siblings omitted.</p><hr class="discussion-entry-marker" data-entry-id="51039713" data-depth="0"><p>danebalia · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039713">comment</a><br/>Hacker News reply.</p><p></p><pre><code>                        *
+        _              /.\
+       | |            /..o\
+   ____| |____       /..o..\
+  |____   ____|     /.o...o.\
+       | |         /....o....\
+       | |        /.o.....o...\
+       | |       /...o.....o...\
+       | |       ^^^^^^[_]^^^^^^
+   ____|_|_____________[_]______
+
+           MERRY CHRISTMAS!
+
+  "For unto you is born this day in the city
+  of David a Saviour, which is Christ the
+  Lord." (Luke 2:11, KJV)</code></pre><p></p><hr class="discussion-entry-marker" data-entry-id="51040757" data-depth="1"><p>abixb · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51040757">comment</a><br/>May the Lord and the Holy Spirit look over our species as we build and deploy the most powerful piece of technology since the beginning of recorded history and human civilization.</p><p class="discussion-counts" data-descendant-count="20" data-omitted-sibling-count="2">20 descendants. 2 later siblings omitted.</p><hr class="discussion-entry-marker" data-entry-id="51044305" data-depth="0"><p>ellis0n · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51044305">comment</a><br/>Hacker News reply.</p><p></p><pre><code>  ..........*..........    MERRY CHRISTMAS!
+  ........./^\.........
+  ......../+~%\........
+  ......./^~@~^\.......    @ E5 659.255 Hz
+  ....../+~._.~+\......    % G5 783.991 Hz
+  ...../____@____\.....    &amp; C5 523.251 Hz
+  ......./@~._@\.......    + D5 587.330 Hz
+  ....../@:^'~@~\......    o F5 698.456 Hz
+  ...../o~._^:^:o\.....
+  ..../^:^'~o~._^:\....    BPM    240
+  .../___o_____o___\...    
+  ...../+~._^:^:@\.....    
+  ..../^:^'~&amp;~._^:\....    
+  .../@~._^:^:%~._^\...
+  ../^:^'~@~._^:^'~@\..    
+  ./__@___@__'~@~__@_\.
+  .........|||.........
+  ........_/|\_........
+  
+</code></pre><p>
+You can play this in your browser's console. Made in Astra 6.3, no malware.</p><p>(()=&gt;{let t=String.raw`..........<i>..........,........./^\.........,......../+~%\........,......./^~@~^\.......,....../+~._.~+\......,...../____@____\.....,......./@~._@\.......,....../@:^'~@~\......,...../o~._^:^:o\.....,..../^:^'~o~._^:\....,.../___o_____o___\...,...../+~._^:^:@\.....,..../^:^'~&amp;~._^:\....,.../@~._^:^:%~._^\...,../^:^'~@~._^:^'~@\..,./__@___@__'~@~__@_\.,.........|||.........,........_/|\_........`.split(","),b=document.body.appendChild(document.createElement("pre")),l=[],a,h,d=[2,2,4,2,2,4,2,2,3,1,6,0,2,2,3,1,2,2,2,1,1,2,2,2,2,4,4],f={"@":659.255,"%":783.991,"&amp;":523.251,"+":587.33,o:698.456};b.style="position:fixed;inset:0;margin:0;background:#03191d;display:grid;place-content:center;font:bold min(5vw,4vh,24px)/1 monospace;cursor:pointer;z-index:2147483647";let r=t.map(s=&gt;[...s].map(c=&gt;{let e=document.createElement("span");e.textContent=c;e.style.color=c=="."?"#214148":f[c]?"salmon":c=="</i>"?"gold":"#50bf95";return e}));for(let row of [...r].reverse())for(let e of row)if(f[e.textContent])l.push(e);for(let row of r){let v=document.createElement("div");v.append(...row);b.append(v)}let star=r[0][10];b.onclick=()=&gt;{if(a){if(a.state=="suspended"){a.resume();return}cancelAnimationFrame(h);a.close();a=null;l.forEach(e=&gt;{e.style.color="salmon";e.style.textShadow=""});star.style.textShadow="";return}a=new AudioContext();a.resume();let R=48000,B=a.createBuffer(1,R<i>8,R),P=B.getChannelData(0),p=0,n=0,L=[];d.forEach((v,i)=&gt;{if(i==11){p+=12000;return}let e=l[n++],F=f[e.textContent],w=v</i>6000,q=Math.floor(w<i>(i&lt;6?(v==2?.90:.94):i==26?1:.984));L.push([p,p+q,e]);for(let j=0;j&lt;q;j++)P[p+j]=.12</i>Math.sign(Math.sin(2<i>Math.PI</i>F<i>j/R))</i>Math.min(1,j/60,(q-j-1)/300);p+=w});let s=a.createBufferSource();s.buffer=B;s.loop=true;s.connect(a.destination);let start=a.currentTime;s.start(start);let draw=()=&gt;{let x=(a.currentTime-start)*R%B.length;for(let [u,v,e] of L){let on=x&gt;=u&amp;&amp;x&lt;v;e.style.color=on?"white":"salmon";e.style.textShadow=on?"0 0 15px gold":""}star.style.textShadow=x&gt;=p-24000?"0 0 20px gold":"";h=requestAnimationFrame(draw)};draw()};b.click()})()</p><p></p><p class="discussion-counts" data-descendant-count="3">3 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51042461" data-depth="0"><p>LightBug1 · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51042461">comment</a><br/>Bethlehem, the birthplace of Jesus, is in Palestine.</p><p>Happy Christmas.</p><p class="discussion-counts" data-descendant-count="2">2 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51040663" data-depth="0"><p>__rito__ · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51040663">comment</a><br/>Merry Christmas.</p><p>I am looking for a physical "study Bible" to read, for a while.</p><p>Which one is the best? All options in India are very expensive.</p><p>I am not a Christian, but Jesus Christ is a revered figure. I loved his depiction in novels like Ben Hur, and Master and Margarita. Him being one with His Father is an intriguing concept to someone who studies Advaita Vedanta. His having a human body, and suffering in it with humans is something I find amazing.</p><p>Taking the opportunity in this thread to ask this question, as HN crowd's reading habits overlap mine quite significantly.</p><p>After reading about Cane and Abel in Ishmael by Quinn, I was touched. And Ecclesiastes 9:11, at a certain point touched me profoundly.</p><p></p><p></p><p></p><p></p><hr class="discussion-entry-marker" data-entry-id="51041165" data-depth="1"><p>tonymet · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51041165">comment</a><br/>ESV Student Study Bible (TruTone, Chestnut) <a href="https://a.co/d/08GEsMe1">a.co/d/08GEsMe1</a></p><p>I was first drawn to this study bible by its academic beauty. It has fantastic structure, typography, layout , graphic design &amp; content.  Even non believers will marvel at how well presented the trove of bible content and notes is.  It has an excellent and concise introduction to each Testament, and each book has introductions and maps. Every major bible character receives a summary, as do the major narrative events and messages.</p><p>The bible isn’t a book, it’s a library and this study bible helps you enter that library at any point with enough context to have an edifying experience.</p><p></p><p class="discussion-counts" data-descendant-count="4" data-omitted-sibling-count="1">4 descendants. 1 later sibling omitted.</p><hr class="discussion-entry-marker" data-entry-id="51039932" data-depth="0"><p>afpx · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039932">comment</a><br/>Without Jesus Christ none of this would have been possible. He gave us the concept of universal human dignity and freedom. Praise his eternal glory.</p><hr class="discussion-entry-marker" data-entry-id="51040614" data-depth="1"><p>jurgenaut23 · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51040614">comment</a><br/>Without Alan Turing, none of this would have been possible. He gave us the concept of universal computing machines and freed us from nazism. Yet he was chemically castrated and ultimately died because of Christian morality (or an interpretation thereof).</p><p class="discussion-counts" data-descendant-count="20">20 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51041526" data-depth="1"><p>andrepd · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51041526">comment</a><br/>Unavailable comment.</p><p class="discussion-counts" data-descendant-count="12" data-omitted-sibling-count="0">12 descendants. 0 later siblings omitted.</p><hr class="discussion-entry-marker" data-entry-id="51042401" data-depth="0"><p>tavavex · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51042401">comment</a><br/>Am I the only one who's surprised at how religious this thread is? There's more crosses, Bible quotes and proselytizing here than in any other communities I follow. It's especially interesting because I'd expect technologists to lean the other way.</p><p>Or is this an American thing? Where I am, Christmas has basically become almost secular with only religious roots but no serious adherence to deity worship outside of groups that are already very religious. How serious are Americans about religion during Christmas?</p><p class="discussion-counts" data-descendant-count="13">13 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51041043" data-depth="0"><p>beltsazar · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51041043">comment</a><br/>Merry Christmas!</p><p>Regardless of whether you believe it's real/not, Christmas is the beginning* of the greatest (real/fictional) story ever. The most supreme being came into His creation to save His creations by sacrificing Himself?? He didn't really have to—He could have just abandoned us. But He didn't. What an agape (love) story!</p><p>* The climax is Easter.</p><p></p><p class="discussion-counts" data-descendant-count="3">3 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51039457" data-depth="0"><p>classified · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51039457">comment</a><br/>Given the absurd state of the matter, how many copyright violations does a chip that plays Christmas tunes represent?</p><p>Merry Christmas.</p><p class="discussion-counts" data-descendant-count="2">2 descendants.</p><hr class="discussion-entry-marker" data-entry-id="51043997" data-depth="0"><p>doublerabbit · 2026-12-24 · <a href="https://news.ycombinator.com/item?id=51043997">comment</a><br/>I don't acknowledge nor enjoy these seasonal yearly commotions. Yes, I loathe Christmas, deal with it.</p><p>Most folk seem to want to inflict Christmas on me, I hate it. But to those that do celebrate, Happy Seasonal Holidays.</p><p class="discussion-counts" data-descendant-count="1" data-omitted-sibling-count="0">1 descendant. 0 later siblings omitted.</p></div></body></html>
