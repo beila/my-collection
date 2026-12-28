@@ -35,6 +35,9 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: "1024"
+          GIT_HTTP_LOW_SPEED_TIME: "45"
         with:
           persist-credentials: false
       - name: Restore the latest cumulative checkpoint
