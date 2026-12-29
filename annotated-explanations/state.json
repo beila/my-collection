@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T12:48:43Z",
+  "updated_at": "2026-12-29T19:14:57Z",
   "articles": {
     "1815258460": {
       "slug": "effectful-storage-abstraction-explained",
@@ -772,6 +772,34 @@
       "instapaper_api_verification": {
         "status": "passed",
         "verified_at": "2026-12-28T12:48:43Z"
+      },
+      "generation_workflow": {
+        "research_model": "global.openai.gpt-6.2-sol",
+        "writer_model": "global.openai.gpt-6.2-sol",
+        "reviewer_model": "global.openai.gpt-6.2-astra",
+        "generation_model": "global.openai.gpt-6.2-sol"
+      },
+      "delivery_owner": "scheduler",
+      "kindle_delivery_owner": "user_managed",
+      "deleted_superseded_bookmark_ids": []
+    },
+    "2069217692": {
+      "slug": "we-ported-the-original-doom-to-sql-sqldoom-2069217692",
+      "title": "We ported the original Doom to SQL — SQLDoom은 어떻게 앞에 있는 벽부터 찾을까요? — 그림으로 보는 SQLDoom의 서브섹터 방문 순서",
+      "source_title": "We ported the original Doom to SQL — SQLDoom은 어떻게 앞에 있는 벽부터 찾을까요?",
+      "article_title": "그림으로 보는 SQLDoom의 서브섹터 방문 순서",
+      "source_bookmark_id": "2069217692",
+      "cypher_source_bookmark_id": "2069217692",
+      "source_url": "https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-2048352911/index.html",
+      "article_format": 1,
+      "source_sha256": "d6ae99b629dee324b1214fd88642dd46c34c25ba251a3e63e79791582ed9cf11",
+      "html_sha256": "d3e8afaf4d774b73cc71a44eb4849c8af78a01fd18c0067581093e6349808f44",
+      "canonical_url": "https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-sqldoom-2069217692/",
+      "instapaper_url": "https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-sqldoom-2069217692/index.html",
+      "instapaper_bookmark_id": "2069710718",
+      "instapaper_api_verification": {
+        "status": "passed",
+        "verified_at": "2026-12-29T19:14:57Z"
       },
       "generation_workflow": {
         "research_model": "global.openai.gpt-6.2-sol",
