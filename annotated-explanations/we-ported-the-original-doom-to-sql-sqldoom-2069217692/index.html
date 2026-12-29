@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>We ported the original Doom to SQL — SQLDoom은 어떻게 앞에 있는 벽부터 찾을까요? — 그림으로 보는 SQLDoom의 서브섹터 방문 순서</title>
+<meta content="카메라가 분할선을 건너면 SQLDoom의 방문 순서와 이진 정렬값이 어떻게 바뀌는지 두 지도로 설명합니다." name="description"/>
+<link href="https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-sqldoom-2069217692/" rel="canonical"/>
+<meta content="https://cedardb.com/blog/sqldoom/" name="source-url"/>
+<meta content="2026-12-29" name="review-date"/>
+<meta content="1" name="explanation-article-format"/>
+<meta content="d6ae99b629dee324b1214fd88642dd46c34c25ba251a3e63e79791582ed9cf11" name="explanation-content-sha256"/>
+<meta content="https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-sqldoom-2069217692/?instapaper_explanation=1-d6ae99b629dee324" name="instapaper-ingestion-url"/>
+<meta content="default-src 'none'; img-src https://f003.backblazeb2.com/file/my-collection-images/images/v1/be74aa210989d6164edd5fe9025d8c6266f3369a4acedd880b6dab1df91e3b7f.png; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #121212;
+  --text: #f0f0ef;
+  --secondary: #c2c5c9;
+  --link: #a8d1ff;
+  --visited: #d7baff;
+  --focus: #ffd28b;
+  --code: #e9edf4;
+  --surface: #23252a;
+  --line: #727680;
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: system-ui, "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+main {
+  width: calc(100% - 2rem);
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-block: 2.5rem 3.5rem;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+
+h1, h2, h3 {
+  margin-block: 1.65em 0.52em;
+  line-height: 1.35;
+}
+
+h1 {
+  margin-block-start: 0;
+  font-size: 2.25rem;
+  font-weight: 750;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin-block: 0 1.05em;
+}
+
+p[data-publication-metadata] {
+  margin-block-end: 0.32em;
+  color: var(--secondary);
+  font-size: 0.9375rem;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+a:visited {
+  color: var(--visited);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+blockquote {
+  margin: 0 0 1.05em;
+  padding-inline-start: 0.95rem;
+  border-inline-start: 3px solid var(--line);
+  color: var(--secondary);
+}
+
+blockquote p:last-child {
+  margin-block-end: 0;
+}
+
+pre, code {
+  color: var(--code);
+  background: var(--surface);
+  font-family: ui-monospace, "Noto Sans Mono CJK KR", monospace;
+  font-size: 0.9em;
+}
+
+:not(pre) > code {
+  padding-inline: 0.16em;
+  border-radius: 0.18em;
+  box-decoration-break: clone;
+}
+
+pre, .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0 0 1.1em;
+}
+
+pre {
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--line);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+pre > code {
+  font: inherit;
+}
+
+figure {
+  margin: 1.5em 0;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-block-start: 0.62em;
+  color: var(--secondary);
+  font-size: 0.9375rem;
+}
+
+table {
+  width: 100%;
+  min-width: 31rem;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+th, td {
+  padding: 0.5em 0.6em;
+  border: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+thead th {
+  background: var(--surface);
+}
+
+@media (max-width: 36rem) {
+  main {
+    padding-block: 1.75rem 2.5rem;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+  }
+
+  h3 {
+    font-size: 1.16rem;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --page: #fff;
+    --text: #161616;
+    --secondary: #303030;
+    --link: #161616;
+    --visited: #161616;
+    --code: #161616;
+    --surface: #fff;
+    --line: #6e6e6e;
+  }
+
+  body {
+    font-size: 10.75pt;
+    line-height: 1.5;
+  }
+
+  main {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  h1 {
+    font-size: 22pt;
+  }
+
+  h1, h2, h3 {
+    break-after: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  figure, tr {
+    break-inside: avoid;
+  }
+
+  pre, .table-scroll {
+    overflow: visible;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    min-width: 0;
+  }
+
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.78em;
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+<meta property="og:title" content="We ported the original Doom to SQL — SQLDoom은 어떻게 앞에 있는 벽부터 찾을까요? — 그림으로 보는 SQLDoom의 서브섹터 방문 순서"><meta property="og:description" content="카메라가 분할선을 건너면 SQLDoom의 방문 순서와 이진 정렬값이 어떻게 바뀌는지 두 지도로 설명합니다."><meta property="og:url" content="https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-sqldoom-2069217692/index.html"><meta property="og:type" content="article"><meta property="og:image" content="https://f003.backblazeb2.com/file/my-collection-images/images/v1/be74aa210989d6164edd5fe9025d8c6266f3369a4acedd880b6dab1df91e3b7f.png"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<main>
+<article aria-labelledby="article-title">
+<section class="reviewed-content">
+<h1 id="article-title">그림으로 보는 SQLDoom의 서브섹터 방문 순서</h1>
+<p data-publication-metadata="true">해설 대상 원문: Lukas Vogel, <a href="https://cedardb.com/blog/sqldoom/" lang="en">“We ported the original Doom to SQL”</a></p>
+<p data-publication-metadata="true">검토일: <time datetime="2026-12-29">2026-12-29</time></p>
+<h2 id="이-문서에서-설명하는-내용">이 문서에서 설명하는 내용</h2>
+<p>카메라를 서쪽에서 동쪽으로 옮기면 SQLDoom이 가장 먼저 방문하는 영역은 A에서 C로 바뀌고, 서쪽의 두 영역 중에서는 두 위치 모두 A가 B보다 앞섭니다. 앞선 해설의 A·B·C 예제를 두 지도에 그려 각 분할에서 정한 앞뒤가 전체 방문 순서에 어떻게 반영되는지 살펴봅니다. <a href="https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-2048352911/index.html">앞선 해설 「SQLDoom은 어떻게 앞에 있는 벽부터 찾을까요?」</a></p>
+<h2 id="먼저-알아야-할-공통-개념">먼저 알아야 할 공통 개념</h2>
+<p>이진 공간 분할(binary space partitioning, BSP)은 위에서 본 지도를 직선으로 둘로 가르고, 필요한 쪽을 다시 둘로 가르는 방법입니다. 트리의 첫 분할을 루트(root), 더 나뉘지 않는 마지막 영역을 잎(leaf)이라고 합니다. Doom에서 이 잎에 해당하는 지도 조각이 서브섹터(<code>subsector</code>)입니다. 앞선 해설의 지도는 루트의 <code>x = 0</code>에서 서쪽 <code>L</code>과 동쪽 <code>R</code>로 갈립니다. 서쪽만 <code>y = 0</code>에서 한 번 더 나뉘어 위쪽 <code>L</code>이 A, 아래쪽 <code>R</code>이 B가 됩니다. 동쪽은 한 영역 C입니다. 따라서 지도에 저장할 경로는 A가 <code>L/L</code>, B가 <code>L/R</code>, C가 <code>R</code>입니다. <a href="https://cedardb.com/blog/sqldoom/#bsp-traversal">CedarDB 원문의 BSP 설명</a></p>
+<p>각 분할에서 카메라와 같은 편의 가지를 먼저 방문합니다. SQLDoom은 그쪽 가지에 <code>0</code>, 반대쪽 가지에 <code>1</code>을 매깁니다. <code>L</code>과 <code>R</code>은 트리에 기록된 가지를 가리킵니다. <code>0</code>과 <code>1</code>은 현재 카메라 좌표로 정한 순서를 가리킵니다. 카메라가 루트의 분할선을 건너면 같은 <code>L</code>에 붙는 비트가 <code>0</code>에서 <code>1</code>로 바뀔 수 있습니다. <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/renderer.sql#L194-L217">분할별 앞쪽과 비트를 계산하는 렌더러</a></p>
+<h2 id="하이라이트와-메모별-해설">하이라이트와 메모별 해설</h2>
+<h3 id="두-지도에서-abc의-순서를-따라갑니다">두 지도에서 A·B·C의 순서를 따라갑니다</h3>
+<p><strong>하이라이트:</strong> <code>카메라가 (+1, +1)로 이동했을 때 루트에서는 동쪽이 앞이 되고, y = 0을 기준으로는 여전히 위쪽이 앞입니다. A는 10이라 2^39, B는 11이라 2^39 + 2^38, C는 첫 자리의 0으로 끝나므로 0입니다.</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p>카메라가 (+1, +1)로 이동했을 때 루트에서는 동쪽이 앞이 되고, y = 0을 기준으로는 여전히 위쪽이 앞입니다. A는 10이라 2^39, B는 11이라 2^39 + 2^38, C는 첫 자리의 0으로 끝나므로 0입니다. 이번에는 C → A → B 순서입니다.</p>
+</blockquote>
+<p><strong>사용자 메모:</strong><span lang="en"> I need pictures to understand this</span></p>
+<p>두 지도는 위에서 본 같은 공간입니다. 동그라미는 카메라이고, 세로선은 루트의 <code>x = 0</code>입니다. 서쪽의 가로 실선은 A와 B를 가르는 <code>y = 0</code>입니다. 동쪽의 점선은 카메라의 <code>y</code> 좌표를 비교할 수 있도록 <code>y = 0</code>을 연장한 표시입니다. 그 위와 아래는 모두 C입니다.</p>
+<figure>
+<img alt="세로 분할선의 왼쪽은 위의 A와 아래의 B로 나뉘고, 오른쪽은 모두 C입니다. 위 패널에서 카메라는 A의 (-1, +1)에 있고 순서는 A → B → C입니다. 아래 패널에서 카메라는 C의 (+1, +1)에 있고 순서는 C → A → B입니다. 두 위치 모두 가로 기준선보다 위에 있습니다." height="1380" src="https://f003.backblazeb2.com/file/my-collection-images/images/v1/be74aa210989d6164edd5fe9025d8c6266f3369a4acedd880b6dab1df91e3b7f.png" width="1360"/>
+<figcaption><em>두 패널은 앞선 한국어 해설의 A·B·C 예제를 바탕으로 새로 그렸습니다.</em> <a href="https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-2048352911/index.html">지도의 바탕이 된 예제</a> · <a href="https://f003.backblazeb2.com/file/my-collection-images/images/v1/be74aa210989d6164edd5fe9025d8c6266f3369a4acedd880b6dab1df91e3b7f.png">그림 크게 보기</a></figcaption>
+</figure>
+<p><strong>이동 전에는 카메라가 A에 있습니다.</strong></p>
+<p>카메라의 <code>x</code>가 음수이므로 루트에서는 서쪽 <code>L</code>이 <code>0</code>, 동쪽 <code>R</code>이 <code>1</code>입니다. 서쪽 가지에서 한 번 더 보면 카메라의 <code>y</code>가 양수이므로 위쪽 <code>L</code>이 <code>0</code>, 아래쪽 <code>R</code>이 <code>1</code>입니다. A의 <code>L/L</code>은 <code>00</code>, B의 <code>L/R</code>은 <code>01</code>, C의 <code>R</code>은 <code>1</code>이 됩니다. 방문 순서는 <strong>A → B → C</strong>입니다.</p>
+<p><strong>이동 후에는 카메라가 C에 있습니다.</strong></p>
+<p>카메라의 <code>x</code>가 양수가 되어 루트에서는 동쪽 <code>R</code>이 <code>0</code>, 서쪽 <code>L</code>이 <code>1</code>입니다. A와 B의 두 번째 결정을 구할 때는 새 카메라 위치를 <code>y = 0</code>과 비교합니다. 카메라는 C 안에 있지만 가로 점선보다 위에 있습니다. 그래서 이 분할에서는 여전히 위쪽 <code>L</code>이 <code>0</code>, 아래쪽 <code>R</code>이 <code>1</code>입니다. A는 루트에서 서쪽, 다음 분할에서 위쪽을 골라 <code>10</code>이 됩니다. B는 루트에서 서쪽, 다음 분할에서 아래쪽을 골라 <code>11</code>이 됩니다. C는 루트에서 동쪽을 택하는 <code>0</code> 한 자리에서 끝납니다.</p>
+<p>SQLDoom은 경로의 결정을 담을 자리를 40개 두고, 각 결정의 자릿값을 <code>40 - 깊이</code>로 정한 비트 위치에서 얻습니다. 깊이 1인 루트는 39번 비트, 깊이 2인 다음 분할은 38번 비트를 씁니다. 이동 전 C의 <code>1</code>은 첫 결정이므로 <code>2^39</code>를 더합니다. B의 <code>01</code>에서는 둘째 결정만 <code>1</code>이므로 <code>2^38</code>을 더합니다. <code>0</code>인 단계와 경로가 끝나 비어 있는 자리의 기여값은 0입니다. 아래 표의 <code>—</code>는 C의 경로가 첫 결정에서 끝난다는 표시입니다. <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/schema.sql#L212-L220">경로의 깊이를 기록하는 뷰</a> · <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/renderer.sql#L194-L217">SQLDoom의 깊이별 비트 위치와 정렬</a></p>
+<div aria-labelledby="두-지도에서-abc의-순서를-따라갑니다" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">영역</th>
+<th scope="col">고정 경로</th>
+<th scope="col">이동 전 비트와 정렬값</th>
+<th scope="col">이동 후 비트와 정렬값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">A</th>
+<td><code>L/L</code></td>
+<td><code>00</code> → <code>0</code></td>
+<td><code>10</code> → <code>2^39</code></td>
+</tr>
+<tr>
+<th scope="row">B</th>
+<td><code>L/R</code></td>
+<td><code>01</code> → <code>2^38</code></td>
+<td><code>11</code> → <code>2^39 + 2^38</code></td>
+</tr>
+<tr>
+<th scope="row">C</th>
+<td><code>R</code></td>
+<td><code>1—</code> → <code>2^39</code></td>
+<td><code>0—</code> → <code>0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>이동 후에는 C가 0이라 첫 번째입니다. A와 B에는 서쪽으로 가는 첫 결정의 <code>2^39</code>가 공통으로 들어 있습니다. B에만 둘째 결정의 <code>2^38</code>이 더해지므로 두 영역 중 A가 먼저입니다. 작은 값부터 놓으면 <strong>C → A → B</strong>가 됩니다. 루트의 자리인 <code>2^39</code>는 그보다 낮은 자릿값을 모두 합친 것보다 크므로, 루트에서 먼저 오는 가지의 잎이 다음 가지의 잎보다 앞에 옵니다. <a href="https://cedardb.com/blog/sqldoom/#bsp-traversal">원문의 BSP 정렬 쿼리</a></p>
+<h3 id="sqldoom에서-게임-상태와-화면은-어떻게-이어질까요">SQLDoom에서 게임 상태와 화면은 어떻게 이어질까요?</h3>
+<p><strong>하이라이트:</strong> <code>SQLDoom은 어떻게 앞에</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p>SQLDoom은 어떻게 앞에 있는 벽부터 찾을까요?</p>
+</blockquote>
+<p><strong id="literal-label-1">사용자 메모:</strong></p>
+<pre aria-labelledby="literal-label-1" class="text" role="region" tabindex="0"><code class="language-text">SQLDoom - 오리지널 Doom을 SQL로 포팅하기 Doom의 화면만 흉내 낸 것이 아니라 게임 로직과 렌더링을 SQL로 옮겨 데이터베이스 안에서 실행합니다. 몬스터는 UPDATE와 조인으로 움직이고, 무기 속성은 테이블을 수정해 게임 도중 바꿀 수 있는데요. 익숙한 게임을 반복문 대신 집합과 관계로 표현하면 어떻게 달라지는지 따라가는 재미가 있습니다.
+
+Source: https://news.hada.io/weekly/202641
+</code></pre>
+<p>싱글플레이에서는 Python 클라이언트가 입력을 받고 게임 틱(tic), 즉 한 번의 상태 갱신을 요청합니다. 데이터베이스는 초당 35회 상태를 갱신합니다. 별도의 렌더 쿼리는 지도와 상태, 카메라 정보를 읽어 320×200 픽셀의 색을 계산하고, 클라이언트는 그 비트맵을 표시합니다. 멀티플레이에서 공유하는 틱은 별도의 Python <code>referee</code> 스크립트가 진행합니다. <a href="https://cedardb.com/blog/sqldoom/#architecture">원문의 실행 구조</a> · <a href="https://cedardb.com/blog/sqldoom/#multiplayer-almost-comes-for-free">멀티플레이의 공용 시계</a></p>
+<p>CedarScript는 한 틱 안에서 문이나 몬스터를 갱신하는 함수의 실행 순서를 정합니다. 몬스터 이동을 기록하는 SQL 문장은 지도 ID와 개체 ID로 <code>things</code>의 현재 행과 <code>monster_steps</code>의 이동 결과를 연결합니다. <code>UPDATE … FROM</code> 한 문장이 그중 위치가 바뀐 몬스터들의 좌표와 각도를 기록합니다. <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/runtime/functions/26_cs_monsters.sql#L619-L626">몬스터 좌표 갱신 코드</a> · <a href="https://cedardb.com/blog/sqldoom/#the-tic-sequence">원문의 틱 실행 순서</a></p>
+<h3 id="제목에서-말하는-앞쪽은-어디일까요">제목에서 말하는 앞쪽은 어디일까요?</h3>
+<p><strong>하이라이트:</strong> <code>어떻게 앞에 있는</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p>SQLDoom은 어떻게 앞에 있는 벽부터 찾을까요?</p>
+</blockquote>
+<p><strong>사용자 메모:</strong><span lang="en"> Unread needle</span></p>
+<p>제목의 「앞에」는 같은 화면 위치에 투영되는 벽의 처리 순서를 가리킵니다. 예를 들어 화면에서 문틀과 뒷벽이 겹치면 원본 Doom은 앞쪽 문틀에 가려진 구간을 기억해 뒷벽의 해당 부분을 건너뛸 수 있습니다. 제목에 붙은 <code>Unread needle</code>은 다음 절에 인용한 출처 표식과 같은 문구입니다. <a href="https://cedardb.com/blog/sqldoom/#bsp-traversal">원문의 BSP 순회 설명</a></p>
+<h3 id="doomql-비교-문단에-남은-표식">DOOMQL 비교 문단에 남은 표식</h3>
+<p><strong>하이라이트:</strong> <code>Unread needle</code></p>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p lang="en">Doom, on the other hand, uses BSP trees, which make correct depth ordering cheap enough to afford textures, arbitrary wall angles, and varying floor heights.</p>
+<p>사용자 메모: Unread needle</p>
+</blockquote>
+<p><strong>사용자 메모:</strong><span lang="en"> This is not for explainer. This is for provenance which is already processed</span></p>
+<p><code>Unread needle</code>은 앞선 해설의 「DOOMQL의 광선과 Doom의 공간 분할」에 남아 있던 출처 표식입니다. 바로 앞 문장은 광선을 쓰는 전작 DOOMQL에 이어, 원본 Doom이 BSP로 앞뒤 순서를 효율적으로 구하는 방식을 소개합니다. <a href="https://cedardb.com/blog/sqldoom/#sqldoom">CedarDB의 DOOMQL과 SQLDoom 비교</a></p>
+<h3 id="게임-도중-테이블에서-바꿀-수-있는-값">게임 도중 테이블에서 바꿀 수 있는 값</h3>
+<p><strong id="literal-label-2">하이라이트:</strong></p>
+<pre aria-labelledby="literal-label-2" class="text" role="region" tabindex="0"><code class="language-text">SQLDoom - 오리지널 Doom을 SQL로 포팅하기 Doom의 화면만 흉내 낸 것이 아니라 게임 로직과 렌더링을 SQL로 옮겨 데이터베이스 안에서 실행합니다. 몬스터는 UPDATE와 조인으로 움직이고, 무기 속성은 테이블을 수정해 게임 도중 바꿀 수 있는데요. 익숙한 게임을 반복문 대신 집합과 관계로 표현하면 어떻게 달라지는지 따라가는 재미가 있습니다.
+
+Source: https://news.hada.io/weekly/202641
+</code></pre>
+<p><strong>원문 문맥:</strong></p>
+<blockquote>
+<p>싱글플레이에서 앞으로 걷는 키를 누르면 Python 클라이언트가 입력을 전달하고 게임 틱(tic), 즉 한 번의 상태 갱신을 요청합니다. 데이터베이스가 이동과 충돌을 계산해서 상태를 기록합니다.</p>
+</blockquote>
+<p><strong>사용자 메모:</strong><span lang="en"> This is not for explainer. This is from provenance</span></p>
+<p>앞선 해설의 「게임 상태를 갱신하는 SQL과 프레임을 만드는 SQL」에 인용된 이 메모는 GeekNews 주간 소식 링크를 출처로 표시합니다. CedarDB 원문에서 저자는 <code>weapon_defs</code>에 저장된 샷건의 산탄 수 <code>pellet_count</code>를 기본값인 7에서 500으로 높입니다. 플레이 도중 산탄이 퍼지는 정도도 키워 바뀐 설정으로 발사하는 모습을 보여 줍니다. <a href="https://cedardb.com/blog/sqldoom/#everything-is-data">원문의 샷건 설정과 시연</a></p>
+<h2 id="예제의-정렬을-실제-렌더러에서-찾습니다">예제의 정렬을 실제 렌더러에서 찾습니다</h2>
+<p>원본 Doom은 분할 노드에 도착할 때마다 카메라와 같은 편의 자식부터 재귀적으로 방문합니다. SQLDoom은 지도를 불러올 때 각 잎까지 가는 고정 경로를 <code>node_path_steps</code> 구체화 뷰(materialized view)에 단계별 행으로 저장합니다. 프레임을 만들 때는 각 행의 가지와 현재 카메라 위치를 비교해 비트의 값을 정합니다. 잎별로 합산한 <code>sort_key</code>를 숫자 오름차순으로 정렬해 방문 순번 <code>bsp_seq</code>를 부여합니다. A·B·C 표에서 루트 비트가 둘째 비트보다 먼저 순서를 결정하는 원리가 이 쿼리에 들어 있습니다. <a href="https://github.com/id-Software/Doom/blob/a77dfb96cb91780ca334d0d4cfd86957558007e0/linuxdoom-1.10/r_bsp.c#L552-L578">원본 Doom의 재귀 순회</a> · <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/schema.sql#L209-L233">경로를 저장하는 뷰</a> · <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/renderer.sql#L194-L217">정렬값을 계산하는 코드</a></p>
+<p>두 지도는 세 잎을 모두 남겨 순서를 비교하는 예제입니다. 실제 프레임에서는 카메라가 보는 방향을 기준으로 경계 상자(bounding box)를 검사하고, 시야 바깥으로 판정된 가지의 잎을 순위에서 뺍니다. 예를 들어 이동 후 B만 빠지면 C와 A가 그 순서로 남습니다. 이후 화면 열의 벽 조각은 투영 깊이 <code>depth_x</code>를 우선해 정렬하고 <code>bsp_seq</code>를 다음 기준으로 씁니다. 최종 픽셀은 화면 위치별 후보에서 별도의 깊이 키로 결정합니다. <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/renderer.sql#L134-L217">시야 및 경로 필터</a> · <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/renderer.sql#L661-L692">벽 조각의 정렬</a> · <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/renderer.sql#L1266-L1288">픽셀 후보 결정</a></p>
+<p>Lukas Vogel의 약 28초 영상 「Visualisation of the BSP walk」에서는 실제 Doom 지도에 같은 규칙을 적용하는 모습을 볼 수 있습니다. 왼쪽은 앞에서 뒤로 영역을 방문하면서 시야에서 벗어난 가지를 제외하는 장면입니다. 가운데는 남은 영역에 붙인 순번이고, 오른쪽은 해당 서브섹터에 따라 벽을 색칠한 게임 화면입니다. <a href="https://cedardb.com/blog/sqldoom/#bsp-traversal">CedarDB 원문의 영상 설명</a> · <a href="https://cedardb.com/blog/sqldoom/bsp_walk.mp4">BSP 순회 영상</a></p>
+<h2 id="참고-자료">참고 자료</h2>
+<p>Lukas Vogel이 2026년 9월 22일 CedarDB에 공개한 「We ported the original Doom to SQL」에는 실행 구조, 틱과 렌더링, 실제 지도에서의 BSP 순회가 설명되어 있습니다. <a href="https://cedardb.com/blog/sqldoom/">CedarDB 원문</a></p>
+<p>「SQLDoom은 어떻게 앞에 있는 벽부터 찾을까요?」는 주석이 달린 앞선 한국어 해설입니다. 「세 서브섹터의 방문 순서를 계산해 봅니다」에서 A·B·C와 두 카메라 위치를 도입합니다. <a href="https://beila.github.io/my-collection/annotated-explanations/we-ported-the-original-doom-to-sql-2048352911/index.html">앞선 해설</a></p>
+<p>CedarDB의 SQLDoom 공개 코드에는 지도를 불러올 때 저장하는 경로와 프레임마다 계산하는 정렬값이 나뉘어 있습니다. <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/schema.sql#L209-L233">스키마의 경로 구체화 뷰</a> · <a href="https://github.com/cedardb/sqldoom/blob/95753a20e403d0658e624f623f972eb1f708deed/sql/renderer.sql#L194-L217">렌더러의 BSP 정렬</a></p>
+<p>id Software가 공개한 원본 Doom의 <code>R_RenderBSPNode</code>에서는 앞쪽 자식을 먼저 방문한 뒤 반대편 경계 상자를 검사합니다. <a href="https://github.com/id-Software/Doom/blob/a77dfb96cb91780ca334d0d4cfd86957558007e0/linuxdoom-1.10/r_bsp.c#L552-L578">원본 Doom C 소스</a></p>
+<p>앞선 해설에 인용된 한국어 SQLDoom 메모는 GeekNews 주간 소식의 2026년 41주차 링크를 출처로 표시합니다. <a href="https://news.hada.io/weekly/202641">메모에 표시된 GeekNews 링크</a></p>
+</section>
+</article>
+</main>
+</body>
+</html>
+
