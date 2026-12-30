@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T09:25:45.030916+00:00",
+  "generated_at": "2026-12-30T13:57:31.577811+00:00",
   "sources": [
     {
       "id": "frequent:bluesky-capcold",
@@ -13,7 +13,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:40.348758+00:00",
+      "cached_at": "2026-12-30T13:52:51.223182+00:00",
       "url": "https://bsky.app/profile/capcold.bsky.social",
       "error": "",
       "previews": [
@@ -55,7 +55,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:42.838763+00:00",
+      "cached_at": "2026-12-30T13:52:53.333187+00:00",
       "url": "https://coffeepot.me/rss",
       "error": "",
       "previews": [
@@ -95,7 +95,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-30T09:20:43.548764+00:00",
+      "cached_at": "2026-12-30T13:52:53.903188+00:00",
       "url": "https://kill-the-newsletter.com/feeds/j50w0hwaltovoqbe.xml",
       "error": "",
       "previews": [],
@@ -113,7 +113,7 @@
       "tags": [
         "🗞️"
       ],
-      "cached_at": "2026-12-30T09:20:43.908765+00:00",
+      "cached_at": "2026-12-30T13:52:54.233189+00:00",
       "url": "https://kill-the-newsletter.com/feeds/p51vej0aiihprsuu.xml",
       "error": "",
       "previews": [
@@ -137,7 +137,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-30T09:20:44.418766+00:00",
+      "cached_at": "2026-12-30T13:52:54.763190+00:00",
       "url": "https://kill-the-newsletter.com/feeds/x65bw2k2if80qbp6jk0n.xml",
       "error": "",
       "previews": [
@@ -179,7 +179,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:44.998767+00:00",
+      "cached_at": "2026-12-30T13:52:55.383192+00:00",
       "url": "https://kill-the-newsletter.com/feeds/la1dwxu6ovmqf6gn.xml",
       "error": "",
       "previews": [
@@ -221,10 +221,18 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:45.308768+00:00",
+      "cached_at": "2026-12-30T13:52:55.653192+00:00",
       "url": "https://blog.outsider.ne.kr/atom",
       "error": "",
       "previews": [
+        {
+          "title": "[Book] Site Reliability Engineering: How Google Runs Production Systems",
+          "published": "2026-12-30T20:47:35+09:00",
+          "summary": "Site Reliability Engineering How Google Runs Production Systems ⭐⭐⭐⭐⭐ Betsy Beyer, Chris Jones, Christof Leng, David Huska, Jennifer Petoff Niall Richard Murphy 지음 O'Reilly Media Google이 작성한 Site Reliability Engineering 책은 2016년에 출간되었다. 내 기억으로 Google은 책이 나올 무렵 이미 내부에서 10년 가까이 SRE라는 직군을 발전시켜 왔다. 2010년 안팎에는 지금 빅테크라고 부르는 회사들이 한창 성장했고, 마이크로서비스 아키텍처도 떠오르면서 서비스와 인프라의 규모와 복잡도가 이전과는 비할 수 없을 정도로 커졌다. SRE는 이런 변화에 대한 Google의 해결…",
+          "author": "Outsider",
+          "origin": "Cached feed",
+          "url": "https://blog.outsider.ne.kr/1824"
+        },
         {
           "title": "[Book] Inference Engineering",
           "published": "2026-12-26T19:54:38+09:00",
@@ -240,14 +248,6 @@
           "author": "Outsider",
           "origin": "Cached feed",
           "url": "https://blog.outsider.ne.kr/1822"
-        },
-        {
-          "title": "기술 뉴스 #307 : 2026-12-01",
-          "published": "2026-12-01T09:02:06+09:00",
-          "summary": "그 밖의 개발 관련 Building always-on agents : 상태를 유지하고 선제적으로 활동하는 Always-on 에이전트가 관심을 모으면서 Anthropic이 그 구조를 설명한 글이다. Always-on 에이전트는 평소에는 잠들어 있다가 주기적으로 깨어나 작업을 실행한다. 이 아키텍처에는 이벤트 인박스, 타이머, 메모리, 권한, 아웃박스라는 5가지 핵심 구성 요소가 있다.(영어) 이벤트 인박스는 이벤트를 인박스에 보관해 두고 워커가 이를 가져가게 한다. 타이머는 에이전트가 스스로 설정한 시간이나 반복되는 작업을 위해 시점을 지정하고 이에 따라 작업을 수행한다. 메모리는 여러 실행에 걸쳐 연속성을 유지하는 데 쓰인다. 에이전트가 다시 찾아볼 수 없는 내용만 별도 저장소에 기록해야 한다. 권한 관리는 에이전트가 안전하게 동작하는 데 중…",
-          "author": "Outsider",
-          "origin": "Cached feed",
-          "url": "https://blog.outsider.ne.kr/1821"
         }
       ]
     },
@@ -263,7 +263,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:46.978771+00:00",
+      "cached_at": "2026-12-30T13:52:57.173196+00:00",
       "url": "http://feeds.feedburner.com/Economic_View",
       "error": "",
       "previews": [
@@ -305,7 +305,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:47.728773+00:00",
+      "cached_at": "2026-12-30T13:52:57.573197+00:00",
       "url": "https://fenews.substack.com/feed",
       "error": "",
       "previews": [
@@ -347,7 +347,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:48.988775+00:00",
+      "cached_at": "2026-12-30T13:52:58.833200+00:00",
       "url": "https://unchartedterritories.tomaspueyo.com/feed",
       "error": "",
       "previews": [
@@ -389,7 +389,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:49.808777+00:00",
+      "cached_at": "2026-12-30T13:52:59.713202+00:00",
       "url": "https://blog.instapaper.com/rss",
       "error": "",
       "previews": [
@@ -431,7 +431,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:50.168777+00:00",
+      "cached_at": "2026-12-30T13:53:00.063203+00:00",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbbQalJ4OaC0oQ0AqRaOJ9g",
       "error": "",
       "previews": [
@@ -473,7 +473,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:20:50.748779+00:00",
+      "cached_at": "2026-12-30T13:53:00.733204+00:00",
       "url": "https://podcasts.files.bbci.co.uk/p02pc9zn.rss",
       "error": "",
       "previews": [
@@ -515,7 +515,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:08:40.347354+00:00",
+      "cached_at": "2026-12-30T13:38:38.521161+00:00",
       "url": "https://rss.diffbot.com/rss?url=https://www.newstomato.com/SearchList.aspx?keyword%3D%25ec%2598%25a4%25eb%258f%2599%25ec%25a7%2584%25ec%259d%2598%252c%2B%25eb%2582%2598%25ec%259d%2598%2B%25ec%2595%258c%25ec%25bd%2594%25ec%2598%25ac%2B%25ec%259d%25bc%25ec%25a7%2580",
       "error": "",
       "previews": [
@@ -557,7 +557,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:19.728835+00:00",
+      "cached_at": "2026-12-30T13:53:35.723287+00:00",
       "url": "https://hnrss.org/newest?points=1000",
       "error": "",
       "previews": [
@@ -599,7 +599,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:20.648837+00:00",
+      "cached_at": "2026-12-30T13:53:36.493289+00:00",
       "url": "https://haskellweekly.news/newsletter.atom",
       "error": "",
       "previews": [
@@ -639,7 +639,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:21.378838+00:00",
+      "cached_at": "2026-12-30T13:53:37.103290+00:00",
       "url": "https://luma.com/london-haskell",
       "error": "",
       "previews": [],
@@ -657,7 +657,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:24.138844+00:00",
+      "cached_at": "2026-12-30T13:53:40.453298+00:00",
       "url": "https://sovidence.tistory.com/rss",
       "error": "",
       "previews": [
@@ -699,7 +699,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:25.108845+00:00",
+      "cached_at": "2026-12-30T13:53:41.413300+00:00",
       "url": "https://ciechanow.ski/atom.xml",
       "error": "",
       "previews": [
@@ -733,7 +733,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:25.528846+00:00",
+      "cached_at": "2026-12-30T13:53:41.743301+00:00",
       "url": "https://blog.ploeh.dk/rss.xml",
       "error": "",
       "previews": [
@@ -775,7 +775,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:26.108847+00:00",
+      "cached_at": "2026-12-30T13:53:42.333302+00:00",
       "url": "https://www.stephendiehl.com/feed.xml",
       "error": "",
       "previews": [
@@ -817,7 +817,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:34.488864+00:00",
+      "cached_at": "2026-12-30T13:53:50.463322+00:00",
       "url": "https://registerspill.thorstenball.com/feed",
       "error": "",
       "previews": [
@@ -859,7 +859,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:35.238865+00:00",
+      "cached_at": "2026-12-30T13:53:51.183323+00:00",
       "url": "https://meetingcpp.com/feed.xml",
       "error": "",
       "previews": [
@@ -901,7 +901,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:37.758870+00:00",
+      "cached_at": "2026-12-30T13:53:54.833332+00:00",
       "url": "https://rss.blog.naver.com/xqon1.xml",
       "error": "",
       "previews": [
@@ -943,7 +943,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:40.968876+00:00",
+      "cached_at": "2026-12-30T13:53:58.133340+00:00",
       "url": "https://rss.blog.naver.com/pamina7776.xml",
       "error": "",
       "previews": [
@@ -985,7 +985,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:43.988882+00:00",
+      "cached_at": "2026-12-30T13:54:01.363347+00:00",
       "url": "https://rss.blog.naver.com/indizio.xml",
       "error": "",
       "previews": [
@@ -1069,7 +1069,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:51.788898+00:00",
+      "cached_at": "2026-12-30T13:54:04.343354+00:00",
       "url": "https://www.bbc.co.uk/news/topics/cpml2v678pxt",
       "error": "",
       "previews": [
@@ -1111,10 +1111,18 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:52.528899+00:00",
+      "cached_at": "2026-12-30T13:54:05.133356+00:00",
       "url": "https://slownews.kr/feed",
       "error": "",
       "previews": [
+        {
+          "title": "20%에서 0.32%로: ‘분노한 자들’의 정당 포데모스는 왜 몰락했나",
+          "published": "Wed, 30 Dec 2026 09:11:13 +0000",
+          "summary": "지난 11월 29일 치러진 스페인 총선에서 우파정당 국민당은 하원 전체 350석 가운데 134석을 얻었다. 반면 페드로 산체스 총리가 속한 사회노동당은 117석에 그쳤다. 국민당은 52석을 확보한 극우정당 ‘복스’(Vox, ‘목소리’)와 우파 연립정부를 구성할 수 있는 과반수 의석을 확보냈다. 이로써 민주화 이후 처음으로 프랑코 독재정권 계승을 공공연히 외치는 극우 세력(복스) 정권이 출범하게 되었다. 지난 몇 년간 사회노동당은 여론조사에서... The post 20%에서 0.32%로: ‘분노한 자들’의 정당 포데모스는 왜 몰락했나 appeared first on 슬로우뉴스. .",
+          "author": "소셜코리아",
+          "origin": "Cached feed",
+          "url": "https://slownews.kr/172008"
+        },
         {
           "title": "영구임대아파트 절반이 부산 북구에… 누적된 빈곤은 북구만의 책임인가?",
           "published": "Wed, 30 Dec 2026 03:34:32 +0000",
@@ -1130,14 +1138,6 @@
           "author": "Slowletter Bot",
           "origin": "Cached feed",
           "url": "https://slownews.kr/171978"
-        },
-        {
-          "title": "금감원 2인자가 농협금융 회장으로 …‘관치 금융’ 민낯 드러나.",
-          "published": "Tue, 29 Dec 2026 06:03:56 +0000",
-          "summary": "이재명 정부 금융 개혁도 소리만 요란했을 뿐 ‘관치 금융’으로 동력을 상실한 모습이다. NH농협금융지주 차기 회장에 직전까지 금융감독원 수석부원장이었던 이세훈이 지난 23일 내정돼서다. 현직 심판이 옷을 바꿔 입고 선수로 뛰게 된 것이다. 이게 왜 중요한가. 이런 경우는 없었다. ‘농협 빼고’ 4대 은행장 인선 점검. 개입 의혹에 이찬진 “소설 같은 이야기.” 공직자윤리위 취업심사 문턱 넘을까. 악화한 여론,... The post 금감원 2인자가 농협금융 회장으로 …‘관치 금융’ 민낯 드러나. appeared first on 슬로우뉴스. .",
-          "author": "김도연",
-          "origin": "Cached feed",
-          "url": "https://slownews.kr/171921"
         }
       ]
     },
@@ -1153,10 +1153,18 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:54.898904+00:00",
+      "cached_at": "2026-12-30T13:54:06.363359+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
+        {
+          "title": "The Irish Cockneys: An exhibition explores the London’s Irish roots",
+          "published": "Wed, 30 Dec 2026 12:00:44 +0000",
+          "summary": "Historic documents, family photographs and newspaper cuttings reveal the often-overlooked contribution of Irish immigrants to the streets, workplaces and communities of East London. Read more ›",
+          "author": "ianVisits",
+          "origin": "Cached feed",
+          "url": "https://www.ianvisits.co.uk/articles/the-irish-cockneys-an-exhibition-explores-the-londons-irish-roots-95322/"
+        },
         {
           "title": "Great British Railway’s £800 million ticketing website WONT cost £800 million",
           "published": "Wed, 30 Dec 2026 08:45:19 +0000",
@@ -1172,14 +1180,6 @@
           "author": "ianVisits",
           "origin": "Cached feed",
           "url": "https://www.ianvisits.co.uk/articles/bakerloo-line-extension-gains-political-backing-but-new-trains-deadline-looms-95242/"
-        },
-        {
-          "title": "The London Buzz – 29th Dec 2026",
-          "published": "Tue, 29 Dec 2026 17:00:16 +0000",
-          "summary": "Today’s London news round-up: Read more ›",
-          "author": "ianVisits",
-          "origin": "Cached feed",
-          "url": "https://www.ianvisits.co.uk/articles/the-london-buzz-29th-dec-2026-95301/"
         }
       ]
     },
@@ -1193,10 +1193,18 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:55.288904+00:00",
+      "cached_at": "2026-12-30T13:54:06.773360+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
+        {
+          "title": "The Irish Cockneys: An exhibition explores the London’s Irish roots",
+          "published": "Wed, 30 Dec 2026 12:00:44 +0000",
+          "summary": "Historic documents, family photographs and newspaper cuttings reveal the often-overlooked contribution of Irish immigrants to the streets, workplaces and communities of East London. Read more ›",
+          "author": "ianVisits",
+          "origin": "Cached feed",
+          "url": "https://www.ianvisits.co.uk/articles/the-irish-cockneys-an-exhibition-explores-the-londons-irish-roots-95322/"
+        },
         {
           "title": "Great British Railway’s £800 million ticketing website WONT cost £800 million",
           "published": "Wed, 30 Dec 2026 08:45:19 +0000",
@@ -1212,14 +1220,6 @@
           "author": "ianVisits",
           "origin": "Cached feed",
           "url": "https://www.ianvisits.co.uk/articles/bakerloo-line-extension-gains-political-backing-but-new-trains-deadline-looms-95242/"
-        },
-        {
-          "title": "The London Buzz – 29th Dec 2026",
-          "published": "Tue, 29 Dec 2026 17:00:16 +0000",
-          "summary": "Today’s London news round-up: Read more ›",
-          "author": "ianVisits",
-          "origin": "Cached feed",
-          "url": "https://www.ianvisits.co.uk/articles/the-london-buzz-29th-dec-2026-95301/"
         }
       ]
     },
@@ -1235,7 +1235,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-30T09:21:55.678905+00:00",
+      "cached_at": "2026-12-30T13:54:07.213361+00:00",
       "url": "https://eieio.games/blog/",
       "error": "",
       "previews": [
@@ -2556,33 +2556,33 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.448910+00:00",
+      "cached_at": "2026-12-30T13:54:09.873367+00:00",
       "url": "https://interestingengineering.com/feed",
       "error": "",
       "previews": [
         {
-          "title": "Cobalt-free battery cathode retains 75% capacity after 400 cycles but releases more heat",
-          "published": "Wed, 30 Dec 2026 04:48:30 +0000",
-          "summary": "A cobalt-free lithium-ion battery cathode material that retains more capacity over repeated charging cycles has...",
-          "author": "Neetika Walter",
+          "title": "China’s ancient cave holding 60,000 documents was sealed between 1002 and 1022",
+          "published": "Wed, 30 Dec 2026 13:02:41 +0000",
+          "summary": "Over 60,000 documents were discovered in a cave in northwestern China, but the time and...",
+          "author": "Kaushal Kishore",
           "origin": "Cached feed",
-          "url": "https://interestingengineering.com/energy/cobalt-free-lithium-ion-battery-cathode-thermal-stability"
+          "url": "https://interestingengineering.com/science/sealing-china-ancient-dunhuang-library-cave"
         },
         {
-          "title": "1X’s NEO humanoid robot finally leaves the factory floor for first home deliveries",
-          "published": "Wed, 30 Dec 2026 04:40:19 +0000",
-          "summary": "Humanoid robots are finally reaching people’s homes. 1X has started shipping its NEO robot, though...",
-          "author": "Aamir Khollam",
+          "title": "China’s domestically built Y-12E aircraft covers 19,884 miles in its Antarctic mission",
+          "published": "Wed, 30 Dec 2026 12:32:59 +0000",
+          "summary": "China’s domestically built utility aircraft Y-12E completed its first journey to Antarctica last week, flying...",
+          "author": "Muskan Bhatia",
           "origin": "Cached feed",
-          "url": "https://interestingengineering.com/ai-robotics/1x-neo-humanoid-robot-first-delivery"
+          "url": "https://interestingengineering.com/transportation/china-aircraft-covers-19884-mile-antarctic"
         },
         {
-          "title": "Stretchable gold electrodes monitor organ signals and deliver stimulation only when needed",
-          "published": "Wed, 30 Dec 2026 04:15:56 +0000",
-          "summary": "Researchers in South Korea have developed stretchable gold electrodes that can monitor electrical signals from...",
-          "author": "Neetika Walter",
+          "title": "Ultrathin flexible sensor under five micrometers thick reads pulse from weak light",
+          "published": "Wed, 30 Dec 2026 11:44:08 +0000",
+          "summary": "A flexible light sensor with 21,168 pixels imaged the veins in a hand using only...",
+          "author": "Daniel Kamberski",
           "origin": "Cached feed",
-          "url": "https://interestingengineering.com/innovation/stretchable-gold-electrodes-monitor-organ-signals"
+          "url": "https://interestingengineering.com/science/flexible-light-sensor-images-hand-veins"
         }
       ]
     },
@@ -2597,7 +2597,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.638917+00:00",
+      "cached_at": "2026-12-30T13:54:12.613374+00:00",
       "url": "https://dentaldev.tistory.com/rss",
       "error": "",
       "previews": [
@@ -2638,7 +2638,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.098910+00:00",
+      "cached_at": "2026-12-30T13:54:09.513366+00:00",
       "url": "https://mropert.github.io/feed.xml",
       "error": "",
       "previews": [
@@ -2679,7 +2679,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:57.988909+00:00",
+      "cached_at": "2026-12-30T13:54:09.533367+00:00",
       "url": "https://nicolasbrailo.github.io/blog/rss.xml",
       "error": "",
       "previews": [
@@ -2720,7 +2720,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.178916+00:00",
+      "cached_at": "2026-12-30T13:54:13.843377+00:00",
       "url": "https://www.ddanzi.com/ddanziNews/rss",
       "error": "",
       "previews": [
@@ -2761,7 +2761,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.048910+00:00",
+      "cached_at": "2026-12-30T13:54:09.603367+00:00",
       "url": "https://www.felesatra.moe/atom.xml",
       "error": "",
       "previews": [
@@ -2802,7 +2802,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.298910+00:00",
+      "cached_at": "2026-12-30T13:54:09.523366+00:00",
       "url": "https://www.csun.io/feed.xml",
       "error": "",
       "previews": [
@@ -2843,7 +2843,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.048910+00:00",
+      "cached_at": "2026-12-30T13:54:09.593367+00:00",
       "url": "https://thecppway.com/posts/index.xml",
       "error": "",
       "previews": [
@@ -2884,7 +2884,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.068910+00:00",
+      "cached_at": "2026-12-30T13:54:09.603367+00:00",
       "url": "https://alexharri.com/rss.xml",
       "error": "",
       "previews": [
@@ -2925,7 +2925,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.508916+00:00",
+      "cached_at": "2026-12-30T13:54:13.183375+00:00",
       "url": "https://tobyepril.tistory.com/rss",
       "error": "",
       "previews": [
@@ -2966,7 +2966,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.178910+00:00",
+      "cached_at": "2026-12-30T13:54:09.663367+00:00",
       "url": "https://refp.se/rss.xml",
       "error": "",
       "previews": [
@@ -3007,7 +3007,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.368910+00:00",
+      "cached_at": "2026-12-30T13:54:09.903368+00:00",
       "url": "https://patentdrop.substack.com/feed/",
       "error": "",
       "previews": [],
@@ -3024,7 +3024,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.178910+00:00",
+      "cached_at": "2026-12-30T13:54:09.693367+00:00",
       "url": "https://www.thewoodlandsfarmtrust.org/blog-feed.xml",
       "error": "",
       "previews": [
@@ -3065,7 +3065,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.348910+00:00",
+      "cached_at": "2026-12-30T13:54:09.803367+00:00",
       "url": "https://raw.githubusercontent.com/quaintdev/quaintdev.github.io/HEAD/index.xml",
       "error": "",
       "previews": [
@@ -3106,7 +3106,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.898911+00:00",
+      "cached_at": "2026-12-30T13:54:10.383368+00:00",
       "url": "https://maily.so/thepunt/feed",
       "error": "",
       "previews": [
@@ -3147,7 +3147,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.778911+00:00",
+      "cached_at": "2026-12-30T13:54:10.173368+00:00",
       "url": "https://medium.com/feed/@wolferxy",
       "error": "",
       "previews": [
@@ -3188,7 +3188,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.438910+00:00",
+      "cached_at": "2026-12-30T13:54:09.863367+00:00",
       "url": "https://www.joelonsoftware.com/feed/",
       "error": "",
       "previews": [
@@ -3229,7 +3229,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.798911+00:00",
+      "cached_at": "2026-12-30T13:54:10.233368+00:00",
       "url": "https://beyond-tabs.com/jobs/atom?filters=%7B%22languages%22:%5B%5D,%22countries%22:%5B%22GBR%22%5D,%22remote%22:false%7D",
       "error": "",
       "previews": [
@@ -3287,7 +3287,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.588911+00:00",
+      "cached_at": "2026-12-30T13:54:10.003368+00:00",
       "url": "https://fathy.fr/rss.xml",
       "error": "",
       "previews": [
@@ -3320,7 +3320,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.768911+00:00",
+      "cached_at": "2026-12-30T13:54:10.173368+00:00",
       "url": "https://akrzemi1.wordpress.com/feed/",
       "error": "",
       "previews": [
@@ -3361,7 +3361,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:00.108914+00:00",
+      "cached_at": "2026-12-30T13:54:11.653372+00:00",
       "url": "https://rss.blog.naver.com/rockks77.xml",
       "error": "",
       "previews": [
@@ -3402,7 +3402,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.908911+00:00",
+      "cached_at": "2026-12-30T13:54:10.373369+00:00",
       "url": "https://ahgamut.github.io/index.xml",
       "error": "",
       "previews": [
@@ -3443,10 +3443,18 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:58.888911+00:00",
+      "cached_at": "2026-12-30T13:54:10.413369+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
+        {
+          "title": "The Irish Cockneys: An exhibition explores the London’s Irish roots",
+          "published": "Wed, 30 Dec 2026 12:00:44 +0000",
+          "summary": "Historic documents, family photographs and newspaper cuttings reveal the often-overlooked contribution of Irish immigrants to the streets, workplaces and communities of East London. Read more ›",
+          "author": "ianVisits",
+          "origin": "Cached feed",
+          "url": "https://www.ianvisits.co.uk/articles/the-irish-cockneys-an-exhibition-explores-the-londons-irish-roots-95322/"
+        },
         {
           "title": "Great British Railway’s £800 million ticketing website WONT cost £800 million",
           "published": "Wed, 30 Dec 2026 08:45:19 +0000",
@@ -3462,14 +3470,6 @@
           "author": "ianVisits",
           "origin": "Cached feed",
           "url": "https://www.ianvisits.co.uk/articles/bakerloo-line-extension-gains-political-backing-but-new-trains-deadline-looms-95242/"
-        },
-        {
-          "title": "The London Buzz – 29th Dec 2026",
-          "published": "Tue, 29 Dec 2026 17:00:16 +0000",
-          "summary": "Today’s London news round-up: Read more ›",
-          "author": "ianVisits",
-          "origin": "Cached feed",
-          "url": "https://www.ianvisits.co.uk/articles/the-london-buzz-29th-dec-2026-95301/"
         }
       ]
     },
@@ -3484,7 +3484,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:59.168912+00:00",
+      "cached_at": "2026-12-30T13:54:10.533369+00:00",
       "url": "https://jacobmossberg.se/feed.xml",
       "error": "",
       "previews": [
@@ -3525,7 +3525,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T08:20:50.011541+00:00",
+      "cached_at": "2026-12-30T13:54:11.283371+00:00",
       "url": "https://til.simonwillison.net/tils/feed.atom",
       "error": "",
       "previews": [
@@ -3566,7 +3566,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:00.038913+00:00",
+      "cached_at": "2026-12-30T13:54:11.563371+00:00",
       "url": "https://m2lim.withbluedot.site/rss/",
       "error": "",
       "previews": [
@@ -3607,7 +3607,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:59.338912+00:00",
+      "cached_at": "2026-12-30T13:54:10.723369+00:00",
       "url": "https://repebble.com/blog/rss",
       "error": "",
       "previews": [
@@ -3648,7 +3648,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.738930+00:00",
+      "cached_at": "2026-12-30T13:54:17.363385+00:00",
       "url": "http://overseas.mofa.go.kr/gb-ko/brd/rss.do?brdId=9671",
       "error": "",
       "previews": [
@@ -3689,7 +3689,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:59.728913+00:00",
+      "cached_at": "2026-12-30T13:54:11.033370+00:00",
       "url": "https://martin.kleppmann.com/feed.rss",
       "error": "",
       "previews": [
@@ -3730,7 +3730,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:59.788913+00:00",
+      "cached_at": "2026-12-30T13:54:11.123370+00:00",
       "url": "http://beza1e1.tuxen.de/articles.atom",
       "error": "",
       "previews": [
@@ -3771,7 +3771,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:59.898913+00:00",
+      "cached_at": "2026-12-30T13:54:11.233371+00:00",
       "url": "http://jrsinclair.com/index.rss",
       "error": "",
       "previews": [
@@ -3812,7 +3812,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.138916+00:00",
+      "cached_at": "2026-12-30T13:54:12.503374+00:00",
       "url": "https://hackers.pub/@hongminhee/feed.xml?articles",
       "error": "",
       "previews": [
@@ -3853,7 +3853,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:00.118914+00:00",
+      "cached_at": "2026-12-30T13:54:11.383371+00:00",
       "url": "https://natanyellin.com/posts/index.xml",
       "error": "",
       "previews": [
@@ -3894,7 +3894,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:00.768915+00:00",
+      "cached_at": "2026-12-30T13:54:12.173373+00:00",
       "url": "https://siddhantkhare.com/rss.xml",
       "error": "",
       "previews": [
@@ -3935,7 +3935,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:00.948915+00:00",
+      "cached_at": "2026-12-30T13:54:11.723372+00:00",
       "url": "https://rss.beehiiv.com/feeds/nczRb4PQ6t.xml",
       "error": "",
       "previews": [
@@ -3976,7 +3976,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.258916+00:00",
+      "cached_at": "2026-12-30T13:54:12.003372+00:00",
       "url": "http://feeds.feedburner.com/dracokr",
       "error": "",
       "previews": [
@@ -4017,7 +4017,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:02.508918+00:00",
+      "cached_at": "2026-12-30T13:54:13.733377+00:00",
       "url": "https://www.chosun.com/arc/outboundfeeds/rss/tags/chojs-numbers/?outputType=xml",
       "error": "",
       "previews": [
@@ -4058,7 +4058,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.408916+00:00",
+      "cached_at": "2026-12-30T13:54:12.743374+00:00",
       "url": "https://pudding.cool/rss.xml",
       "error": "",
       "previews": [
@@ -4099,7 +4099,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.538916+00:00",
+      "cached_at": "2026-12-30T13:54:12.863374+00:00",
       "url": "https://lorenzofox.dev/feed.xml",
       "error": "",
       "previews": [
@@ -4140,7 +4140,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T08:20:54.741551+00:00",
+      "cached_at": "2026-12-30T11:54:48.197288+00:00",
       "url": "https://rss.diffbot.com/rss?url=https://m.dcinside.com/gallog/k3009795?menu%3DG_all",
       "error": "",
       "previews": [
@@ -4165,7 +4165,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:02.078918+00:00",
+      "cached_at": "2026-12-30T13:54:12.973375+00:00",
       "url": "https://fzakaria.com/feed.xml",
       "error": "",
       "previews": [
@@ -4206,7 +4206,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.748917+00:00",
+      "cached_at": "2026-12-30T13:54:12.953375+00:00",
       "url": "https://kill-the-newsletter.com/feeds/5lqe0840qndaht7awimp.xml",
       "error": "",
       "previews": [],
@@ -4223,7 +4223,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:03.178920+00:00",
+      "cached_at": "2026-12-30T13:54:14.193377+00:00",
       "url": "http://painintheenglish.com/posts/index_rss",
       "error": "",
       "previews": [
@@ -4264,7 +4264,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:02.008917+00:00",
+      "cached_at": "2026-12-30T13:54:13.143375+00:00",
       "url": "https://gpfault.net/rss.xml",
       "error": "",
       "previews": [
@@ -4322,7 +4322,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:02.288918+00:00",
+      "cached_at": "2026-12-30T13:54:13.383376+00:00",
       "url": "https://csvbase.com/blog/posts.rss",
       "error": "",
       "previews": [
@@ -4363,7 +4363,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:02.448918+00:00",
+      "cached_at": "2026-12-30T13:54:13.523376+00:00",
       "url": "https://entropicthoughts.com/feed",
       "error": "",
       "previews": [
@@ -4404,7 +4404,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:02.538918+00:00",
+      "cached_at": "2026-12-30T13:54:13.673376+00:00",
       "url": "https://artificialworlds.net/blog/rss.xml",
       "error": "",
       "previews": [
@@ -4479,7 +4479,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:03.308920+00:00",
+      "cached_at": "2026-12-30T13:54:14.223378+00:00",
       "url": "https://steveklabnik.com/feed.xml",
       "error": "",
       "previews": [
@@ -4520,7 +4520,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:03.778921+00:00",
+      "cached_at": "2026-12-30T13:54:14.413378+00:00",
       "url": "https://unix.foo/posts/index.xml",
       "error": "",
       "previews": [
@@ -4561,7 +4561,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.838917+00:00",
+      "cached_at": "2026-12-30T13:54:13.093375+00:00",
       "url": "https://kill-the-newsletter.com/feeds/8u1x0jzzmx7qb5sjcdhq.xml",
       "error": "",
       "previews": [],
@@ -4578,7 +4578,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:03.688921+00:00",
+      "cached_at": "2026-12-30T13:54:14.423378+00:00",
       "url": "https://michaelfeathers.substack.com/feed",
       "error": "",
       "previews": [
@@ -4619,7 +4619,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:04.458922+00:00",
+      "cached_at": "2026-12-30T13:54:14.923379+00:00",
       "url": "https://acko.net/atom.xml",
       "error": "",
       "previews": [
@@ -4660,7 +4660,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:04.268922+00:00",
+      "cached_at": "2026-12-30T13:54:14.953379+00:00",
       "url": "https://raganwald.com/atom.xml",
       "error": "",
       "previews": [
@@ -4701,7 +4701,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:04.608922+00:00",
+      "cached_at": "2026-12-30T13:54:14.563378+00:00",
       "url": "https://quuxplusone.github.io/blog/feed.xml",
       "error": "",
       "previews": [
@@ -4742,7 +4742,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:05.828925+00:00",
+      "cached_at": "2026-12-30T13:54:15.523381+00:00",
       "url": "http://kisskys.tistory.com/rss",
       "error": "",
       "previews": [
@@ -4783,7 +4783,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:04.848923+00:00",
+      "cached_at": "2026-12-30T13:54:15.773381+00:00",
       "url": "https://www.parsonsmatt.org/feed.xml",
       "error": "",
       "previews": [
@@ -4824,7 +4824,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:05.188924+00:00",
+      "cached_at": "2026-12-30T13:54:15.473381+00:00",
       "url": "https://victor-istomin.github.io/c-with-crosses/feed.xml",
       "error": "",
       "previews": [
@@ -4865,7 +4865,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:05.418924+00:00",
+      "cached_at": "2026-12-30T13:54:15.643381+00:00",
       "url": "https://ivaniscoding.github.io/index.xml",
       "error": "",
       "previews": [
@@ -4906,7 +4906,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:07.598928+00:00",
+      "cached_at": "2026-12-30T13:54:15.713381+00:00",
       "url": "http://zninldn.wordpress.com/feed/",
       "error": "",
       "previews": [
@@ -4947,7 +4947,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:07.598928+00:00",
+      "cached_at": "2026-12-30T13:54:15.683381+00:00",
       "url": "https://www.fortressofdoors.com/rss/",
       "error": "",
       "previews": [
@@ -4988,7 +4988,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:06.428926+00:00",
+      "cached_at": "2026-12-30T13:54:16.473383+00:00",
       "url": "http://blog.moneta.co.kr/rss/blog/ky2kyung/-1",
       "error": "",
       "previews": [
@@ -5046,7 +5046,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:06.758927+00:00",
+      "cached_at": "2026-12-30T13:54:17.083384+00:00",
       "url": "http://blog.moneta.co.kr/rss/blog/chung110110/-1",
       "error": "",
       "previews": [
@@ -5087,7 +5087,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:06.798927+00:00",
+      "cached_at": "2026-12-30T13:54:15.893382+00:00",
       "url": "https://blog.benjojo.co.uk/rss.xml",
       "error": "",
       "previews": [
@@ -5128,7 +5128,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:06.938927+00:00",
+      "cached_at": "2026-12-30T13:54:16.193382+00:00",
       "url": "https://au-vimenter.github.io/feed.xml",
       "error": "",
       "previews": [
@@ -5169,7 +5169,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:07.118927+00:00",
+      "cached_at": "2026-12-30T13:54:16.353383+00:00",
       "url": "https://mango.pdf.zone/feed.xml",
       "error": "",
       "previews": [
@@ -5227,7 +5227,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:07.698928+00:00",
+      "cached_at": "2026-12-30T13:54:16.453383+00:00",
       "url": "https://jvns.ca/atom.xml",
       "error": "",
       "previews": [
@@ -5268,7 +5268,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.038929+00:00",
+      "cached_at": "2026-12-30T13:54:16.743384+00:00",
       "url": "https://paulcavallaro.com/blog/index.xml",
       "error": "",
       "previews": [
@@ -5309,7 +5309,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:07.948929+00:00",
+      "cached_at": "2026-12-30T13:54:16.893384+00:00",
       "url": "https://webdirections.org/feed/",
       "error": "",
       "previews": [
@@ -5367,7 +5367,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.298930+00:00",
+      "cached_at": "2026-12-30T13:54:17.663386+00:00",
       "url": "https://lexi-lambda.github.io/feeds/all.atom.xml",
       "error": "",
       "previews": [
@@ -5408,7 +5408,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.188929+00:00",
+      "cached_at": "2026-12-30T13:54:17.253385+00:00",
       "url": "https://hyper-accel.github.io/posts/index.xml",
       "error": "",
       "previews": [
@@ -5449,7 +5449,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.248930+00:00",
+      "cached_at": "2026-12-30T13:54:17.313385+00:00",
       "url": "https://www.hallplace.org.uk/feed/",
       "error": "",
       "previews": [
@@ -5490,7 +5490,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.558930+00:00",
+      "cached_at": "2026-12-30T13:54:17.743386+00:00",
       "url": "https://jerf.org/iri/rss.xml",
       "error": "",
       "previews": [
@@ -5531,7 +5531,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.848931+00:00",
+      "cached_at": "2026-12-30T13:54:18.003386+00:00",
       "url": "https://till.red/b/feed.xml",
       "error": "",
       "previews": [
@@ -5572,7 +5572,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.578917+00:00",
+      "cached_at": "2026-12-30T13:54:12.343373+00:00",
       "url": "https://feeds.feedburner.com/simplehelp",
       "error": "",
       "previews": [
@@ -5613,7 +5613,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.888931+00:00",
+      "cached_at": "2026-12-30T13:54:18.023386+00:00",
       "url": "https://changelog.complete.org/feed",
       "error": "",
       "previews": [
@@ -5671,7 +5671,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.778930+00:00",
+      "cached_at": "2026-12-30T13:54:17.783386+00:00",
       "url": "https://xania.org/feed.atom",
       "error": "",
       "previews": [
@@ -5712,7 +5712,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:10.338933+00:00",
+      "cached_at": "2026-12-30T13:54:20.003391+00:00",
       "url": "https://brunch.co.kr/rss/@@c8wm",
       "error": "",
       "previews": [
@@ -5753,7 +5753,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:08.898931+00:00",
+      "cached_at": "2026-12-30T13:54:17.963387+00:00",
       "url": "https://sunshowers.io/index.xml",
       "error": "",
       "previews": [
@@ -5794,7 +5794,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:09.198931+00:00",
+      "cached_at": "2026-12-30T13:54:18.173387+00:00",
       "url": "https://determinate.systems/rss.xml",
       "error": "",
       "previews": [
@@ -5852,7 +5852,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:09.208931+00:00",
+      "cached_at": "2026-12-30T13:54:18.303387+00:00",
       "url": "http://feeds2.feedburner.com/Command-line-fu",
       "error": "",
       "previews": [
@@ -5893,7 +5893,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:10.098933+00:00",
+      "cached_at": "2026-12-30T13:54:18.963389+00:00",
       "url": "https://jackkelly.name/blog/rss.xml",
       "error": "",
       "previews": [
@@ -5934,7 +5934,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:09.258931+00:00",
+      "cached_at": "2026-12-30T13:54:18.233387+00:00",
       "url": "https://danluu.com/atom.xml",
       "error": "",
       "previews": [
@@ -5975,7 +5975,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T08:20:59.751561+00:00",
+      "cached_at": "2026-12-30T11:54:52.777298+00:00",
       "url": "https://rss.diffbot.com/rss?url=https://www.ohmynews.com/NWS_Web/Series/series_general_list.aspx?SRS_CD%3D0000017956",
       "error": "",
       "previews": [
@@ -6016,7 +6016,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:09.408932+00:00",
+      "cached_at": "2026-12-30T13:54:18.373387+00:00",
       "url": "https://blog.veeso.dev/rss/en.xml",
       "error": "",
       "previews": [
@@ -6057,7 +6057,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:09.578932+00:00",
+      "cached_at": "2026-12-30T13:54:18.493388+00:00",
       "url": "https://probablydance.com/feed/",
       "error": "",
       "previews": [
@@ -6098,10 +6098,18 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.628917+00:00",
+      "cached_at": "2026-12-30T13:54:13.233375+00:00",
       "url": "https://rss.blog.naver.com/lunaparkblog.xml",
       "error": "",
       "previews": [
+        {
+          "title": "루나파크 일인용 우주 - 1시즌을 끝내며",
+          "published": "Wed, 30 Dec 2026 22:00:00 +0900",
+          "summary": "준비 기간까지 더하면 작년 말부터 일 년 꼬박 매달렸던 저만의 빅 프로젝트, 인생 첫 장기연재가 드디어 일단락 됐습니다. 몸과 마음을 쉬며 이야기 거리들 많이 쌓아서 내년에 날이 훈훈해지면 돌아오겠습니다. 꾸준히 따라와주신 독자님들 깊이 깊이 감사드리고요. '나중에 한 번 보긴 해야지...' 혹은 '시리즈 더 쌓이면 봐야지' 하고 이 만화를 미뤄두셨다면 이야기가 막을 내린 지금! 한바탕 달려보심을 추천해요. 일평생 남의 물건만 팔아온 주제에 (광고업자 nn년차) 자기 것 파는데 쑥스러운 사람이지만 이제 그러면... 아사하는 시대인 것 같습니다. 나이만큼 점잖아 지기보다 더 묵직하게 나대는 창작자가 되어보.......",
+          "author": "lunaparkblog",
+          "origin": "Cached feed",
+          "url": "https://blog.naver.com/lunaparkblog/224536693833?fromRss=true&trackingCode=rss"
+        },
         {
           "title": "루나파크 일인용 우주",
           "published": "Wed, 23 Dec 2026 22:00:00 +0900",
@@ -6117,14 +6125,6 @@
           "author": "lunaparkblog",
           "origin": "Cached feed",
           "url": "https://blog.naver.com/lunaparkblog/224519398999?fromRss=true&trackingCode=rss"
-        },
-        {
-          "title": "루나파크 일인용 우주",
-          "published": "Wed, 09 Dec 2026 22:08:44 +0900",
-          "summary": "신규 에피소드 업로드 됐습니다. 일인용 우주인이 막살이 자격증을 손에 넣은 사연은? 달려가 봐주시면 기쁘겠습니다.",
-          "author": "lunaparkblog",
-          "origin": "Cached feed",
-          "url": "https://blog.naver.com/lunaparkblog/224510402693?fromRss=true&trackingCode=rss"
         }
       ]
     },
@@ -6139,7 +6139,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:09.828933+00:00",
+      "cached_at": "2026-12-30T13:54:18.553388+00:00",
       "url": "https://blog.nelhage.com/atom.xml",
       "error": "",
       "previews": [
@@ -6197,7 +6197,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:10.168933+00:00",
+      "cached_at": "2026-12-30T13:54:18.643388+00:00",
       "url": "https://ourworldindata.org/atom.xml",
       "error": "",
       "previews": [
@@ -6238,7 +6238,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:11.078935+00:00",
+      "cached_at": "2026-12-30T13:54:19.763391+00:00",
       "url": "http://sbmoon.tistory.com/rss",
       "error": "",
       "previews": [],
@@ -6255,10 +6255,18 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:11.628936+00:00",
+      "cached_at": "2026-12-30T13:54:19.453390+00:00",
       "url": "https://www.brendangregg.com/blog/rss.xml",
       "error": "",
       "previews": [
+        {
+          "title": "Performance Prompts",
+          "published": "Tue, 29 Dec 2026 00:00:00 +1100",
+          "summary": "We've entered a new performance engineering era, one focused on AI prompts, skills, and agents. This is the third era I've encountered after performance math (1960s-2000s) and performance tools (2000s-2020s). I recently gave a couple of talks about this, including some of my prompts for perforance analysis and optimization and a summary of AI performance engineering in 2026. The videos are below: For USENIX SREconEU …",
+          "author": "",
+          "origin": "Cached feed",
+          "url": "http://www.brendangregg.com/blog//2026-12-29/performance-prompts.html"
+        },
         {
           "title": "Why I joined OpenAI",
           "published": "Sat, 07 Feb 2026 00:00:00 +1100",
@@ -6274,14 +6282,6 @@
           "author": "",
           "origin": "Cached feed",
           "url": "http://www.brendangregg.com/blog//2025-12-05/leaving-intel.html"
-        },
-        {
-          "title": "On \"AI Brendans\" or \"Virtual Brendans\"",
-          "published": "Fri, 28 Nov 2025 00:00:00 +1100",
-          "summary": "There are now multiple AI performance engineering agents that use or are trained on my work. Some are helper agents that interpret flame graphs or eBPF metrics, sometimes privately called AI Brendan ; others have trained on my work to create a virtual Brendan that claims it can tune everything just like the real thing. These virtual Brendans sound like my brain has been uploaded to the cloud by someone who is now sel…",
-          "author": "",
-          "origin": "Cached feed",
-          "url": "http://www.brendangregg.com/blog//2025-11-28/ai-virtual-brendans.html"
         }
       ]
     },
@@ -6296,7 +6296,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:11.158935+00:00",
+      "cached_at": "2026-12-30T13:54:19.033389+00:00",
       "url": "https://notgull.net/feed.xml",
       "error": "",
       "previews": [
@@ -6337,7 +6337,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:11.318935+00:00",
+      "cached_at": "2026-12-30T13:54:19.203389+00:00",
       "url": "https://estimastory.com/feed/",
       "error": "",
       "previews": [
@@ -6378,7 +6378,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:12.398938+00:00",
+      "cached_at": "2026-12-30T13:54:20.103391+00:00",
       "url": "http://blog.jinbo.net/neoscrum/rss/",
       "error": "",
       "previews": [],
@@ -6412,7 +6412,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.518940+00:00",
+      "cached_at": "2026-12-30T13:54:22.533397+00:00",
       "url": "https://channy.creation.net/rss.xml",
       "error": "",
       "previews": [
@@ -6453,7 +6453,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:11.838937+00:00",
+      "cached_at": "2026-12-30T13:54:20.103391+00:00",
       "url": "https://blog.knatten.org/feed/",
       "error": "",
       "previews": [
@@ -6494,7 +6494,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:12.028937+00:00",
+      "cached_at": "2026-12-30T13:54:20.323392+00:00",
       "url": "https://yosemitesam.ch/feed.xml",
       "error": "",
       "previews": [
@@ -6535,7 +6535,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:12.118937+00:00",
+      "cached_at": "2026-12-30T13:54:20.263392+00:00",
       "url": "https://fulghum.io/feed.xml",
       "error": "",
       "previews": [
@@ -6576,7 +6576,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:12.318938+00:00",
+      "cached_at": "2026-12-30T13:54:20.613393+00:00",
       "url": "https://jsomers.net/blog/feed",
       "error": "",
       "previews": [
@@ -6617,7 +6617,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:03.288920+00:00",
+      "cached_at": "2026-12-30T13:54:14.853379+00:00",
       "url": "https://rss.blog.naver.com/correspondent.xml",
       "error": "",
       "previews": [
@@ -6658,7 +6658,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:12.478938+00:00",
+      "cached_at": "2026-12-30T13:54:20.733393+00:00",
       "url": "https://maskray.me/blog/atom.xml",
       "error": "",
       "previews": [
@@ -6699,7 +6699,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:12.198937+00:00",
+      "cached_at": "2026-12-30T13:54:20.403392+00:00",
       "url": "https://samwho.dev/rss.xml",
       "error": "",
       "previews": [
@@ -6757,7 +6757,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:12.358938+00:00",
+      "cached_at": "2026-12-30T13:54:20.993394+00:00",
       "url": "https://www.osnews.com/feed/",
       "error": "",
       "previews": [
@@ -6798,7 +6798,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.408940+00:00",
+      "cached_at": "2026-12-30T13:54:22.183396+00:00",
       "url": "https://www.alicemaz.com/atom.xml",
       "error": "",
       "previews": [
@@ -6840,7 +6840,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.258939+00:00",
+      "cached_at": "2026-12-30T13:54:23.303399+00:00",
       "url": "https://www.openculture.com/feed",
       "error": "",
       "previews": [
@@ -6881,7 +6881,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.128939+00:00",
+      "cached_at": "2026-12-30T13:54:22.093396+00:00",
       "url": "https://antirez.com/rss",
       "error": "",
       "previews": [
@@ -6922,7 +6922,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.378939+00:00",
+      "cached_at": "2026-12-30T13:54:22.673398+00:00",
       "url": "https://bthdonohue.com/feed.xml",
       "error": "",
       "previews": [
@@ -6963,7 +6963,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.338939+00:00",
+      "cached_at": "2026-12-30T13:54:22.543397+00:00",
       "url": "https://injuly.in/rss.xml",
       "error": "",
       "previews": [
@@ -7004,7 +7004,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.858940+00:00",
+      "cached_at": "2026-12-30T13:54:22.973398+00:00",
       "url": "https://netflixtechblog.com/feed",
       "error": "",
       "previews": [
@@ -7045,7 +7045,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:19.468951+00:00",
+      "cached_at": "2026-12-30T13:54:26.203406+00:00",
       "url": "https://infoengineer.tistory.com/rss",
       "error": "",
       "previews": [
@@ -7086,7 +7086,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.668940+00:00",
+      "cached_at": "2026-12-30T13:54:22.903398+00:00",
       "url": "https://understandlegacycode.com/rss.xml",
       "error": "",
       "previews": [
@@ -7144,7 +7144,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:01.978917+00:00",
+      "cached_at": "2026-12-30T13:54:12.633374+00:00",
       "url": "http://feeds.feedburner.com/jooyunghan",
       "error": "",
       "previews": [
@@ -7185,10 +7185,18 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.448940+00:00",
+      "cached_at": "2026-12-30T13:54:23.043398+00:00",
       "url": "https://slownews.kr/feed",
       "error": "",
       "previews": [
+        {
+          "title": "20%에서 0.32%로: ‘분노한 자들’의 정당 포데모스는 왜 몰락했나",
+          "published": "Wed, 30 Dec 2026 09:11:13 +0000",
+          "summary": "지난 11월 29일 치러진 스페인 총선에서 우파정당 국민당은 하원 전체 350석 가운데 134석을 얻었다. 반면 페드로 산체스 총리가 속한 사회노동당은 117석에 그쳤다. 국민당은 52석을 확보한 극우정당 ‘복스’(Vox, ‘목소리’)와 우파 연립정부를 구성할 수 있는 과반수 의석을 확보냈다. 이로써 민주화 이후 처음으로 프랑코 독재정권 계승을 공공연히 외치는 극우 세력(복스) 정권이 출범하게 되었다. 지난 몇 년간 사회노동당은 여론조사에서... The post 20%에서 0.32%로: ‘분노한 자들’의 정당 포데모스는 왜 몰락했나 appeared first on 슬로우뉴스. .",
+          "author": "소셜코리아",
+          "origin": "Cached feed",
+          "url": "https://slownews.kr/172008"
+        },
         {
           "title": "영구임대아파트 절반이 부산 북구에… 누적된 빈곤은 북구만의 책임인가?",
           "published": "Wed, 30 Dec 2026 03:34:32 +0000",
@@ -7204,14 +7212,6 @@
           "author": "Slowletter Bot",
           "origin": "Cached feed",
           "url": "https://slownews.kr/171978"
-        },
-        {
-          "title": "금감원 2인자가 농협금융 회장으로 …‘관치 금융’ 민낯 드러나.",
-          "published": "Tue, 29 Dec 2026 06:03:56 +0000",
-          "summary": "이재명 정부 금융 개혁도 소리만 요란했을 뿐 ‘관치 금융’으로 동력을 상실한 모습이다. NH농협금융지주 차기 회장에 직전까지 금융감독원 수석부원장이었던 이세훈이 지난 23일 내정돼서다. 현직 심판이 옷을 바꿔 입고 선수로 뛰게 된 것이다. 이게 왜 중요한가. 이런 경우는 없었다. ‘농협 빼고’ 4대 은행장 인선 점검. 개입 의혹에 이찬진 “소설 같은 이야기.” 공직자윤리위 취업심사 문턱 넘을까. 악화한 여론,... The post 금감원 2인자가 농협금융 회장으로 …‘관치 금융’ 민낯 드러나. appeared first on 슬로우뉴스. .",
-          "author": "김도연",
-          "origin": "Cached feed",
-          "url": "https://slownews.kr/171921"
         }
       ]
     },
@@ -7226,7 +7226,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.688940+00:00",
+      "cached_at": "2026-12-30T13:54:23.143399+00:00",
       "url": "https://datagubbe.se/atom.xml",
       "error": "",
       "previews": [
@@ -7267,7 +7267,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.888941+00:00",
+      "cached_at": "2026-12-30T13:54:23.333399+00:00",
       "url": "https://johngrib.github.io/feed.xml",
       "error": "",
       "previews": [
@@ -7308,7 +7308,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.898941+00:00",
+      "cached_at": "2026-12-30T13:54:23.263399+00:00",
       "url": "https://mmhaskell.com/blog?format=rss",
       "error": "",
       "previews": [
@@ -7349,7 +7349,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:14.628942+00:00",
+      "cached_at": "2026-12-30T13:54:24.003401+00:00",
       "url": "http://blog.fupfin.com/?feed=rss2",
       "error": "",
       "previews": [
@@ -7390,7 +7390,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.748940+00:00",
+      "cached_at": "2026-12-30T13:54:23.213399+00:00",
       "url": "https://dannorth.net/blog/index.xml",
       "error": "",
       "previews": [
@@ -7431,7 +7431,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:13.838940+00:00",
+      "cached_at": "2026-12-30T13:54:23.313399+00:00",
       "url": "https://wizardzines.com/comics/index.xml",
       "error": "",
       "previews": [
@@ -7472,7 +7472,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:16.988946+00:00",
+      "cached_at": "2026-12-30T13:54:27.613409+00:00",
       "url": "https://www.firenzedt.com/rss/gns_allArticle.xml",
       "error": "",
       "previews": [
@@ -7513,7 +7513,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:14.718942+00:00",
+      "cached_at": "2026-12-30T13:54:24.143401+00:00",
       "url": "https://blog.hayman.net/feed/",
       "error": "",
       "previews": [
@@ -7554,7 +7554,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:14.078941+00:00",
+      "cached_at": "2026-12-30T13:54:23.383399+00:00",
       "url": "https://gwern.substack.com/feed",
       "error": "",
       "previews": [
@@ -7612,7 +7612,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:16.478945+00:00",
+      "cached_at": "2026-12-30T13:54:25.923405+00:00",
       "url": "http://capcold.net/blog/feed",
       "error": "",
       "previews": [
@@ -7653,7 +7653,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:14.218941+00:00",
+      "cached_at": "2026-12-30T13:54:23.733400+00:00",
       "url": "https://bryankeller.github.io/feed.xml",
       "error": "",
       "previews": [
@@ -7678,7 +7678,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:14.388942+00:00",
+      "cached_at": "2026-12-30T13:54:23.873400+00:00",
       "url": "https://sungmooncho.com/feed/",
       "error": "",
       "previews": [
@@ -7719,7 +7719,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:14.788942+00:00",
+      "cached_at": "2026-12-30T13:54:23.963401+00:00",
       "url": "https://interpiler.com/feed.xml",
       "error": "",
       "previews": [
@@ -7794,7 +7794,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.158943+00:00",
+      "cached_at": "2026-12-30T13:54:24.303401+00:00",
       "url": "https://www.sassnow.ski/feed.xml",
       "error": "",
       "previews": [
@@ -7819,7 +7819,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.088943+00:00",
+      "cached_at": "2026-12-30T13:54:24.523402+00:00",
       "url": "http://marcosh.github.io/feed.xml",
       "error": "",
       "previews": [
@@ -7860,7 +7860,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.248943+00:00",
+      "cached_at": "2026-12-30T13:54:24.303401+00:00",
       "url": "https://olano.dev/feed.xml",
       "error": "",
       "previews": [
@@ -7901,7 +7901,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.238943+00:00",
+      "cached_at": "2026-12-30T13:54:24.383402+00:00",
       "url": "https://codeinput.com/rss.xml",
       "error": "",
       "previews": [
@@ -7942,7 +7942,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.768944+00:00",
+      "cached_at": "2026-12-30T13:54:25.883405+00:00",
       "url": "https://rodarmor.com/blog/feed.xml",
       "error": "",
       "previews": [
@@ -7983,7 +7983,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.708944+00:00",
+      "cached_at": "2026-12-30T13:54:24.903403+00:00",
       "url": "https://jcdav.is/atom.xml",
       "error": "",
       "previews": [
@@ -8024,7 +8024,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:17.018947+00:00",
+      "cached_at": "2026-12-30T13:54:26.263406+00:00",
       "url": "https://techblog.lycorp.co.jp/ko/feed/index.xml",
       "error": "",
       "previews": [
@@ -8065,7 +8065,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.838944+00:00",
+      "cached_at": "2026-12-30T13:54:25.073403+00:00",
       "url": "https://qntm.org/rss.php",
       "error": "",
       "previews": [
@@ -8106,7 +8106,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.968945+00:00",
+      "cached_at": "2026-12-30T13:54:25.433404+00:00",
       "url": "https://peter.gillardmoss.me.uk/feed.xml",
       "error": "",
       "previews": [
@@ -8147,7 +8147,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:04.918923+00:00",
+      "cached_at": "2026-12-30T13:54:16.413383+00:00",
       "url": "https://rss.blog.naver.com/5bpa.xml",
       "error": "",
       "previews": [
@@ -8188,10 +8188,18 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:15.888944+00:00",
+      "cached_at": "2026-12-30T13:54:25.133403+00:00",
       "url": "https://simonwillison.net/atom/everything/",
       "error": "",
       "previews": [
+        {
+          "title": "Quoting Helen Toner",
+          "published": "2026-12-30T12:44:22+00:00",
+          "summary": "If Google's model weights were not stolen, they should make that crystal clear immediately. The current announcement makes it sound like the weights might indeed have been taken, which would be the first known case of this happening to a leading AI company. — Helen Toner , responding to Google's frustratingly vague announcement Unauthorized exfiltration from a testing environment Tags: ai-ethics , gemini , google , g…",
+          "author": "",
+          "origin": "Cached feed",
+          "url": "https://simonwillison.net/2026/Dec/30/helen-toner/"
+        },
         {
           "title": "Jarvis",
           "published": "2026-12-30T01:28:11+00:00",
@@ -8207,14 +8215,6 @@
           "author": "",
           "origin": "Cached feed",
           "url": "https://simonwillison.net/2026/Dec/30/amos-wenger/"
-        },
-        {
-          "title": "Datasette video advent calendar retrospective",
-          "published": "2026-12-29T20:24:35+00:00",
-          "summary": "From December 1st to 25th I published a short daily video illustrating one of the features that we added to the Datasette ecosystem of tools over the course of 2026. I recorded 22 of these videos and Alex Garcia made the other 3. Here's a retrospective on the Datasette advent calendar project. Project goals Big feature launches Alex Garcia's video contributions Recording and editing the videos Using coding agents to …",
-          "author": "",
-          "origin": "Cached feed",
-          "url": "https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/"
         }
       ]
     },
@@ -8229,7 +8229,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:16.098945+00:00",
+      "cached_at": "2026-12-30T13:54:25.473404+00:00",
       "url": "https://garden.christophertee.dev/index.xml",
       "error": "",
       "previews": [
@@ -8270,7 +8270,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:16.128945+00:00",
+      "cached_at": "2026-12-30T13:54:25.763405+00:00",
       "url": "https://petewarden.com/feed/",
       "error": "",
       "previews": [
@@ -8328,7 +8328,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:16.388945+00:00",
+      "cached_at": "2026-12-30T13:54:26.053406+00:00",
       "url": "https://switowski.com/feed.xml",
       "error": "",
       "previews": [
@@ -8369,7 +8369,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:16.868946+00:00",
+      "cached_at": "2026-12-30T13:54:26.363406+00:00",
       "url": "https://bitbashing.io/feed.xml",
       "error": "",
       "previews": [
@@ -8410,7 +8410,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:16.728946+00:00",
+      "cached_at": "2026-12-30T13:54:26.093406+00:00",
       "url": "https://willempennings.nl/feed/",
       "error": "",
       "previews": [
@@ -8451,7 +8451,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:16.848946+00:00",
+      "cached_at": "2026-12-30T13:54:26.083405+00:00",
       "url": "https://qsantos.fr/feed/",
       "error": "",
       "previews": [
@@ -8492,7 +8492,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:17.228947+00:00",
+      "cached_at": "2026-12-30T13:54:26.243406+00:00",
       "url": "https://reasonablypolymorphic.com/atom.xml",
       "error": "",
       "previews": [
@@ -8533,7 +8533,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:18.258949+00:00",
+      "cached_at": "2026-12-30T13:54:27.043408+00:00",
       "url": "https://horizon.kias.re.kr/feed/",
       "error": "",
       "previews": [
@@ -8574,7 +8574,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:17.348947+00:00",
+      "cached_at": "2026-12-30T13:54:26.593407+00:00",
       "url": "https://blog.frankel.ch/feed.xml",
       "error": "",
       "previews": [
@@ -8615,7 +8615,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:21:59.448912+00:00",
+      "cached_at": "2026-12-30T13:54:10.723369+00:00",
       "url": "https://medium.com/feed/@martin00001313",
       "error": "",
       "previews": [
@@ -8656,7 +8656,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:06.578926+00:00",
+      "cached_at": "2026-12-30T13:54:18.053387+00:00",
       "url": "https://rss.blog.naver.com/dhlee05.xml",
       "error": "",
       "previews": [
@@ -8697,7 +8697,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:11.608936+00:00",
+      "cached_at": "2026-12-30T13:54:21.233394+00:00",
       "url": "https://brunch.co.kr/atom/@@40WR",
       "error": "",
       "previews": [
@@ -8738,7 +8738,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:17.638948+00:00",
+      "cached_at": "2026-12-30T13:54:26.853407+00:00",
       "url": "https://joone.net/feed.xml",
       "error": "",
       "previews": [
@@ -8796,7 +8796,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T08:21:02.661567+00:00",
+      "cached_at": "2026-12-30T11:54:55.517303+00:00",
       "url": "https://rss.diffbot.com/rss?url=https://www.hani.co.kr/arti/SERIES/2811",
       "error": "",
       "previews": [
@@ -8837,7 +8837,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:17.088947+00:00",
+      "cached_at": "2026-12-30T13:54:26.313406+00:00",
       "url": "https://tau.dev/feed.xml",
       "error": "",
       "previews": [
@@ -8870,7 +8870,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:17.708948+00:00",
+      "cached_at": "2026-12-30T13:54:26.503407+00:00",
       "url": "https://williamdurand.fr/atom.xml",
       "error": "",
       "previews": [
@@ -8911,7 +8911,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:21.418955+00:00",
+      "cached_at": "2026-12-30T13:54:29.903414+00:00",
       "url": "https://ttalgi21.khan.kr/rss",
       "error": "",
       "previews": [
@@ -8952,7 +8952,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:17.478947+00:00",
+      "cached_at": "2026-12-30T13:54:26.473407+00:00",
       "url": "https://jorgeortiz.dev/index.xml",
       "error": "",
       "previews": [
@@ -9010,7 +9010,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:18.288949+00:00",
+      "cached_at": "2026-12-30T13:54:27.063408+00:00",
       "url": "https://asteriskmag.com/feed",
       "error": "",
       "previews": [
@@ -9051,7 +9051,7 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:18.178949+00:00",
+      "cached_at": "2026-12-30T13:54:26.663407+00:00",
       "url": "https://this-week-in-rust.org/atom.xml",
       "error": "",
       "previews": [
@@ -9092,12 +9092,20 @@
       "delivery": "Shared 다읽기 page: 10 articles, or a smaller batch after 24 hours",
       "monitoring": "Every fourth maintenance scan, approximately hourly. Pending page delivery can delay the next fetch.",
       "tags": [],
-      "cached_at": "2026-12-30T09:22:18.278949+00:00",
+      "cached_at": "2026-12-30T13:54:26.853407+00:00",
       "url": "https://susam.net/feed.xml",
       "error": "",
       "previews": [
         {
-          "title": "Happy Holidays!",
+          "title": "Dec '26 Notes",
+          "published": "2026-12-30T00:00:00Z",
+          "summary": "Hello! After a long break from blogging, I am back with my monthly notes . My last notes were posted in April this year. Then I got very busy with my academic studies and had no time for blogging. After completing the academic work, I decided to improve the Common Lisp program that renders this website. That, unfortunately, took much longer than I expected. I eventually completed that work earlier this month, so now …",
+          "author": "",
+          "origin": "Cached feed",
+          "url": "https://susam.net/26l.html"
+        },
+        {
+          "title": "Happy Holidays",
           "published": "2026-12-27T00:00:00Z",
           "summary": "Happy holidays! I hope you're all enjoying this quiet stretch between Christmas and New Year. The days are slowly getting longer again, and I'm certainly looking forward to more daylight. This is a feed-only post, meaning it appears only in my website's feed.xml . It is not published on any web page. This is not a new concept, though. While not a widespread practice, some websites do occasionally publish feed-only po…",
           "author": "",
@@ -9111,14 +9119,6 @@
           "author": "",
           "origin": "Cached feed",
           "url": "https://susam.net/msc-maths.html"
-        },
-        {
-          "title": "Nerd Quiz #5",
-          "published": "2026-11-23T00:00:00Z",
-          "summary": "Nerd Quiz #5 is the fifth release of Nerd Quiz. It is a single-page HTML application that lets you test your nerd level with a short quiz. Each question in this quiz is handcrafted from everyday moments of reading, writing, thinking, learning and exploring. This update adds five new questions about topics such as literature, biology, computing and music. Visit Nerd Quiz to try the quiz. A community discussion page is…",
-          "author": "",
-          "origin": "Cached feed",
-          "url": "https://susam.net/nq.html#5"
         }
       ]
     },
