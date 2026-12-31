@@ -6,6 +6,7 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import unquote
 
 import generate as feeds
 
@@ -31,7 +32,7 @@ def events_by_uid(data):
             result[uid] = event
         elif ":" in line:
             key, value = line.split(":", 1)
-            if key in ("UID", "DTSTART;VALUE=DATE", "DTEND;VALUE=DATE", "SUMMARY", "SEQUENCE", "DTSTAMP"):
+            if key in ("UID", "DTSTART;VALUE=DATE", "DTEND;VALUE=DATE", "SUMMARY", "DESCRIPTION", "SEQUENCE", "DTSTAMP"):
                 event[key] = value
     return result
 
@@ -268,13 +269,89 @@ class CalendarTest(unittest.TestCase):
         marker = feeds.day_event("summer-start", "Summer holiday starts", saturday)
         sources = [feeds.day_event("t6-break", "Summer break", saturday),
                    feeds.day_event("bank-extra", "Bank holiday – Founders' Day", saturday + feeds.DAY)]
-        self.assertEqual("No school · Weekend", feeds.with_closure_reasons(weekend, []).title)
-        self.assertEqual("No school · Between terms", feeds.with_closure_reasons(gap, []).title)
-        self.assertEqual(marker, feeds.with_closure_reasons(marker, sources))
+        for event, reason, last in ((weekend, "Weekend", "2027-07-25"), (gap, "Between terms", "2027-07-26")):
+            described = feeds.with_closure_reasons(event, [])
+            self.assertEqual("No school · " + reason, described.title)
+            self.assertEqual(f"{reason} — 2027-07-24 to {last} (inclusive)", described.description)
+        plain_marker = feeds.with_closure_reasons(marker, sources)
+        self.assertEqual(marker.title, plain_marker.title)
+        self.assertEqual("Summer holiday starts — 2027-07-24", plain_marker.description)
         sources.extend([feeds.day_event("inset", "INSET day", saturday),
                         feeds.day_event("bank-extra", "Bank holiday – Founders' Day", saturday)])
-        self.assertEqual("Summer holiday starts · INSET day + Founders' Day",
-                         feeds.with_closure_reasons(marker, sources).title)
+        described = feeds.with_closure_reasons(marker, sources)
+        self.assertEqual("Summer holiday starts · INSET day + Founders' Day", described.title)
+        self.assertEqual("Summer holiday starts — 2027-07-24\nINSET day — 2027-07-24\nFounders' Day — 2027-07-24",
+                         described.description)
+
+    def test_description_clips_the_break_and_lists_each_generic_closure_date(self):
+        first, last = date(2026, 10, 23), date(2026, 11, 2)
+        closure = feeds.Event("no-school", "No school", first, last)
+        sources = [feeds.Event("t1-break", "Autumn half-term", first - feeds.DAY, last + feeds.DAY),
+                   feeds.day_event("inset", "INSET day", last), feeds.day_event("inset", "INSET day", first),
+                   feeds.day_event("inset", "INSET day", last + feeds.DAY)]
+        annotated = feeds.with_closure_reasons(closure, sources)
+        self.assertEqual("No school · Autumn half-term + INSET day", annotated.title)
+        self.assertEqual(["Autumn half-term — 2026-10-23 to 2026-11-02 (inclusive)",
+                          "INSET day — 2026-10-23", "INSET day — 2026-11-02"], annotated.description.splitlines())
+
+    def test_fragment_uses_the_visible_cell_and_encodes_reserved_text(self):
+        html = read_capture("bgs").replace("<tr><td>Monday 3rd May 2027",
+            "<tr><td>Friday 7<sup>th</sup>&nbsp;May 2027 – Founders, Staff &amp; Parents - fête</td></tr>"
+            "<tr><td>Monday 3rd May 2027", 1)
+        ordinary, markers = feeds.no_school_events(feeds.parse("bgs", html))
+        holiday = next(e for e in ordinary if e.start == date(2027, 5, 7))
+        line, url = holiday.description.splitlines()
+        self.assertEqual("Founders, Staff & Parents - fête — 2027-05-07", line)
+        self.assertEqual(feeds.SOURCES["bgs"] + "#:~:text=Friday%207th%20May%202027%20%E2%80%93%20"
+                         "Founders%2C%20Staff%20%26%20Parents%20%2D%20f%C3%AAte&text=2026%2D2027", url)
+
+        last_start = next(e for year, e in markers if year == 2028 and e.slot == "summer-start")
+        start, term_link, inset, inset_link = last_start.description.splitlines()
+        self.assertEqual(("Summer holiday starts — 2028-07-24", "INSET day — 2028-07-24"), (start, inset))
+        self.assertEqual("Summer Term 2 (Monday 5th June - Monday 24th July 2028)",
+                         unquote(term_link.split("#:~:text=")[1].split("&text=")[0]))
+        self.assertEqual(feeds.SOURCES["bgs"] + "#:~:text=Tuesday%201st%20February%202028-,"
+                         "Monday%2024th%20July%202028&text=2027%2D2028", inset_link)
+        wire = feeds.render_no_school("bgs", (ordinary, markers), {}, OBSERVED)
+        description = events_by_uid(wire)["bgs-2028-summer-start.1@beila.github.io"]["DESCRIPTION"]
+        self.assertEqual(feeds.ical_text(last_start.description), description)
+
+    def test_inferred_gap_links_to_both_published_term_boundaries(self):
+        events = feeds.parse("lsa", read_capture("lsa"))[2026]
+        terms = [e for e in events if e.slot in ("m1-term", "m2-term")]
+        gap = feeds.Event("no-school", "No school", date(2026, 10, 17), date(2026, 11, 1))
+        label, url = feeds.with_closure_reasons(gap, terms).description.splitlines()
+        self.assertEqual("Between terms — 2026-10-17 to 2026-11-01 (inclusive)", label)
+        self.assertEqual(feeds.SOURCES["lsa"] + "#:~:text=Friday%2016th%20October%202026"
+                         "&text=Monday%202nd%20November%202026&text=2026%2D2027", url)
+
+    def test_legacy_migration_and_description_only_revision(self):
+        first, last = date(2026, 10, 23), date(2026, 11, 2)
+        closure = feeds.Event("no-school", "No school", first, last)
+        label = "Autumn, fêtes; site\\A"
+        sources = [feeds.Event("t1-break", label, first, last), feeds.day_event("inset", "INSET day", last)]
+        annotated = feeds.with_closure_reasons(closure, sources)
+        legacy = feeds.Event(closure.slot, annotated.title, first, last)
+        old = feeds.render_no_school("bgs", ([legacy], []), {}, OBSERVED)
+        self.assertNotIn(b"DESCRIPTION:", old)
+        migrated = feeds.render_no_school("bgs", ([annotated], []), feeds.previous_revisions("bgs", old),
+                                          OBSERVED + feeds.DAY)
+        uid, = events_by_uid(old)
+        expected = r"Autumn\, fêtes\; site\\A — 2026-10-23 to 2026-11-02 (inclusive)\nINSET day — 2026-11-02"
+        self.assertEqual(events_by_uid(migrated), {uid: dict(events_by_uid(old)[uid], DESCRIPTION=expected,
+                         SEQUENCE="1", DTSTAMP="20270101T150737Z")})
+        self.assertRegex(migrated, rb"DESCRIPTION:[^\r\n]+\r\n ")
+        self.assertTrue(all(len(line) <= 75 for line in migrated.split(b"\r\n")))
+
+        sources[-1] = feeds.day_event("inset", "INSET day", last - feeds.DAY)
+        updated = ([feeds.with_closure_reasons(closure, sources)], [])
+        revised = feeds.render_no_school("bgs", updated, feeds.previous_revisions("bgs", migrated),
+                                         OBSERVED + 2 * feeds.DAY)
+        new_description = expected.removesuffix("2026-11-02") + "2026-11-01"
+        self.assertEqual(events_by_uid(revised), {uid: dict(events_by_uid(migrated)[uid], DESCRIPTION=new_description,
+                         SEQUENCE="2", DTSTAMP="20270102T150737Z")})
+        self.assertEqual(revised, feeds.render_no_school("bgs", updated, feeds.previous_revisions("bgs", revised),
+                                                         OBSERVED + 3 * feeds.DAY))
 
     def test_new_reason_revises_one_title_without_moving_the_closure(self):
         years = feeds.parse("bgs", read_capture("bgs"))
@@ -287,6 +364,7 @@ class CalendarTest(unittest.TestCase):
         uid = next(k for k, e in before.items() if e["DTSTART;VALUE=DATE"] == "20270213")
         expected = dict(before)
         expected[uid] = dict(before[uid], SUMMARY="BGS No school · Spring half-term + INSET day",
+                             DESCRIPTION=before[uid]["DESCRIPTION"] + r"\nINSET day — 2027-02-16",
                              SEQUENCE="1", DTSTAMP="20270101T150737Z")
         self.assertEqual(expected, after)
         self.assertEqual(revised, feeds.render_no_school("bgs", events, feeds.previous_revisions("bgs", revised),

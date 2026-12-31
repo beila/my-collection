@@ -39,6 +39,17 @@ For example, **BGS No school · Autumn half-term + INSET day** includes the
 INSET day at the end of the break. Named bank holidays use the school's
 published names. An unlabelled gap is shown as **Weekend** if every day
 falls on a weekend, or **Between terms** otherwise.
+
+Open an event to see the exact dates for each reason. The description lists
+each occurrence on its own line. For example, BGS lists “Autumn half-term —
+2026-10-23 to 2026-11-02 (inclusive)” and “INSET day — 2026-11-02” for
+the same closure. Each INSET day and bank holiday has its own date, even
+when several share a name. The link below each date points to the school's
+published wording. For a summer marker or an unlabelled gap, it points to
+the term boundary used to calculate the date. The link also targets the
+academic year heading. If the date is hidden, select the LSA year tab or
+expand the BGS year accordion. Text highlighting depends on the browser.
+
 Summer has one-day **Summer holiday starts** and **Summer holiday ends**
 markers on the first and last days off. A marker also names any INSET day
 or bank holiday on that exact date. INSET days and bank holidays can

@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from itertools import chain, count
 from pathlib import Path
+from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 SOURCES = {
@@ -131,16 +132,54 @@ def span(value, year):
     return start, last
 
 
+def fragment_token(text):
+    return quote(text, safe="").replace("-", "%2D")
+
+
+@dataclass(frozen=True, order=True)
+class SourceText:
+    school: str
+    text: str
+    prefix: str = ""
+    year_label: str = ""
+
+    def directive(self):
+        context = fragment_token(self.prefix) + "-," if self.prefix else ""
+        return "text=" + context + fragment_token(self.text)
+
+
+def source_link(refs):
+    directives = [ref.directive() for ref in refs]
+    # The year heading stays visible when the site hides the table.
+    directives.extend("text=" + fragment_token(ref.year_label) for ref in refs if ref.year_label)
+    return SOURCES[refs[0].school] + "#:~:" + "&".join(dict.fromkeys(directives))
+
+
+def source_references(school, root, tags):
+    blocks = [(el, content(el)) for el in root.iter() if el.tag in tags]
+    blocks = [(el, value) for el, value in blocks if value]
+    texts = [value.casefold() for _, value in blocks]
+    refs = {}
+    for i, (el, value) in enumerate(blocks):
+        # A date can also appear inside a term heading. Use the preceding block to select the correct row.
+        repeated = any(texts[i] in other for j, other in enumerate(texts) if j != i)
+        prefix = blocks[i - 1][1] if repeated and i else ""
+        refs[el] = SourceText(school, value, prefix)
+    return refs
+
+
 @dataclass(frozen=True)
 class Event:
     slot: str
     title: str
     start: date
     last: date
+    description: str = ""
+    refs: tuple[SourceText, ...] = ()
 
 
-def day_event(slot, title, start):
-    return Event(slot, title, start, start)
+def day_event(slot, title, start, refs=()):
+    return Event(slot, title, start, start, refs=refs)
 
 
 def attendance(value, note, year, slot, early_august=False):
@@ -169,30 +208,35 @@ def lsa_module(year, number, cells):
     starts, finishes, events = [], [], []
     require(len(cells) % 2 == 0, f"unpaired label in Module {number}")
     for labels, values in zip(cells[::2], cells[1::2]):
-        label = one(labels, "LSA label")
+        label = one(labels, "LSA label").text
         if label == "Start":
             require(not starts, f"duplicate start in Module {number}")
-            for value in values:
+            for ref in values:
+                value = ref.text
                 parts = re.fullmatch(r"(.+?) \((Return for " + COHORT + r")\)", value, re.I)
                 if parts:
                     event = attendance(parts[1], parts[2], year, prefix, number == 1)
                     events.append(event)
-                    starts.append(event.start)
+                    starts.append((event.start, ref))
                 else:
                     require(len(values) == 1, "unlabelled staggered start")
-                    starts.append(british_date(value, year, number == 1))
+                    starts.append((british_date(value, year, number == 1), ref))
         elif label == "Finish":
-            finishes.append(british_date(one(values, label), year))
+            ref = one(values, label)
+            finishes.append((british_date(ref.text, year), ref))
         elif label in ("INSET Day", "Bank Holiday"):
             key = "inset" if label == "INSET Day" else "bank"
-            for value in values:
-                events.append(day_event(f"{prefix}-{key}", label, british_date(value, year, number == 1)))
+            for ref in values:
+                events.append(day_event(f"{prefix}-{key}", label, british_date(ref.text, year, number == 1), (ref,)))
         elif number <= 5 and label == LSA_BREAKS[number - 1]:
-            events.append(Event(prefix + "-break", label, *span(one(values, label), year)))
+            ref = one(values, label)
+            events.append(Event(prefix + "-break", label, *span(ref.text, year), refs=(ref,)))
         else:
             raise ValueError(f"unknown Module {number} label {label!r}")
     require(starts, f"missing Module {number} start")
-    events.append(Event(prefix + "-term", f"Module {number}", min(starts), one(finishes, "finish")))
+    start, start_ref = min(starts)
+    last, end_ref = one(finishes, "finish")
+    events.append(Event(prefix + "-term", f"Module {number}", start, last, refs=(start_ref, end_ref)))
     return events
 
 
@@ -200,12 +244,14 @@ def parse_lsa(root):
     groups = [el for el in by_class(root, "div", "tabbed-content")
               if any(re.search(r"20\d\d", content(a)) for a in el.findall(".//a[@role='tab']"))]
     group = one(groups, "academic year tab list")
+    refs = source_references("lsa", group, {"p", "h2"})
     panel_list = group.findall(".//div[@role='tabpanel']")
     panels = {p.get("id"): p for p in panel_list}
     require(len(panels) == len(panel_list), "duplicate LSA panel ID")
     years = {}
     for tab in group.findall(".//a[@role='tab']"):
-        year = school_year(content(tab))
+        year_label = content(tab)
+        year = school_year(year_label)
         target = tab.get("href", "").removeprefix("#")
         require(year not in years and target in panels, f"duplicate or missing year panel {year}")
         panel = panels.pop(target)
@@ -226,7 +272,7 @@ def parse_lsa(root):
             else:
                 paragraphs = list(cell.iter("p"))
                 check_coverage(cell, paragraphs)
-                values = [value for p in paragraphs if (value := content(p))]
+                values = [replace(refs[p], year_label=year_label) for p in paragraphs if p in refs]
                 require(number and values, f"empty or misplaced cell in {year}")
                 modules[number].append(values)
         require(set(modules) == set(range(1, 7)), f"incomplete LSA modules for {year}")
@@ -238,7 +284,7 @@ def parse_lsa(root):
     return years
 
 
-def bgs_table(table, year):
+def bgs_table(table, year, refs, year_label):
     events, headings, banks = [], [], set()
     section = ""
     rows = list(table.iter("tr"))
@@ -249,16 +295,17 @@ def bgs_table(table, year):
         if not cells:
             continue
         cell = one(cells, "populated BGS cell per row")
-        value = content(cell)
+        ref = replace(refs[cell], year_label=year_label)
+        value = ref.text
         if cell.tag == "th":
             term = re.fullmatch(r"((?:Autumn|Spring|Summer) Term [12]) \((.+)\)", value)
             section = term[1] if term else value
             headings.append(section)
             if term:
                 n = TERMS.index(section) + 1
-                events.append(Event(f"t{n}-term", section, *span(term[2], year)))
+                events.append(Event(f"t{n}-term", section, *span(term[2], year), refs=(ref,)))
         elif section == "INSET days (students not in school)":
-            events.append(day_event("inset", "INSET day (students not in school)", british_date(value, year)))
+            events.append(day_event("inset", "INSET day (students not in school)", british_date(value, year), (ref,)))
         elif section == "Public bank holidays":
             parts = re.split(RANGE_SEP, value, maxsplit=1)
             require(len(parts) == 2, f"unlabelled bank holiday {value!r}")
@@ -266,7 +313,7 @@ def bgs_table(table, year):
             require(base not in banks, f"duplicate bank holiday {base}")
             banks.add(base)
             key = re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")
-            events.append(day_event("bank-" + key, "Bank holiday – " + parts[1], british_date(parts[0], year)))
+            events.append(day_event("bank-" + key, "Bank holiday – " + parts[1], british_date(parts[0], year), (ref,)))
         elif section in TERMS:
             n = TERMS.index(section) + 1
             note = re.fullmatch(r"(.+?)\s*[-–—]\s*(" + COHORT + r" (?:only )?in school)", value, re.I)
@@ -276,7 +323,7 @@ def bgs_table(table, year):
                 holiday = re.fullmatch(r"(Half Term|Christmas Holiday|Easter Holiday) (.+) inclusive", value)
                 require(holiday and n <= 5 and holiday[1] == BGS_BREAKS[n - 1], f"unknown {section} row {value!r}")
                 title = section.split()[0] + " half-term" if holiday[1] == "Half Term" else holiday[1]
-                events.append(Event(f"t{n}-break", title, *span(holiday[2], year)))
+                events.append(Event(f"t{n}-break", title, *span(holiday[2], year), refs=(ref,)))
         else:
             raise ValueError(f"unrecognised BGS section {section!r}")
     require(headings == TERMS + ["INSET days (students not in school)", "Public bank holidays"],
@@ -289,16 +336,18 @@ def bgs_table(table, year):
 
 def parse_bgs(root):
     region = one(by_class(root, "div", "content__region"), "term dates content")
+    refs = source_references("bgs", region, {"h2", "th", "td"})
     years = {}
     tables = region.findall(".//table")
     for accordion in by_class(region, "div", "template--accordion"):
         heading = one(accordion.findall(".//h2"), "BGS year heading")
-        year = school_year(content(heading))
+        year_label = content(heading)
+        year = school_year(year_label)
         require(year not in years, f"duplicate BGS year {year}")
         table = one(accordion.findall(".//table"), f"term dates table for {year}")
         check_coverage(accordion, [heading, table])
         tables.remove(table)
-        years[year] = bgs_table(table, year)
+        years[year] = bgs_table(table, year, refs, year_label)
     require(not tables, "term dates table outside a year accordion")
     return years
 
@@ -351,20 +400,42 @@ def with_closure_reasons(closure, source_events):
         if event.last < closure.start or event.start > closure.last:
             continue
         if ordinary and event.slot.endswith("-break"):
-            reasons.append((0, event.start, event.title))
+            order, name = 0, event.title
         elif "inset" in event.slot.split("-"):
-            reasons.append((1, event.start, "INSET day"))
+            order, name = 1, "INSET day"
         elif "bank" in event.slot.split("-"):
             name = event.title.removeprefix("Bank holiday – ").replace(" (substitute day)", " (substitute)")
-            reasons.append((2, event.start, "Bank holiday" if name.casefold() == "bank holiday" else name))
+            order, name = 2, "Bank holiday" if name.casefold() == "bank holiday" else name
+        else:
+            continue
+        reasons.append((order, event.start, name, event.last, event.refs))
 
-    labels = list(dict.fromkeys(name for _, _, name in sorted(reasons)))
-    if ordinary and not labels:
+    occurrences = [(name, max(first, closure.start), min(last, closure.last), refs)
+                   for _, first, name, last, refs in sorted(reasons)]
+    if ordinary and not occurrences:
         weekend = all(day.weekday() >= 5 for day in days_inclusive(closure.start, closure.last))
-        labels.append("Weekend" if weekend else "Between terms")
-    if not labels:
-        return closure
-    return replace(closure, title=closure.title + " · " + " + ".join(labels))
+        terms = sorted((e for e in source_events if e.slot.endswith("-term")), key=lambda e: e.start)
+        bounds = []
+        for term in terms:
+            if term.last + DAY == closure.start:
+                bounds.extend(term.refs[-1:])
+            if term.start - DAY == closure.last:
+                bounds.extend(term.refs[:1])
+        occurrences.append(("Weekend" if weekend else "Between terms", closure.start, closure.last, bounds))
+    labels = dict.fromkeys(name for name, _, _, _ in occurrences)
+    title = closure.title + " · " + " + ".join(labels) if labels else closure.title
+    if not ordinary:
+        occurrences.insert(0, (closure.title, closure.start, closure.last, closure.refs))
+    by_date = defaultdict(list)
+    for name, first, last, refs in occurrences:
+        by_date[name, first, last].extend(refs)
+    lines = []
+    for (name, first, last), refs in by_date.items():
+        dates = str(first) if first == last else f"{first} to {last} (inclusive)"
+        lines.append(f"{name} — {dates}")
+        if refs:
+            lines.append(source_link(refs))
+    return replace(closure, title=title, description="\n".join(lines))
 
 
 def no_school_events(years, through_summer_start=None, *, through_summer_end=None):
@@ -393,9 +464,9 @@ def no_school_events(years, through_summer_start=None, *, through_summer_end=Non
         block = next((p for p in periods if p.start <= final.last + DAY and p.last >= through), None)
         if block is not None:
             summers.add(block)
-            markers.append((summer_year, day_event("summer-start", "Summer holiday starts", block.start)))
+            markers.append((summer_year, day_event("summer-start", "Summer holiday starts", block.start, final.refs[-1:])))
             if summer_year in years:
-                markers.append((summer_year, day_event("summer-end", "Summer holiday ends", block.last)))
+                markers.append((summer_year, day_event("summer-end", "Summer holiday ends", block.last, opening.refs[:1])))
     periods = [period for period in periods if period not in summers]
     if last_marker is not None:
         last = one([marker.start for year, marker in markers if (year, marker.slot) == last_marker],
@@ -429,6 +500,7 @@ class Revision:
     summary: str
     stamp: str
     sequence: int
+    description: str = ""
 
 
 def previous_revisions(school, data):
@@ -449,7 +521,8 @@ def previous_revisions(school, data):
             index = int(uid[3])
             require(index not in group, f"duplicate UID {uid[0]}")
             group[index] = Revision(fields["DTSTART;VALUE=DATE"], fields["DTEND;VALUE=DATE"],
-                                    fields["SUMMARY"], fields["DTSTAMP"], int(fields["SEQUENCE"]))
+                                    fields["SUMMARY"], fields["DTSTAMP"], int(fields["SEQUENCE"]),
+                                    fields.get("DESCRIPTION", ""))
             fields = None
         elif fields is not None:
             key, value = line.split(":", 1)
@@ -465,7 +538,7 @@ def revisions(old, events, stamp, prefix):
     for event in sorted(events, key=lambda e: e.start):
         start = event.start.strftime("%Y%m%d")
         pending[start] = Revision(start, (event.last + DAY).strftime("%Y%m%d"),
-                                  ical_text(f"{prefix} {event.title}"), stamp, 0)
+                                  ical_text(f"{prefix} {event.title}"), stamp, 0, ical_text(event.description))
     matching = {start: old_by_date[start] for start in pending if start in old_by_date}
     spare = sorted(set(old) - set(matching.values()), key=lambda index: old[index].start)
     if events and events[0].slot == "no-school":
@@ -487,7 +560,8 @@ def revisions(old, events, stamp, prefix):
         index = matching[start] if start in matching else next(numbers)
         prior = old.get(index)
         if prior:
-            changed = (rev.start, rev.end, rev.summary) != (prior.start, prior.end, prior.summary)
+            changed = ((rev.start, rev.end, rev.summary, rev.description) !=
+                       (prior.start, prior.end, prior.summary, prior.description))
             rev.sequence = prior.sequence + int(changed)
             rev.stamp = max(stamp, prior.stamp) if changed else prior.stamp
         yield index, rev
@@ -537,8 +611,10 @@ def calendar_bytes(school, label, entries):
     for _, uid, rev in sorted(entries):
         lines.extend(["BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + rev.stamp, f"SEQUENCE:{rev.sequence}",
                       "DTSTART;VALUE=DATE:" + rev.start, "DTEND;VALUE=DATE:" + rev.end,
-                      "SUMMARY:" + rev.summary, "TRANSP:TRANSPARENT", "URL:" + SOURCES[school],
-                      "END:VEVENT"])
+                      "SUMMARY:" + rev.summary])
+        if rev.description:
+            lines.append("DESCRIPTION:" + rev.description)
+        lines.extend(["TRANSP:TRANSPARENT", "URL:" + SOURCES[school], "END:VEVENT"])
     lines.append("END:VCALENDAR")
     return b"\r\n".join(fold(line) for line in lines) + b"\r\n"
 
