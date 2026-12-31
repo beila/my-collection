@@ -43,6 +43,13 @@ following academic year's first term.
 The LSA no-school feed ends with its 2027 summer start marker.
 It retains the published dates if LSA retires the 2026–27 source year.
 
+The last BGS no-school year is 2029–30. Its summer 2030 start appears
+when BGS publishes the final term. The 2030–31 first term can confirm the
+end marker, including adjoining INSET days and bank holidays. That marker
+closes the feed. Earlier years retire with their source tables. Once BGS
+retires all eligible years, the last published no-school feed stays available.
+The BGS term dates subscription continues to cover all advertised years.
+
 **Refresh school term dates** runs daily at 05:17 UTC and supports manual
 dispatch on `main`. Each school refreshes independently. One validated page
 supplies both feeds for that school, and the workflow stages the pair together.

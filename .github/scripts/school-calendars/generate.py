@@ -20,6 +20,7 @@ SOURCES = {
 }
 NAMES = {"lsa": "Leigh Stationers' Academy", "bgs": "Bexley Grammar School"}
 LSA_LAST_SUMMER = 2027
+BGS_LAST_SUMMER = 2030
 DAY = timedelta(days=1)
 TERMS = [f"{season} Term {n}" for season in ("Autumn", "Spring", "Summer") for n in (1, 2)]
 LSA_BREAKS = ["Autumn Break", "Christmas Break", "Winter Break", "Easter Break", "Spring Break"]
@@ -343,7 +344,16 @@ def no_school_periods(years):
     return periods
 
 
-def no_school_events(years, through_summer_start=None):
+def no_school_events(years, through_summer_start=None, *, through_summer_end=None):
+    last_marker = (through_summer_start, "summer-start") if through_summer_start is not None else None
+    if through_summer_end is not None:
+        eligible = {year: events for year, events in years.items() if year < through_summer_end}
+        require(eligible, f"no advertised academic year ending by summer {through_summer_end}")
+        # The following year can confirm the last summer end only when the final term is available.
+        if through_summer_end - 1 in eligible and through_summer_end in years:
+            eligible[through_summer_end] = years[through_summer_end]
+            last_marker = (through_summer_end, "summer-end")
+        years = eligible
     periods = no_school_periods(years)
     summers, markers = set(), []
     for year, events in sorted(years.items()):
@@ -364,10 +374,9 @@ def no_school_events(years, through_summer_start=None):
             if summer_year in years:
                 markers.append((summer_year, day_event("summer-end", "Summer holiday ends", block.last)))
     periods = [period for period in periods if period not in summers]
-    if through_summer_start is not None:
-        last = one([marker.start for year, marker in markers
-                    if year == through_summer_start and marker.slot == "summer-start"],
-                   f"summer {through_summer_start} start")
+    if last_marker is not None:
+        last = one([marker.start for year, marker in markers if (year, marker.slot) == last_marker],
+                   f"{last_marker[0]} {last_marker[1]} marker")
         periods = [period for period in periods if period.last <= last]
         markers = [(year, marker) for year, marker in markers if marker.start <= last]
     return periods, markers
@@ -554,12 +563,15 @@ def update(school, html, output_dir, now):
     years = parse(school, html)
     outputs = [(school, years, render)]
     derived = school + "-no-school"
-    last_summer = LSA_LAST_SUMMER if school == "lsa" else None
-    retired = (last_summer is not None and min(years) >= last_summer
+    last_summer = LSA_LAST_SUMMER if school == "lsa" else BGS_LAST_SUMMER
+    retired = (min(years) >= last_summer
                and now.date() >= date(last_summer, 9, 1)
                and (output_dir / f"{derived}.ics").is_file())
     if not retired:
-        periods, markers = no_school_events(years, through_summer_start=last_summer)
+        if school == "lsa":
+            periods, markers = no_school_events(years, through_summer_start=last_summer)
+        else:
+            periods, markers = no_school_events(years, through_summer_end=last_summer)
         outputs.append((derived, (periods, markers), render_no_school))
     changes = {}
     for name, rows, build in outputs:

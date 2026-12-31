@@ -280,6 +280,47 @@ class CalendarTest(unittest.TestCase):
             self.assertEqual(original, derived.read_bytes())
             self.assertEqual(20, len(events_by_uid((out / "lsa.ics").read_bytes())))
 
+    def test_bgs_excludes_a_future_year_when_the_final_eligible_year_is_missing(self):
+        years = feeds.parse("bgs", read_capture("bgs"))
+        expected = feeds.no_school_events(years)
+        self.assertEqual(expected, feeds.no_school_events(years, through_summer_end=2030))
+        self.assertEqual(expected, feeds.no_school_events({**years, 2030: []}, through_summer_end=2030))
+
+    def test_bgs_2030_summer_and_retirement(self):
+        html = read_capture("bgs")
+        parsed = feeds.parse("bgs", html)
+        # Shift the fixture dates to exercise the cutoff before the school publishes these years.
+        years = {year + 3: [feeds.Event(e.slot, e.title, e.start.replace(year=e.start.year + 3),
+                                        e.last.replace(year=e.last.year + 3)) for e in events]
+                 for year, events in parsed.items()}
+        for year, day in [(2029, date(2030, 7, 20)), (2030, date(2030, 9, 2))]:
+            years[year].append(feeds.day_event("bank-extra", "Bank holiday", day))
+        start = "bgs-2030-summer-start.1@beila.github.io"
+        end = "bgs-2030-summer-end.1@beila.github.io"
+        observed = datetime(2030, 1, 10, tzinfo=timezone.utc)
+        publications = [{2029: years[2029]}, years, {2030: years[2030]}]
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()), \
+                patch.object(feeds, "parse", side_effect=publications):
+            out = Path(directory)
+            derived, raw = out / "bgs-no-school.ics", out / "bgs.ics"
+            feeds.update("bgs", html, out, observed)
+            partial = events_by_uid(derived.read_bytes())
+            self.assertEqual("20300720", partial[start]["DTSTART;VALUE=DATE"])
+            self.assertNotIn(end, partial)
+            self.assertEqual("20300721", max(e["DTEND;VALUE=DATE"] for e in partial.values()))
+
+            feeds.update("bgs", html, out, observed + feeds.DAY)
+            final = derived.read_bytes()
+            complete = events_by_uid(final)
+            self.assertEqual(partial, {uid: event for uid, event in complete.items() if uid != end})
+            self.assertEqual(("20300902", "20300903"), (complete[end]["DTSTART;VALUE=DATE"],
+                                                       complete[end]["DTEND;VALUE=DATE"]))
+            self.assertTrue(any(e["DTSTART;VALUE=DATE"] > "20300902" for e in events_by_uid(raw.read_bytes()).values()))
+
+            feeds.update("bgs", html, out, datetime(2030, 9, 3, tzinfo=timezone.utc))
+            self.assertEqual(final, derived.read_bytes())
+            self.assertEqual(len(years[2030]), len(events_by_uid(raw.read_bytes())))
+
     def test_event_order_and_original_term_calendar_bytes(self):
         for school in ("lsa", "bgs"):
             years = feeds.parse(school, read_capture(school))
