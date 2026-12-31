@@ -10,6 +10,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
+from itertools import chain, count
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -18,6 +19,7 @@ SOURCES = {
     "bgs": "https://www.bexleygs.co.uk/page/?title=Term+Dates&pid=329",
 }
 NAMES = {"lsa": "Leigh Stationers' Academy", "bgs": "Bexley Grammar School"}
+LSA_LAST_SUMMER = 2027
 DAY = timedelta(days=1)
 TERMS = [f"{season} Term {n}" for season in ("Autumn", "Spring", "Summer") for n in (1, 2)]
 LSA_BREAKS = ["Autumn Break", "Christmas Break", "Winter Break", "Easter Break", "Spring Break"]
@@ -311,6 +313,66 @@ def parse(school, html):
     return years
 
 
+def days_inclusive(first, last):
+    return (first + DAY * offset for offset in range((last - first).days + 1))
+
+
+def no_school_periods(years):
+    coverage = set()
+    in_term, closures = set(), set()
+    for year, events in years.items():
+        first = min(date(year, 9, 1), min(e.start for e in events))
+        coverage.update(days_inclusive(first, date(year + 1, 8, 31)))
+        for e in events:
+            if e.slot.endswith("-term"):
+                in_term.update(days_inclusive(e.start, e.last))
+            elif {"inset", "bank"}.intersection(e.slot.split("-")):
+                closures.update(days_inclusive(e.start, e.last))
+
+    # Combine advertised years before subtraction. Two years can cover the same dates in August.
+    days = sorted((coverage - in_term) | closures)
+    require(days, "no off dates in validated school years")
+    periods = []
+    first = last = days[0]
+    for day in days[1:]:
+        if day != last + DAY:
+            periods.append(Event("no-school", "No school", first, last))
+            first = day
+        last = day
+    periods.append(Event("no-school", "No school", first, last))
+    return periods
+
+
+def no_school_events(years, through_summer_start=None):
+    periods = no_school_periods(years)
+    summers, markers = set(), []
+    for year, events in sorted(years.items()):
+        final = one([e for e in events if e.slot in ("m6-term", "t6-term")], "final term")
+        summer_year = year + 1
+        through = date(summer_year, 8, 31)
+        if summer_year in years:
+            opening = one([e for e in years[summer_year] if e.slot in ("m1-term", "t1-term")], "first term")
+            if opening.start <= final.last:
+                continue
+            through = opening.start - DAY
+
+        # Find the merged closure spanning the term gap, including exceptions inside either term.
+        block = next((p for p in periods if p.start <= final.last + DAY and p.last >= through), None)
+        if block is not None:
+            summers.add(block)
+            markers.append((summer_year, day_event("summer-start", "Summer holiday starts", block.start)))
+            if summer_year in years:
+                markers.append((summer_year, day_event("summer-end", "Summer holiday ends", block.last)))
+    periods = [period for period in periods if period not in summers]
+    if through_summer_start is not None:
+        last = one([marker.start for year, marker in markers
+                    if year == through_summer_start and marker.slot == "summer-start"],
+                   f"summer {through_summer_start} start")
+        periods = [period for period in periods if period.last <= last]
+        markers = [(year, marker) for year, marker in markers if marker.start <= last]
+    return periods, markers
+
+
 def ical_text(text):
     return (text.replace("\\", "\\\\").replace("\n", "\\n").replace(",", "\\,").replace(";", "\\;"))
 
@@ -372,7 +434,21 @@ def revisions(old, events, stamp, prefix):
                                   ical_text(f"{prefix} {event.title}"), stamp, 0)
     matching = {start: old_by_date[start] for start in pending if start in old_by_date}
     spare = sorted(set(old) - set(matching.values()), key=lambda index: old[index].start)
-    numbers = iter([*spare, *range(max(old, default=0) + 1, max(old, default=0) + len(pending) + 1)])
+    if events and events[0].slot == "no-school":
+        # A correction can move the start of a break. Keep its UID when the intervals still overlap.
+        for start, rev in pending.items():
+            if start in matching:
+                continue
+            index = next((i for i in spare if old[i].start < rev.end and start < old[i].end), None)
+            if index is not None:
+                matching[start] = index
+                spare.remove(index)
+        # A separate closure gets its own UID, even if a previous closure disappeared.
+        new_dates = [int(s) for s in pending if s not in matching]
+        extra = count(max([0, *old, *new_dates]) + 1)
+        numbers = (n if n not in old else next(extra) for n in new_dates)
+    else:
+        numbers = chain(spare, count(max(old, default=0) + 1))
     for start, rev in pending.items():
         index = matching[start] if start in matching else next(numbers)
         prior = old.get(index)
@@ -397,8 +473,33 @@ def render(school, years, previous, now):
     for (year, slot), events in groups.items():
         for index, rev in revisions(previous.get((year, slot), {}), events, stamp, school.upper()):
             entries.append((rev.start, f"{school}-{year}-{slot}.{index}@beila.github.io", rev))
+    return calendar_bytes(school, "term dates", entries)
+
+
+def render_no_school(school, events, previous, now):
+    periods, markers = events
+    old, birth_years = {}, {}
+    for (year, slot), group in previous.items():
+        if slot in ("summer-start", "summer-end"):
+            continue
+        require(slot == "no-school" and old.keys().isdisjoint(group), "invalid no-school UID on disk")
+        old.update(group)
+        birth_years.update(dict.fromkeys(group, year))
+    entries = []
+    stamp = now.strftime("%Y%m%dT%H%M%SZ")
+    for index, rev in revisions(old, periods, stamp, school.upper()):
+        year = birth_years.get(index, rev.start[:4])
+        entries.append((rev.start, f"{school}-{year}-no-school.{index}@beila.github.io", rev))
+    for year, marker in markers:
+        group = previous.get((year, marker.slot), {})
+        for index, rev in revisions(group, [marker], stamp, school.upper()):
+            entries.append((rev.start, f"{school}-{year}-{marker.slot}.{index}@beila.github.io", rev))
+    return calendar_bytes(school, "no school", entries)
+
+
+def calendar_bytes(school, label, entries):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//beila//School Term Dates//EN",
-             "CALSCALE:GREGORIAN", f"X-WR-CALNAME:{ical_text(NAMES[school])} term dates"]
+             "CALSCALE:GREGORIAN", f"X-WR-CALNAME:{ical_text(NAMES[school])} {label}"]
     for _, uid, rev in sorted(entries):
         lines.extend(["BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + rev.stamp, f"SEQUENCE:{rev.sequence}",
                       "DTSTART;VALUE=DATE:" + rev.start, "DTEND;VALUE=DATE:" + rev.end,
@@ -424,27 +525,62 @@ def fetch(school):
         return data.decode(response.headers.get_content_charset() or "utf-8")
 
 
+def replace_calendars(output_dir, changes):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output_dir) as directory:
+        scratch = Path(directory)
+        for target, (data, original) in changes.items():
+            path = scratch / target.name
+            path.write_bytes(data)
+            path.chmod(0o644)
+            if original is not None:
+                path.with_suffix(".bak").write_bytes(original)
+        installed = []
+        try:
+            for target in changes:
+                (scratch / target.name).replace(target)
+                installed.append(target)
+        except OSError:
+            for target in installed:
+                backup = (scratch / target.name).with_suffix(".bak")
+                if backup.exists():
+                    backup.replace(target)
+                else:
+                    target.unlink()
+            raise
+
+
 def update(school, html, output_dir, now):
     years = parse(school, html)
-    target = output_dir / f"{school}.ics"
-    original = target.read_bytes() if target.exists() else None
-    previous = previous_revisions(school, original) if original is not None else {}
-    data = render(school, years, previous, now)
-    if data != original:
-        output_dir.mkdir(parents=True, exist_ok=True)
-        tmp = tempfile.NamedTemporaryFile(dir=output_dir, delete=False)
-        path = Path(tmp.name)
-        try:
-            with tmp:
-                tmp.write(data)
-            path.chmod(0o644)
-            path.replace(target)
-        finally:
-            path.unlink(missing_ok=True)
+    outputs = [(school, years, render)]
+    derived = school + "-no-school"
+    last_summer = LSA_LAST_SUMMER if school == "lsa" else None
+    retired = (last_summer is not None and min(years) >= last_summer
+               and now.date() >= date(last_summer, 9, 1)
+               and (output_dir / f"{derived}.ics").is_file())
+    if not retired:
+        periods, markers = no_school_events(years, through_summer_start=last_summer)
+        outputs.append((derived, (periods, markers), render_no_school))
+    changes = {}
+    for name, rows, build in outputs:
+        target = output_dir / f"{name}.ics"
+        original = target.read_bytes() if target.exists() else None
+        previous = previous_revisions(school, original) if original is not None else {}
+        data = build(school, rows, previous, now)
+        if data != original:
+            changes[target] = (data, original)
+    if changes:
+        replace_calendars(output_dir, changes)
     for year, events in sorted(years.items()):
         print(f"{school.upper()} {year}–{year + 1}: {len(events)} events, "
               f"{min(e.start for e in events)} to {max(e.last for e in events)} (inclusive)")
-    print(f"{target}: {'updated' if data != original else 'unchanged'}")
+    if retired:
+        print(f"{output_dir / f'{derived}.ics'}: retained after the school retired the source year")
+    else:
+        print(f"{school.upper()}: {len(periods)} no-school blocks and {len(markers)} summer markers")
+    for name, _, _ in outputs:
+        target = output_dir / f"{name}.ics"
+        print(f"{target}: {'updated' if target in changes else 'unchanged'}")
 
 
 def main():

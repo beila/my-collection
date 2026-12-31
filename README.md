@@ -11,12 +11,12 @@ name; deployment retries reuse the successful build's artifact.
 
 ## School Term Calendars
 
-Use your calendar's **Subscribe by URL** option with either public feed.
+Use your calendar's **Subscribe by URL** option with the feed you want.
 
-| School | Subscription URL | Official term dates |
-| --- | --- | --- |
-| Leigh Stationers' Academy | <https://beila.github.io/my-collection/school-term-dates/lsa.ics> | [LSA term dates](https://leighstationersacademy.org.uk/academy-life/term-dates/) |
-| Bexley Grammar School | <https://beila.github.io/my-collection/school-term-dates/bgs.ics> | [BGS term dates](https://www.bexleygs.co.uk/page/?title=Term+Dates&pid=329) |
+| School | Term dates subscription | No school subscription | Official term dates |
+| --- | --- | --- | --- |
+| Leigh Stationers' Academy | <https://beila.github.io/my-collection/school-term-dates/lsa.ics> | <https://beila.github.io/my-collection/school-term-dates/lsa-no-school.ics> | [LSA term dates](https://leighstationersacademy.org.uk/academy-life/term-dates/) |
+| Bexley Grammar School | <https://beila.github.io/my-collection/school-term-dates/bgs.ics> | <https://beila.github.io/my-collection/school-term-dates/bgs-no-school.ics> | [BGS term dates](https://www.bexleygs.co.uk/page/?title=Term+Dates&pid=329) |
 
 Dates come from LSA's academic-year tabs and BGS's yearly tables. BGS also
 advertises an RSS feed for page edits. LSA links to its general events feed.
@@ -27,21 +27,42 @@ The school may list several entries on one date. For example, BGS lists
 when students stay home. All events use local all-day dates and leave
 calendar availability free. Each event links to the official source.
 
-**Refresh school term dates** runs daily at 05:17 UTC and supports manual
-dispatch on `main`. Each school refreshes independently. A malformed page
-or missing current or future academic year keeps that school's last good
-feed and fails the run. A complete source can remove an optional event.
-A retired year can drop after 31 August if later years are available.
-Corrected dates keep their UIDs. Unchanged events keep their revision timestamps.
+The **No school** feeds cover each advertised academic year from 1 September
+through the following 31 August. An earlier August date published for that year
+extends coverage back to that date. Gaps between advertised years stay empty.
+Every date outside the inclusive module or term ranges counts as a day off,
+including weekends. Within a term, only published INSET days and bank holidays
+count. A staggered return still counts as a school day if a year group attends.
+Consecutive days off form one event except during the summer holiday.
+Summer has one-day **Summer holiday starts** and **Summer holiday ends**
+markers on the first and last days off. INSET days and bank holidays can
+extend the break into either term. For example, BGS summer 2027 starts on
+21 July and ends on 1 September. The start can appear as soon as the school
+publishes its final term. The end appears once the school publishes the
+following academic year's first term.
+The LSA no-school feed ends with its 2027 summer start marker.
+It retains the published dates if LSA retires the 2026–27 source year.
 
-The refresh compares both anonymous Pages downloads with `main` on every run.
+**Refresh school term dates** runs daily at 05:17 UTC and supports manual
+dispatch on `main`. Each school refreshes independently. One validated page
+supplies both feeds for that school, and the workflow stages the pair together.
+A malformed page or missing current or future academic year keeps that
+school's last good pair and fails the run. A complete source can remove an
+optional event.
+A retired year can drop after 31 August if later years are available.
+Corrected term dates keep their UIDs. Each summer marker keeps its UID
+for that school and summer year when its date changes. Other no-school
+blocks match previous blocks by start date, then by overlap. Unchanged
+events keep their revision timestamps.
+
+The refresh compares all four anonymous Pages downloads with `main` on every run.
 If a fresh request already serves the right file, the refresh waits for the
 subscription URL to catch up. If a file stays missing or stale while the
 Pages queue is idle, it dispatches the existing `pages.yml` once and
 verifies the subscription URLs again.
 A network or permission error fails verification. A manual
 rerun repeats the check. The refresh uses the repository's job-scoped
-`GITHUB_TOKEN`. The update job needs permission to push the two feeds to
+`GITHUB_TOKEN`. The update job needs permission to push the feeds to
 `main`, and the verification job needs permission to dispatch workflows.
 
 Run the offline parser tests from the repository root.

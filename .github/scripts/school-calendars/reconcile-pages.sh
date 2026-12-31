@@ -25,11 +25,11 @@ for ((probe=1; probe<=48; probe++)); do
   head=$(git rev-parse FETCH_HEAD)
   stale=0
   needs_deployment=0
-  for school in lsa bgs; do
-    git show "$head:school-term-dates/$school.ics" > "$scratch/expected"
-    url="$site/$school.ics"
+  for feed in lsa bgs lsa-no-school bgs-no-school; do
+    git show "$head:school-term-dates/$feed.ics" > "$scratch/expected"
+    url="$site/$feed.ics"
     if matches_public_file "$url"; then continue; fi
-    echo "$school differs from the copy on main ($head)."
+    echo "$feed differs from the copy on main ($head)."
     stale=1
     # A cached response can outlast a successful deployment.
     if ! matches_public_file "$url?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$probe"; then
@@ -37,7 +37,7 @@ for ((probe=1; probe<=48; probe++)); do
     fi
   done
   if ((stale == 0)); then
-    echo "Both anonymous downloads match the committed feeds at $head."
+    echo "All four anonymous downloads match the committed feeds at $head."
     exit 0
   fi
 

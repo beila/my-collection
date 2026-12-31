@@ -164,12 +164,204 @@ class CalendarTest(unittest.TestCase):
                 feeds.update(school, read_capture(school), out, OBSERVED)
             old_lsa = (out / "lsa.ics").read_bytes()
             old_bgs = (out / "bgs.ics").read_bytes()
+            old_lsa_off = (out / "lsa-no-school.ics").read_bytes()
+            old_bgs_off = (out / "bgs-no-school.ics").read_bytes()
             with self.assertRaises(ValueError):
                 feeds.update("lsa", "<main>Unavailable</main>", out, OBSERVED)
             html = read_capture("bgs").replace("Tuesday 8th September 2026", "Wednesday 9th September 2026")
             feeds.update("bgs", html, out, OBSERVED)
             self.assertEqual(old_lsa, (out / "lsa.ics").read_bytes())
             self.assertNotEqual(old_bgs, (out / "bgs.ics").read_bytes())
+            self.assertEqual(old_lsa_off, (out / "lsa-no-school.ics").read_bytes())
+            self.assertNotEqual(old_bgs_off, (out / "bgs-no-school.ics").read_bytes())
+
+    def test_no_school_boundaries_weekends_and_staggered_returns(self):
+        def is_off(day, periods):
+            return any(e.start <= date.fromisoformat(day) <= e.last for e in periods)
+
+        lsa = feeds.no_school_periods(feeds.parse("lsa", read_capture("lsa")))
+        bgs = feeds.no_school_periods(feeds.parse("bgs", read_capture("bgs")))
+        self.assertEqual((15, 20), (len(lsa), len(bgs)))
+        self.assertEqual((date(2026, 8, 27), date(2026, 8, 31)), (lsa[0].start, lsa[0].last))
+        self.assertEqual(date(2026, 9, 1), bgs[0].start)
+        for periods in (lsa, bgs):
+            self.assertFalse(is_off("2026-09-05", periods))  # Saturday within term.
+            self.assertTrue(is_off("2026-10-24", periods))   # Saturday outside term.
+            self.assertTrue(is_off("2027-05-03", periods))   # Bank holiday within term.
+            self.assertEqual(date(2028, 8, 31), periods[-1].last)
+            self.assertTrue(all(a.last + feeds.DAY < b.start for a, b in zip(periods, periods[1:])))
+        self.assertFalse(is_off("2026-09-01", lsa))
+        self.assertFalse(is_off("2026-09-02", bgs))
+        self.assertTrue(is_off("2026-09-08", bgs))
+        self.assertTrue(is_off("2026-11-02", bgs))
+        html = read_capture("bgs").replace("<td>Monday 2nd November 2026</td>", "<td></td>")
+        without_inset = feeds.no_school_periods(feeds.parse("bgs", html))
+        self.assertFalse(is_off("2026-11-02", without_inset))
+
+    def test_summer_markers_and_separate_ordinary_closures(self):
+        for school, first, last, final_start in (("lsa", 22, 2, 22), ("bgs", 21, 1, 24)):
+            with self.subTest(school=school):
+                years = feeds.parse(school, read_capture(school))
+                ordinary, markers = feeds.no_school_events(years)
+                merged = feeds.no_school_periods(years)
+                summer = {(date(2027, 7, first), date(2027, 9, last)),
+                          (date(2028, 7, final_start), date(2028, 8, 31))}
+                self.assertEqual(summer, {(e.start, e.last) for e in set(merged) - set(ordinary)})
+                self.assertEqual(len(merged) - 2, len(ordinary))
+                wire = events_by_uid(feeds.render_no_school(school, (ordinary, markers), {}, OBSERVED))
+                expected = {(2027, "start"): date(2027, 7, first), (2027, "end"): date(2027, 9, last),
+                            (2028, "start"): date(2028, 7, final_start)}
+                self.assertEqual(len(ordinary) + 3, len(wire))
+                for (year, edge), when in expected.items():
+                    event = wire[f"{school}-{year}-summer-{edge}.1@beila.github.io"]
+                    self.assertEqual(f"{school.upper()} Summer holiday {edge}s", event["SUMMARY"])
+                    self.assertEqual(when.strftime("%Y%m%d"), event["DTSTART;VALUE=DATE"])
+                    self.assertEqual((when + feeds.DAY).strftime("%Y%m%d"), event["DTEND;VALUE=DATE"])
+                self.assertEqual({(p.start.strftime("%Y%m%d"), (p.last + feeds.DAY).strftime("%Y%m%d"))
+                                  for p in ordinary},
+                                 {(v["DTSTART;VALUE=DATE"], v["DTEND;VALUE=DATE"]) for v in wire.values()
+                                  if v["SUMMARY"] == school.upper() + " No school"})
+                self.assertNotIn(f"{school}-2028-summer-end.1@beila.github.io", wire)
+
+    def test_summer_markers_include_bank_holidays_and_inset_inside_both_terms(self):
+        years = feeds.parse("bgs", read_capture("bgs"))
+        periods, markers = feeds.no_school_events(years)
+        old = feeds.render_no_school("bgs", (periods, markers), {}, OBSERVED)
+        # The next bank holidays extend the existing INSET closures inside the two terms.
+        for year, when in ((2026, date(2027, 7, 20)), (2027, date(2027, 9, 2))):
+            years[year].append(feeds.day_event("bank-extra", "Bank holiday", when))
+        # A separate INSET day in the final term remains an ordinary closure.
+        years[2026].append(feeds.day_event("inset", "INSET day", date(2027, 7, 16)))
+        current = feeds.render_no_school("bgs", feeds.no_school_events(years),
+                                         feeds.previous_revisions("bgs", old), OBSERVED + feeds.DAY)
+        before, after = events_by_uid(old), events_by_uid(current)
+        for edge, expected in (("start", "20270720"), ("end", "20270902")):
+            uid = f"bgs-2027-summer-{edge}.1@beila.github.io"
+            self.assertEqual("0", before[uid]["SEQUENCE"])
+            self.assertEqual(("1", expected, "20270101T150737Z"),
+                             (after[uid]["SEQUENCE"], after[uid]["DTSTART;VALUE=DATE"], after[uid]["DTSTAMP"]))
+        self.assertTrue(any(v["DTSTART;VALUE=DATE"] == "20270716" and v["SUMMARY"] == "BGS No school"
+                            for v in after.values()))
+        self.assertEqual(current, feeds.render_no_school("bgs", feeds.no_school_events(years),
+                         feeds.previous_revisions("bgs", current), OBSERVED + 2 * feeds.DAY))
+
+    def test_next_advertised_year_confirms_end_and_retains_start(self):
+        years = feeds.parse("lsa", read_capture("lsa"))
+        partial = feeds.render_no_school("lsa", feeds.no_school_events({2026: years[2026]}), {}, OBSERVED)
+        old = events_by_uid(partial)
+        start = "lsa-2027-summer-start.1@beila.github.io"
+        end = "lsa-2027-summer-end.1@beila.github.io"
+        self.assertEqual("20270722", old[start]["DTSTART;VALUE=DATE"])
+        self.assertNotIn(end, old)
+        updated = feeds.render_no_school("lsa", feeds.no_school_events(years),
+                                         feeds.previous_revisions("lsa", partial), OBSERVED + feeds.DAY)
+        new = events_by_uid(updated)
+        self.assertEqual(old[start], new[start])
+        self.assertEqual("20270902", new[end]["DTSTART;VALUE=DATE"])
+
+    def test_lsa_no_school_feed_ends_at_the_2027_summer_start(self):
+        html = read_capture("lsa")
+        years = feeds.parse("lsa", html)
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            out = Path(directory)
+            feeds.update("lsa", html, out, OBSERVED)
+            derived = out / "lsa-no-school.ics"
+            original = derived.read_bytes()
+            events = events_by_uid(original)
+            last = events["lsa-2027-summer-start.1@beila.github.io"]
+            self.assertEqual("20270722", last["DTSTART;VALUE=DATE"])
+            self.assertEqual("20270723", last["DTEND;VALUE=DATE"])
+            self.assertEqual([last], [e for e in events.values() if "Summer holiday" in e["SUMMARY"]])
+            self.assertTrue(all(e["DTEND;VALUE=DATE"] <= "20270723" for e in events.values()))
+            self.assertEqual(43, len(events_by_uid((out / "lsa.ics").read_bytes())))
+
+            with patch.object(feeds, "parse", return_value={2027: years[2027]}):
+                feeds.update("lsa", html, out, datetime(2027, 9, 1, tzinfo=timezone.utc))
+            self.assertEqual(original, derived.read_bytes())
+            self.assertEqual(20, len(events_by_uid((out / "lsa.ics").read_bytes())))
+
+    def test_event_order_and_original_term_calendar_bytes(self):
+        for school in ("lsa", "bgs"):
+            years = feeds.parse(school, read_capture(school))
+            terms = feeds.render(school, years, {}, OBSERVED)
+            derived = feeds.render_no_school(school, feeds.no_school_events(years), {}, OBSERVED)
+            reversed_years = {y: list(reversed(events)) for y, events in reversed(years.items())}
+            self.assertEqual(derived, feeds.render_no_school(school, feeds.no_school_events(reversed_years),
+                                                             {}, OBSERVED))
+            self.assertEqual(terms, feeds.render(school, reversed_years, {}, OBSERVED))
+            starts = [v["DTSTART;VALUE=DATE"] for v in events_by_uid(derived).values()]
+            self.assertEqual(sorted(starts), starts)
+
+    def test_unadvertised_year_and_overlapping_august_coverage(self):
+        first_year = [feeds.Event("m6-term", "Module 6", date(2026, 9, 1), date(2027, 8, 30))]
+        following = [feeds.Event("m1-term", "Module 1", date(2027, 8, 28), date(2028, 7, 21))]
+        periods = feeds.no_school_periods({2026: first_year, 2027: following})
+        self.assertEqual([(date(2028, 7, 22), date(2028, 8, 31))], [(e.start, e.last) for e in periods])
+
+        later = [feeds.Event("m1-term", "Module 1", date(2028, 9, 1), date(2029, 7, 20)),
+                 feeds.day_event("m1-inset", "INSET Day", date(2028, 8, 28))]
+        periods = feeds.no_school_periods({2026: first_year, 2028: later})
+        self.assertEqual([(date(2027, 8, 31), date(2027, 8, 31)),
+                          (date(2028, 8, 28), date(2028, 8, 31)),
+                          (date(2029, 7, 21), date(2029, 8, 31))], [(e.start, e.last) for e in periods])
+
+    def test_corrected_break_reuses_uid_and_revises_only_that_block(self):
+        html = read_capture("bgs")
+        periods = feeds.no_school_events(feeds.parse("bgs", html))
+        original = feeds.render_no_school("bgs", periods, {}, OBSERVED)
+        old = feeds.previous_revisions("bgs", original)
+        tomorrow = OBSERVED + timedelta(days=1)
+        self.assertEqual(original, feeds.render_no_school("bgs", periods, old, tomorrow))
+        html = html.replace("Thursday 22nd October 2026)", "Wednesday 21st October 2026)")
+        revised = feeds.no_school_events(feeds.parse("bgs", html))
+        before = events_by_uid(original)
+        after = events_by_uid(feeds.render_no_school("bgs", revised, old, tomorrow))
+        uid = next(k for k, v in before.items() if v["DTSTART;VALUE=DATE"] == "20261023")
+        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual([uid], [k for k in before if before[k] != after[k]])
+        self.assertEqual(("20261022", "20261103", "1", "20270101T150737Z"),
+                         tuple(after[uid][field] for field in
+                               ("DTSTART;VALUE=DATE", "DTEND;VALUE=DATE", "SEQUENCE", "DTSTAMP")))
+
+    def test_split_and_merge_keep_the_surviving_block_uid(self):
+        def block(first, last):
+            return feeds.Event("no-school", "No school", date.fromisoformat(first), date.fromisoformat(last))
+
+        entire = [block("2026-12-19", "2027-01-04")]
+        first = feeds.render_no_school("lsa", (entire, []), {}, OBSERVED)
+        first_uid, = events_by_uid(first)
+        split = [block("2026-12-19", "2026-12-31"), block("2027-01-02", "2027-01-04")]
+        second = feeds.render_no_school("lsa", (split, []), feeds.previous_revisions("lsa", first), OBSERVED + feeds.DAY)
+        self.assertEqual("20270101", events_by_uid(second)[first_uid]["DTEND;VALUE=DATE"])
+        self.assertEqual(2, len(events_by_uid(second)))
+        third = feeds.render_no_school("lsa", (entire, []), feeds.previous_revisions("lsa", second), OBSERVED + 2 * feeds.DAY)
+        self.assertEqual([first_uid], list(events_by_uid(third)))
+        self.assertEqual("2", events_by_uid(third)[first_uid]["SEQUENCE"])
+
+    def test_generate_pair_once_and_keep_pair_if_second_file_fails(self):
+        html = read_capture("bgs")
+        changed = html.replace("Tuesday 8th September 2026", "Wednesday 9th September 2026")
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            out = Path(directory)
+            with patch.object(feeds, "parse", wraps=feeds.parse) as parse:
+                feeds.update("bgs", html, out, OBSERVED)
+                parse.assert_called_once_with("bgs", html)
+            original = {p.name: p.read_bytes() for p in out.iterdir()}
+            self.assertEqual({"bgs.ics", "bgs-no-school.ics"}, set(original))
+            with patch.object(feeds, "render_no_school", side_effect=ValueError("invalid derived feed")):
+                with self.assertRaises(ValueError):
+                    feeds.update("bgs", changed, out, OBSERVED)
+            self.assertEqual(original, {p.name: p.read_bytes() for p in out.iterdir()})
+            replace = Path.replace
+
+            def fail_second(path, target):
+                if target.name == "bgs-no-school.ics":
+                    raise OSError("cannot replace second file")
+                return replace(path, target)
+
+            with patch.object(Path, "replace", fail_second), self.assertRaises(OSError):
+                feeds.update("bgs", changed, out, OBSERVED)
+            self.assertEqual(original, {p.name: p.read_bytes() for p in out.iterdir()})
 
     def test_unchanged_file_is_never_replaced(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):

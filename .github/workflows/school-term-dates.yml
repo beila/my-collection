@@ -34,7 +34,7 @@ jobs:
           failed=0
           for school in lsa bgs; do
             if timeout --kill-after=5s 60s python3 -B "$scripts/generate.py" "$school"; then
-              git add -- "school-term-dates/$school.ics"
+              git add -- "school-term-dates/$school.ics" "school-term-dates/$school-no-school.ics"
             else
               failed=1
             fi
