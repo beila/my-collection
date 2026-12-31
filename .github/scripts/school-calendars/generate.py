@@ -7,7 +7,7 @@ import re
 import tempfile
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from itertools import chain, count
@@ -344,6 +344,29 @@ def no_school_periods(years):
     return periods
 
 
+def with_closure_reasons(closure, source_events):
+    ordinary = closure.slot == "no-school"
+    reasons = []
+    for event in source_events:
+        if event.last < closure.start or event.start > closure.last:
+            continue
+        if ordinary and event.slot.endswith("-break"):
+            reasons.append((0, event.start, event.title))
+        elif "inset" in event.slot.split("-"):
+            reasons.append((1, event.start, "INSET day"))
+        elif "bank" in event.slot.split("-"):
+            name = event.title.removeprefix("Bank holiday – ").replace(" (substitute day)", " (substitute)")
+            reasons.append((2, event.start, "Bank holiday" if name.casefold() == "bank holiday" else name))
+
+    labels = list(dict.fromkeys(name for _, _, name in sorted(reasons)))
+    if ordinary and not labels:
+        weekend = all(day.weekday() >= 5 for day in days_inclusive(closure.start, closure.last))
+        labels.append("Weekend" if weekend else "Between terms")
+    if not labels:
+        return closure
+    return replace(closure, title=closure.title + " · " + " + ".join(labels))
+
+
 def no_school_events(years, through_summer_start=None, *, through_summer_end=None):
     last_marker = (through_summer_start, "summer-start") if through_summer_start is not None else None
     if through_summer_end is not None:
@@ -379,7 +402,9 @@ def no_school_events(years, through_summer_start=None, *, through_summer_end=Non
                    f"{last_marker[0]} {last_marker[1]} marker")
         periods = [period for period in periods if period.last <= last]
         markers = [(year, marker) for year, marker in markers if marker.start <= last]
-    return periods, markers
+    source_events = list(chain.from_iterable(years.values()))
+    return ([with_closure_reasons(period, source_events) for period in periods],
+            [(year, with_closure_reasons(marker, source_events)) for year, marker in markers])
 
 
 def ical_text(text):

@@ -206,7 +206,7 @@ class CalendarTest(unittest.TestCase):
                 merged = feeds.no_school_periods(years)
                 summer = {(date(2027, 7, first), date(2027, 9, last)),
                           (date(2028, 7, final_start), date(2028, 8, 31))}
-                self.assertEqual(summer, {(e.start, e.last) for e in set(merged) - set(ordinary)})
+                self.assertEqual(summer, {(e.start, e.last) for e in merged} - {(e.start, e.last) for e in ordinary})
                 self.assertEqual(len(merged) - 2, len(ordinary))
                 wire = events_by_uid(feeds.render_no_school(school, (ordinary, markers), {}, OBSERVED))
                 expected = {(2027, "start"): date(2027, 7, first), (2027, "end"): date(2027, 9, last),
@@ -214,13 +214,14 @@ class CalendarTest(unittest.TestCase):
                 self.assertEqual(len(ordinary) + 3, len(wire))
                 for (year, edge), when in expected.items():
                     event = wire[f"{school}-{year}-summer-{edge}.1@beila.github.io"]
-                    self.assertEqual(f"{school.upper()} Summer holiday {edge}s", event["SUMMARY"])
+                    suffix = " · INSET day" if school == "bgs" or edge == "end" else ""
+                    self.assertEqual(f"{school.upper()} Summer holiday {edge}s{suffix}", event["SUMMARY"])
                     self.assertEqual(when.strftime("%Y%m%d"), event["DTSTART;VALUE=DATE"])
                     self.assertEqual((when + feeds.DAY).strftime("%Y%m%d"), event["DTEND;VALUE=DATE"])
                 self.assertEqual({(p.start.strftime("%Y%m%d"), (p.last + feeds.DAY).strftime("%Y%m%d"))
                                   for p in ordinary},
                                  {(v["DTSTART;VALUE=DATE"], v["DTEND;VALUE=DATE"]) for v in wire.values()
-                                  if v["SUMMARY"] == school.upper() + " No school"})
+                                  if v["SUMMARY"].startswith(school.upper() + " No school · ")})
                 self.assertNotIn(f"{school}-2028-summer-end.1@beila.github.io", wire)
 
     def test_summer_markers_include_bank_holidays_and_inset_inside_both_terms(self):
@@ -240,10 +241,56 @@ class CalendarTest(unittest.TestCase):
             self.assertEqual("0", before[uid]["SEQUENCE"])
             self.assertEqual(("1", expected, "20270101T150737Z"),
                              (after[uid]["SEQUENCE"], after[uid]["DTSTART;VALUE=DATE"], after[uid]["DTSTAMP"]))
-        self.assertTrue(any(v["DTSTART;VALUE=DATE"] == "20270716" and v["SUMMARY"] == "BGS No school"
+            self.assertEqual(f"BGS Summer holiday {edge}s · Bank holiday", after[uid]["SUMMARY"])
+        self.assertTrue(any(v["DTSTART;VALUE=DATE"] == "20270716" and v["SUMMARY"] == "BGS No school · INSET day"
                             for v in after.values()))
         self.assertEqual(current, feeds.render_no_school("bgs", feeds.no_school_events(years),
                          feeds.previous_revisions("bgs", current), OBSERVED + 2 * feeds.DAY))
+
+    def test_closure_reasons_follow_the_published_dates_and_names(self):
+        expected = {
+            "lsa": {"20260827": "INSET day + Bank holiday", "20261017": "Autumn Break",
+                    "20261219": "Christmas Break + INSET day + Bank holiday"},
+            "bgs": {"20261023": "Autumn half-term + INSET day",
+                    "20261219": "Christmas Holiday + Christmas Day + Boxing Day (substitute) + New Year's Day",
+                    "20270326": "Easter Holiday + Good Friday + Easter Monday"},
+        }
+        for school, samples in expected.items():
+            periods, _ = feeds.no_school_events(feeds.parse(school, read_capture(school)))
+            actual = {p.start.strftime("%Y%m%d"): p.title for p in periods}
+            for start, suffix in samples.items():
+                self.assertEqual("No school · " + suffix, actual[start])
+
+    def test_unlabelled_gaps_and_exact_day_summer_reasons(self):
+        saturday = date(2027, 7, 24)
+        weekend = feeds.Event("no-school", "No school", saturday, saturday + feeds.DAY)
+        gap = feeds.Event("no-school", "No school", saturday, saturday + 2 * feeds.DAY)
+        marker = feeds.day_event("summer-start", "Summer holiday starts", saturday)
+        sources = [feeds.day_event("t6-break", "Summer break", saturday),
+                   feeds.day_event("bank-extra", "Bank holiday – Founders' Day", saturday + feeds.DAY)]
+        self.assertEqual("No school · Weekend", feeds.with_closure_reasons(weekend, []).title)
+        self.assertEqual("No school · Between terms", feeds.with_closure_reasons(gap, []).title)
+        self.assertEqual(marker, feeds.with_closure_reasons(marker, sources))
+        sources.extend([feeds.day_event("inset", "INSET day", saturday),
+                        feeds.day_event("bank-extra", "Bank holiday – Founders' Day", saturday)])
+        self.assertEqual("Summer holiday starts · INSET day + Founders' Day",
+                         feeds.with_closure_reasons(marker, sources).title)
+
+    def test_new_reason_revises_one_title_without_moving_the_closure(self):
+        years = feeds.parse("bgs", read_capture("bgs"))
+        original = feeds.render_no_school("bgs", feeds.no_school_events(years), {}, OBSERVED)
+        years[2026].append(feeds.day_event("inset", "INSET day", date(2027, 2, 16)))
+        events = feeds.no_school_events(years)
+        revised = feeds.render_no_school("bgs", events, feeds.previous_revisions("bgs", original),
+                                         OBSERVED + feeds.DAY)
+        before, after = events_by_uid(original), events_by_uid(revised)
+        uid = next(k for k, e in before.items() if e["DTSTART;VALUE=DATE"] == "20270213")
+        expected = dict(before)
+        expected[uid] = dict(before[uid], SUMMARY="BGS No school · Spring half-term + INSET day",
+                             SEQUENCE="1", DTSTAMP="20270101T150737Z")
+        self.assertEqual(expected, after)
+        self.assertEqual(revised, feeds.render_no_school("bgs", events, feeds.previous_revisions("bgs", revised),
+                                                         OBSERVED + 2 * feeds.DAY))
 
     def test_next_advertised_year_confirms_end_and_retains_start(self):
         years = feeds.parse("lsa", read_capture("lsa"))

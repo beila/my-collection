@@ -34,8 +34,14 @@ Every date outside the inclusive module or term ranges counts as a day off,
 including weekends. Within a term, only published INSET days and bank holidays
 count. A staggered return still counts as a school day if a year group attends.
 Consecutive days off form one event except during the summer holiday.
+Each **No school** title lists the reasons that apply during its date range.
+For example, **BGS No school · Autumn half-term + INSET day** includes the
+INSET day at the end of the break. Named bank holidays use the school's
+published names. An unlabelled gap is shown as **Weekend** if every day
+falls on a weekend, or **Between terms** otherwise.
 Summer has one-day **Summer holiday starts** and **Summer holiday ends**
-markers on the first and last days off. INSET days and bank holidays can
+markers on the first and last days off. A marker also names any INSET day
+or bank holiday on that exact date. INSET days and bank holidays can
 extend the break into either term. For example, BGS summer 2027 starts on
 21 July and ends on 1 September. The start can appear as soon as the school
 publishes its final term. The end appears once the school publishes the
