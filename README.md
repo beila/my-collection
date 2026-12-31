@@ -4,9 +4,57 @@ Public generated reading copies used by local automation. The
 `facebook-instapaper/` tree contains only publicly accessible Facebook post
 articles and copied media.
 
-A GitHub Pages artifact is deployed after each push to `main`.
+Ordinary pushes to `main` trigger a GitHub Pages deployment. The school
+calendar refresh checks publication separately after its automated pushes.
 Build and deployment use separate jobs. Each upload has a unique artifact
 name; deployment retries reuse the successful build's artifact.
+
+## School Term Calendars
+
+Use your calendar's **Subscribe by URL** option with either public feed.
+
+| School | Subscription URL | Official term dates |
+| --- | --- | --- |
+| Leigh Stationers' Academy | <https://beila.github.io/my-collection/school-term-dates/lsa.ics> | [LSA term dates](https://leighstationersacademy.org.uk/academy-life/term-dates/) |
+| Bexley Grammar School | <https://beila.github.io/my-collection/school-term-dates/bgs.ics> | [BGS term dates](https://www.bexleygs.co.uk/page/?title=Term+Dates&pid=329) |
+
+Dates come from LSA's academic-year tabs and BGS's yearly tables. BGS also
+advertises an RSS feed for page edits. LSA links to its general events feed.
+LSA modules and BGS terms span the school's published first and last dates.
+Staggered returns, breaks, INSET days and bank holidays appear separately.
+The school may list several entries on one date. For example, BGS lists
+2 November 2026 as half-term, the start of Autumn Term 2, and an INSET day
+when students stay home. All events use local all-day dates and leave
+calendar availability free. Each event links to the official source.
+
+**Refresh school term dates** runs daily at 05:17 UTC and supports manual
+dispatch on `main`. Each school refreshes independently. A malformed page
+or missing current or future academic year keeps that school's last good
+feed and fails the run. A complete source can remove an optional event.
+A retired year can drop after 31 August if later years are available.
+Corrected dates keep their UIDs. Unchanged events keep their revision timestamps.
+
+The refresh compares both anonymous Pages downloads with `main` on every run.
+If a fresh request already serves the right file, the refresh waits for the
+subscription URL to catch up. If a file stays missing or stale while the
+Pages queue is idle, it dispatches the existing `pages.yml` once and
+verifies the subscription URLs again.
+A network or permission error fails verification. A manual
+rerun repeats the check. The refresh uses the repository's job-scoped
+`GITHUB_TOKEN`. The update job needs permission to push the two feeds to
+`main`, and the verification job needs permission to dispatch workflows.
+
+Run the offline parser tests from the repository root.
+
+```sh
+python3 -B -m unittest discover -s .github/scripts/school-calendars
+```
+
+To check a saved school page, pass `lsa` or `bgs` to
+`.github/scripts/school-calendars/generate.py` with
+`--html /path/to/capture.html --output-dir /path/to/output`. An empty output
+directory starts a new calendar. Set `SOURCE_DATE_EPOCH` for reproducible
+first-revision timestamps when comparing two clean builds.
 
 ## Image Retention
 

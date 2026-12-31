@@ -1,0 +1,79 @@
+name: Refresh school term dates
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: school-term-dates-main
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'beila/my-collection' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/scripts/school-calendars
+            school-term-dates
+      - name: Test and update each school from the latest main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          scripts=.github/scripts/school-calendars
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          git reset --hard FETCH_HEAD
+          python3 -B -m unittest discover -s "$scripts"
+          failed=0
+          for school in lsa bgs; do
+            if python3 -B "$scripts/generate.py" "$school"; then
+              git add -- "school-term-dates/$school.ics"
+            else
+              failed=1
+            fi
+          done
+          if git diff --cached --quiet; then exit "$failed"; fi
+          git commit -m 'Update school term dates'
+          update=$(git rev-parse HEAD)
+          for attempt in 1 2 3; do
+            if git push origin HEAD:refs/heads/main; then exit "$failed"; fi
+            if [[ "$attempt" == 3 ]]; then break; fi
+            sleep $((attempt * 5))
+            git fetch --no-tags --depth=1 origin refs/heads/main
+            git reset --hard FETCH_HEAD
+            git cherry-pick --empty=drop "$update"
+          done
+          echo 'Could not publish a fast-forward update after three attempts.' >&2
+          exit 1
+
+  reconcile:
+    needs: refresh
+    if: "${{ !cancelled() && github.repository == 'beila/my-collection' && github.ref == 'refs/heads/main' }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/school-calendars
+            school-term-dates
+      - name: Verify the public calendars and reconcile a missed deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/school-calendars/reconcile-pages.sh
