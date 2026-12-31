@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T09:35:50.688815+00:00",
+  "generated_at": "2026-12-31T10:41:42.328804+00:00",
   "sources": [
     {
       "id": "frequent:bluesky-capcold",
@@ -13,7 +13,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:30:52.641695+00:00",
+      "cached_at": "2026-12-31T10:38:23.579958+00:00",
       "url": "https://bsky.app/profile/capcold.bsky.social",
       "error": "",
       "previews": [
@@ -55,7 +55,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:30:55.001700+00:00",
+      "cached_at": "2026-12-31T10:38:25.629962+00:00",
       "url": "https://coffeepot.me/rss",
       "error": "",
       "previews": [
@@ -95,7 +95,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-31T09:30:55.681701+00:00",
+      "cached_at": "2026-12-31T10:38:26.219963+00:00",
       "url": "https://kill-the-newsletter.com/feeds/j50w0hwaltovoqbe.xml",
       "error": "",
       "previews": [],
@@ -113,7 +113,7 @@
       "tags": [
         "🗞️"
       ],
-      "cached_at": "2026-12-31T09:30:56.071702+00:00",
+      "cached_at": "2026-12-31T10:38:26.589964+00:00",
       "url": "https://kill-the-newsletter.com/feeds/p51vej0aiihprsuu.xml",
       "error": "",
       "previews": [
@@ -137,7 +137,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-31T09:30:56.521703+00:00",
+      "cached_at": "2026-12-31T10:38:26.979965+00:00",
       "url": "https://kill-the-newsletter.com/feeds/x65bw2k2if80qbp6jk0n.xml",
       "error": "",
       "previews": [
@@ -179,7 +179,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:30:57.181704+00:00",
+      "cached_at": "2026-12-31T10:38:27.579966+00:00",
       "url": "https://kill-the-newsletter.com/feeds/la1dwxu6ovmqf6gn.xml",
       "error": "",
       "previews": [
@@ -221,10 +221,18 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:30:57.451705+00:00",
+      "cached_at": "2026-12-31T10:38:27.879967+00:00",
       "url": "https://blog.outsider.ne.kr/atom",
       "error": "",
       "previews": [
+        {
+          "title": "2026년 회고",
+          "published": "2026-12-31T18:23:21+09:00",
+          "summary": "코딩 사이드 프로젝트나 오픈소스에 시간을 쓰고 싶었지만, 바쁘거나 체력이 부족해 수년간 거의 손을 대지 못했다. 컨트리뷰션 그래프도 거의 비어 있었다. 작년 회고 에도 썼지만 AI 발전에 큰 FOMO를 느끼면서도 AI 도입에 보수적인 입장을 취하고 있었다. FOMO를 가장 크게 느낀 건 아마 2~3월쯤이었던 것 같다. 생각을 바꿔야 한다는 얘기도 여러 번 들었다. 44Bits 팟캐스트 에서 얘기하다가 지인이 \"이젠 입장 돌변의 시대\"라고 했는데, 그 말에 동의했다. 변화가 워낙 빨라 어느 순간 갑자기 입장이 바뀌는 것 같다 . 지금은 FOMO를 거의 느끼지 않는다. 나에게 그 순간은 4월 Claude Opus 4.7 가 나오던 즈음이었던 걸로 기억한다. 새 모델이 나올 때마다 면밀히 평가한 건 아니었다. 이때쯤부터 AI가 생각보다 코딩을 잘한…",
+          "author": "Outsider",
+          "origin": "Cached feed",
+          "url": "https://blog.outsider.ne.kr/1825"
+        },
         {
           "title": "[Book] Site Reliability Engineering: How Google Runs Production Systems",
           "published": "2026-12-30T20:47:35+09:00",
@@ -240,14 +248,6 @@
           "author": "Outsider",
           "origin": "Cached feed",
           "url": "https://blog.outsider.ne.kr/1823"
-        },
-        {
-          "title": "기술 뉴스 #308 : 2026-12-16",
-          "published": "2026-12-16T00:49:35+09:00",
-          "summary": "웹개발 관련 CSS Wrapped 2026 : 크롬에서 2026년의 새로운 CSS 기능을 다섯 범주(기본 UI 구성 요소, 동적 상호작용, 레이아웃, 생산성, 차세대 API)로 나누어 정리했다.(영어) Creating Beveled Corners with “corner-shape” : CSS corner-shape 를 사용해서 다양한 모서리를 구현하는 방법을 예제와 함께 설명한다.(영어) Introducing SWC anyformat : SWC를 만든 강동윤 님이 웹 파일 형식을 네이티브 성능으로 처리하는 SWC anyformat을 발표했다. SWC와 별개의 프로젝트다. 첫 기능은 PNG 이미지를 더 빠르게 처리하는 것이다.(영어) 그 밖의 개발 관련 Our PRs doubled every 45 days. Here's how code revi…",
-          "author": "Outsider",
-          "origin": "Cached feed",
-          "url": "https://blog.outsider.ne.kr/1822"
         }
       ]
     },
@@ -263,7 +263,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:30:58.961708+00:00",
+      "cached_at": "2026-12-31T10:38:29.399970+00:00",
       "url": "http://feeds.feedburner.com/Economic_View",
       "error": "",
       "previews": [
@@ -305,7 +305,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:30:59.331708+00:00",
+      "cached_at": "2026-12-31T10:38:29.779971+00:00",
       "url": "https://fenews.substack.com/feed",
       "error": "",
       "previews": [
@@ -347,7 +347,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:31:00.601711+00:00",
+      "cached_at": "2026-12-31T10:38:31.019973+00:00",
       "url": "https://unchartedterritories.tomaspueyo.com/feed",
       "error": "",
       "previews": [
@@ -389,7 +389,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:31:01.401713+00:00",
+      "cached_at": "2026-12-31T10:38:31.809975+00:00",
       "url": "https://blog.instapaper.com/rss",
       "error": "",
       "previews": [
@@ -431,7 +431,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:31:02.491715+00:00",
+      "cached_at": "2026-12-31T10:38:32.159976+00:00",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbbQalJ4OaC0oQ0AqRaOJ9g",
       "error": "",
       "previews": [
@@ -473,7 +473,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:31:03.181716+00:00",
+      "cached_at": "2026-12-31T10:38:32.879977+00:00",
       "url": "https://podcasts.files.bbci.co.uk/p02pc9zn.rss",
       "error": "",
       "previews": [
@@ -515,7 +515,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:31:31.861773+00:00",
+      "cached_at": "2026-12-31T10:39:04.050042+00:00",
       "url": "https://rss.diffbot.com/rss?url=https://www.newstomato.com/SearchList.aspx?keyword%3D%25ec%2598%25a4%25eb%258f%2599%25ec%25a7%2584%25ec%259d%2598%252c%2B%25eb%2582%2598%25ec%259d%2598%2B%25ec%2595%258c%25ec%25bd%2594%25ec%2598%25ac%2B%25ec%259d%25bc%25ec%25a7%2580",
       "error": "",
       "previews": [
@@ -557,7 +557,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:19:57.010389+00:00",
+      "cached_at": "2026-12-31T10:18:12.077444+00:00",
       "url": "https://hnrss.org/newest?points=1000",
       "error": "",
       "previews": [
@@ -599,10 +599,18 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:03.651836+00:00",
+      "cached_at": "2026-12-31T10:39:06.290047+00:00",
       "url": "https://haskellweekly.news/newsletter.atom",
       "error": "",
       "previews": [
+        {
+          "title": "Issue 557",
+          "published": "2026-12-31T12:00:00Z",
+          "summary": "Welcome to another issue of Haskell Weekly! Haskell is a safe, purely functional programming language with a fast, concurrent runtime. This is a weekly summary of what’s going on in its community. Featured Bracket Abstraction over Combinator Graphs by Robert Krook Having spent the past six months preparing for and defending my PhD thesis, I finally have some time for hacking. My current research involves combinator g…",
+          "author": "Haskell Weeklyinfo@haskellweekly.news",
+          "origin": "Cached feed",
+          "url": "https://haskellweekly.news/issue/557.html"
+        },
         {
           "title": "Issue 556",
           "published": "2026-12-24T12:00:00Z",
@@ -618,14 +626,6 @@
           "author": "Haskell Weeklyinfo@haskellweekly.news",
           "origin": "Cached feed",
           "url": "https://haskellweekly.news/issue/555.html"
-        },
-        {
-          "title": "Issue 554",
-          "published": "2026-12-10T12:00:00Z",
-          "summary": "Welcome to another issue of Haskell Weekly! Haskell is a safe, purely functional programming language with a fast, concurrent runtime. This is a weekly summary of what’s going on in its community. Featured A visual step-through of the N-queens backtracking algorithm by Michael Chavinda In this notebook we’ll explore backtracking: a simple algorithm that can be used to solve a number of games like Sudoku or (in our ca…",
-          "author": "Haskell Weeklyinfo@haskellweekly.news",
-          "origin": "Cached feed",
-          "url": "https://haskellweekly.news/issue/554.html"
         }
       ]
     },
@@ -639,7 +639,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-31T09:32:04.281837+00:00",
+      "cached_at": "2026-12-31T10:39:06.930048+00:00",
       "url": "https://luma.com/london-haskell",
       "error": "",
       "previews": [],
@@ -657,7 +657,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:07.731844+00:00",
+      "cached_at": "2026-12-31T10:39:10.750056+00:00",
       "url": "https://sovidence.tistory.com/rss",
       "error": "",
       "previews": [
@@ -699,7 +699,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:08.721846+00:00",
+      "cached_at": "2026-12-31T10:39:11.730058+00:00",
       "url": "https://ciechanow.ski/atom.xml",
       "error": "",
       "previews": [
@@ -733,7 +733,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:09.021846+00:00",
+      "cached_at": "2026-12-31T10:39:11.970058+00:00",
       "url": "https://blog.ploeh.dk/rss.xml",
       "error": "",
       "previews": [
@@ -775,7 +775,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:09.611847+00:00",
+      "cached_at": "2026-12-31T10:39:12.540060+00:00",
       "url": "https://www.stephendiehl.com/feed.xml",
       "error": "",
       "previews": [
@@ -817,7 +817,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:18.131864+00:00",
+      "cached_at": "2026-12-31T10:39:20.680077+00:00",
       "url": "https://registerspill.thorstenball.com/feed",
       "error": "",
       "previews": [
@@ -859,7 +859,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:18.911866+00:00",
+      "cached_at": "2026-12-31T10:39:21.480078+00:00",
       "url": "https://meetingcpp.com/feed.xml",
       "error": "",
       "previews": [
@@ -901,7 +901,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:22.351873+00:00",
+      "cached_at": "2026-12-31T10:39:24.980086+00:00",
       "url": "https://rss.blog.naver.com/xqon1.xml",
       "error": "",
       "previews": [
@@ -943,7 +943,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:25.701879+00:00",
+      "cached_at": "2026-12-31T10:39:28.210092+00:00",
       "url": "https://rss.blog.naver.com/pamina7776.xml",
       "error": "",
       "previews": [
@@ -985,7 +985,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:28.931886+00:00",
+      "cached_at": "2026-12-31T10:39:31.450099+00:00",
       "url": "https://rss.blog.naver.com/indizio.xml",
       "error": "",
       "previews": [
@@ -1069,7 +1069,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:32.051892+00:00",
+      "cached_at": "2026-12-31T10:39:34.200105+00:00",
       "url": "https://www.bbc.co.uk/news/topics/cpml2v678pxt",
       "error": "",
       "previews": [
@@ -1111,7 +1111,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:32.861893+00:00",
+      "cached_at": "2026-12-31T10:39:34.990106+00:00",
       "url": "https://slownews.kr/feed",
       "error": "",
       "previews": [
@@ -1153,7 +1153,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:34.071896+00:00",
+      "cached_at": "2026-12-31T10:39:36.190109+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
@@ -1193,7 +1193,7 @@
       "delivery": "Individual articles",
       "monitoring": "Each maintenance pass, nominally every 15 minutes with up to 10 minutes of delay.",
       "tags": [],
-      "cached_at": "2026-12-31T09:32:34.491897+00:00",
+      "cached_at": "2026-12-31T10:39:36.590110+00:00",
       "url": "https://www.ianvisits.co.uk/articles/feed/",
       "error": "",
       "previews": [
@@ -1235,7 +1235,7 @@
       "tags": [
         "🌱"
       ],
-      "cached_at": "2026-12-31T09:32:34.901897+00:00",
+      "cached_at": "2026-12-31T10:39:37.030111+00:00",
       "url": "https://eieio.games/blog/",
       "error": "",
       "previews": [
