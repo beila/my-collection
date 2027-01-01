@@ -515,7 +515,8 @@ if (["http:", "https:"].includes(location.protocol)) {
     try {
       if (!navigationOnly && !(await reportChanged())) return;
       rememberView();
-      location.reload();
+      // Firefox must fetch the preview when two versions have the same modification time.
+      location.reload(navigationOnly);
     } catch {
       // Retry after a connection failure.
     } finally {
