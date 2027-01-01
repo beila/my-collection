@@ -1,11 +1,20 @@
 import contextlib
 import io
 import re
+import signal
+import socket
+import ssl
+import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
+from email.message import Message
+from email.utils import format_datetime
+from http import HTTPStatus
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote
 
 import generate as feeds
@@ -35,6 +44,175 @@ def events_by_uid(data):
             if key in ("UID", "DTSTART;VALUE=DATE", "DTEND;VALUE=DATE", "SUMMARY", "DESCRIPTION", "SEQUENCE", "DTSTAMP"):
                 event[key] = value
     return result
+
+
+class FetchTest(unittest.TestCase):
+    def setUp(self):
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        self.build = stack.enter_context(patch.object(feeds, "build_opener"))
+        self.open = self.build.return_value.open
+        self.log = stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+        self.elapsed = 0
+        self.clock = stack.enter_context(patch.object(feeds, "time"))
+        self.clock.monotonic.side_effect = lambda: self.elapsed
+        self.clock.time.side_effect = lambda: OBSERVED.timestamp() + self.elapsed
+        self.clock.sleep.side_effect = self.advance
+
+    def advance(self, seconds):
+        self.elapsed += seconds
+
+    @staticmethod
+    def http_error(code, retry_after=None):
+        headers = Message()
+        if retry_after is not None:
+            headers["Retry-After"] = retry_after
+        return HTTPError("https://example.invalid/", code, HTTPStatus(code).phrase, headers, io.BytesIO(b"body"))
+
+    @staticmethod
+    def page(data=b"<main></main>", content_type="text/html"):
+        response = io.BytesIO(data)
+        response.status = 200
+        response.headers = Message()
+        response.headers["Content-Type"] = content_type
+        response.length = len(data)
+        return response
+
+    def test_lsa_repeats_same_request_after_http_connection_and_read_failures(self):
+        forbidden = self.http_error(403)
+        truncated = self.page()
+        truncated.length += 1
+        self.open.side_effect = [forbidden, URLError(ConnectionResetError("example detail")),
+                                 truncated, self.page()]
+        self.assertEqual("<main></main>", feeds.fetch("lsa"))
+        self.build.assert_called_once_with(feeds.NoRedirects)
+        request = self.open.call_args.args[0]
+        self.assertEqual([call(request, timeout=25)] * 4, self.open.call_args_list)
+        self.assertEqual(feeds.SOURCES["lsa"], request.full_url)
+        self.assertEqual("GET", request.get_method())
+        self.assertEqual([("User-agent", "my-collection-school-term-dates/1.0")], request.header_items())
+        self.assertIsNone(feeds.NoRedirects().redirect_request(request, None, 302, "", {}, "/other"))
+        self.assertEqual([call(20), call(60), call(120)], self.clock.sleep.call_args_list)
+        self.assertEqual(["LSA HTTP 403, retrying in 20s", "LSA ConnectionResetError, retrying in 60s",
+                          "LSA IncompleteRead, retrying in 120s"], self.log.getvalue().splitlines())
+        self.assertTrue(forbidden.closed and truncated.closed)
+
+    def test_bgs_retries_transient_errors(self):
+        failures = [self.http_error(code) for code in (408, 429, 500, 502, 503, 504)]
+        failures.extend([TimeoutError(), URLError(socket.gaierror(socket.EAI_AGAIN, "temporary"))])
+        for failure in failures:
+            with self.subTest(failure=failure):
+                self.open.side_effect = [failure, self.page()]
+                self.assertEqual("<main></main>", feeds.fetch("bgs"))
+                self.assertEqual(feeds.SOURCES["bgs"], self.open.call_args.args[0].full_url)
+                self.clock.sleep.assert_called_once_with(20)
+                self.clock.sleep.reset_mock()
+
+    def test_permanent_errors_fail_on_first_attempt(self):
+        failures = [("bgs", self.http_error(403)), ("lsa", self.http_error(401)),
+                    ("lsa", self.http_error(302)), ("bgs", self.http_error(404)),
+                    ("lsa", self.http_error(501)), ("bgs", URLError(ssl.SSLCertVerificationError())),
+                    ("lsa", URLError(socket.gaierror(socket.EAI_NONAME, "not found")))]
+        for school, failure in failures:
+            with self.subTest(school=school, failure=failure):
+                self.open.side_effect = [failure]
+                with self.assertRaises(OSError) as result:
+                    feeds.fetch(school)
+                self.assertIs(failure, result.exception)
+        self.clock.sleep.assert_not_called()
+        self.assertEqual("", self.log.getvalue())
+
+    def test_retry_after_extends_but_never_shortens_normal_delay(self):
+        later = format_datetime(OBSERVED + timedelta(seconds=91), usegmt=True)
+        past = format_datetime(OBSERVED - timedelta(seconds=60), usegmt=True)
+        for value, expected in [("075", 75), (later, 91), ("3", 20), (past, 20), ("invalid", 20), ("-1", 20)]:
+            with self.subTest(value=value):
+                self.elapsed = 0
+                self.open.side_effect = [self.http_error(429, value), self.page()]
+                feeds.fetch("bgs")
+                self.clock.sleep.assert_called_once_with(expected)
+                self.clock.sleep.reset_mock()
+
+    def test_retry_after_that_leaves_no_time_preserves_original_error(self):
+        for header in ("310", format_datetime(OBSERVED + timedelta(seconds=400), usegmt=True), "9" * 5000):
+            with self.subTest(header=header[:30]):
+                self.elapsed = 0
+                failure = self.http_error(503, header)
+
+                def fail(request, timeout):
+                    self.advance(20)
+                    raise failure
+
+                self.open.side_effect = fail
+                with self.assertRaises(HTTPError) as result:
+                    feeds.fetch("lsa")
+                self.assertIs(failure, result.exception)
+        self.clock.sleep.assert_not_called()
+
+    def test_request_timeout_is_limited_by_remaining_budget(self):
+        self.open.side_effect = [self.http_error(503, "325"), self.page()]
+        feeds.fetch("bgs")
+        self.assertEqual([25, 5], [c.kwargs["timeout"] for c in self.open.call_args_list])
+        self.clock.sleep.assert_called_once_with(325)
+
+    def test_budget_expiring_during_sleep_preserves_original_error(self):
+        self.clock.sleep.side_effect = lambda seconds: self.advance(seconds + 310)
+        failure = self.http_error(503)
+        self.open.side_effect = [failure]
+        with self.assertRaises(HTTPError) as result:
+            feeds.fetch("lsa")
+        self.assertIs(failure, result.exception)
+        self.assertEqual(1, self.open.call_count)
+
+    @unittest.skipUnless(hasattr(signal, "setitimer"), "workflow request timer requires POSIX")
+    def test_request_timer_interrupts_a_stalled_read(self):
+        page = self.page()
+
+        def stall(size):
+            remaining, _ = signal.getitimer(signal.ITIMER_REAL)
+            self.assertGreater(remaining, 0)
+            self.assertLessEqual(remaining, 25)
+            signal.raise_signal(signal.SIGALRM)
+
+        with patch.object(page, "read", side_effect=stall):
+            self.open.side_effect = [page, self.page()]
+            self.assertEqual("<main></main>", feeds.fetch("lsa"))
+        self.assertTrue(page.closed)
+        self.clock.sleep.assert_called_once_with(20)
+        self.assertEqual(0, signal.getitimer(signal.ITIMER_REAL)[0])
+
+    def test_invalid_responses_fail_without_retry(self):
+        wrong_status = self.page()
+        wrong_status.status = 206
+        oversized = self.page(b"a" * (2 * 1024 * 1024 + 1))
+        oversized.length = None
+        for page in (wrong_status, self.page(content_type="text/plain"), oversized, self.page(b"\xff")):
+            with self.subTest(page=page):
+                self.open.side_effect = [page]
+                with self.assertRaises(ValueError):
+                    feeds.fetch("lsa")
+                self.assertTrue(page.closed)
+        self.clock.sleep.assert_not_called()
+
+    def test_cli_preserves_both_files_and_final_failure_message(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+                sys, "argv", ["generate.py", "lsa", "--output-dir", directory]):
+            out = Path(directory)
+            with contextlib.redirect_stdout(io.StringIO()):
+                feeds.update("lsa", read_capture("lsa"), out, OBSERVED)
+            before = {p.name: p.read_bytes() for p in out.iterdir()}
+            self.assertEqual({"lsa.ics", "lsa-no-school.ics"}, set(before))
+            cases = [([self.http_error(403) for _ in range(4)], "HTTP Error 403: Forbidden", 4),
+                     ([self.http_error(503), self.page(b"<main>")], "missing or incomplete main element", 2)]
+            for responses, final, attempts in cases:
+                self.open.reset_mock()
+                self.open.side_effect = responses
+                with self.assertRaises(SystemExit) as result:
+                    feeds.main()
+                self.assertEqual(1, result.exception.code)
+                self.assertEqual(attempts, self.open.call_count)
+                self.assertEqual("LSA refresh failed: " + final, self.log.getvalue().splitlines()[-1])
+                self.assertEqual(before, {p.name: p.read_bytes() for p in out.iterdir()})
 
 
 class CalendarTest(unittest.TestCase):
@@ -119,6 +297,7 @@ class CalendarTest(unittest.TestCase):
             ("lsa", "Return for all year groups", "Return date TBC"),
             ("lsa", "Winter Break", "Updated dates"), ("lsa", "</main>", ""),
             ("bgs", missing_bank, ""),
+            ("bgs", "Wednesday 2nd September - Years", "Thursday 2nd September - Years"),
             ("bgs", "Friday 1st January 2027 inclusive", "Friday 1st January 2026 inclusive"),
             ("bgs", "Monday 7th June - Thursday 22nd July", "Monday 7th June - TBC"),
             ("bgs", "</h2>", "</h2><p>Friday 8th January - extra closure</p>"),
@@ -192,15 +371,45 @@ class CalendarTest(unittest.TestCase):
             self.assertEqual(date(2028, 8, 31), periods[-1].last)
             self.assertTrue(all(a.last + feeds.DAY < b.start for a, b in zip(periods, periods[1:])))
         self.assertFalse(is_off("2026-09-01", lsa))
-        self.assertFalse(is_off("2026-09-02", bgs))
+        self.assertTrue(is_off("2026-09-02", bgs))
+        self.assertFalse(is_off("2026-09-03", bgs))
         self.assertTrue(is_off("2026-09-08", bgs))
         self.assertTrue(is_off("2026-11-02", bgs))
         html = read_capture("bgs").replace("<td>Monday 2nd November 2026</td>", "<td></td>")
         without_inset = feeds.no_school_periods(feeds.parse("bgs", html))
         self.assertFalse(is_off("2026-11-02", without_inset))
 
+    def test_only_the_published_bgs_years_7_and_12_restriction_counts(self):
+        html = read_capture("bgs")
+        day = date(2026, 9, 2)
+        for note, expected in (("Year 12 and Year 7 only in school", True),
+                               ("Year 7 only in school", False),
+                               ("Years 7 and 11 only in school", False),
+                               ("Years 7, 11 and 12 only in school", False),
+                               ("Years 7 and 12 in school", False)):
+            with self.subTest(note=note):
+                years = feeds.parse("bgs", html.replace("Years 7 and 12 only in school", note))
+                periods, _ = feeds.no_school_events(years)
+                blocks = [e for e in periods if e.start <= day <= e.last]
+                self.assertEqual(expected, bool(blocks))
+                if expected:
+                    self.assertIn(note, blocks[0].title)
+
+    def test_bgs_cohort_reasons_link_to_the_published_attendance_rows(self):
+        periods, markers = feeds.no_school_events(feeds.parse("bgs", read_capture("bgs")))
+        end = next(e for year, e in markers if year == 2027 and e.slot == "summer-end")
+        reason = "Years 7 and 12 only in school"
+        self.assertEqual("No school · INSET day + " + reason, periods[0].title)
+        self.assertEqual((date(2026, 9, 1), date(2026, 9, 2)), (periods[0].start, periods[0].last))
+        self.assertEqual("Summer holiday ends · " + reason, end.title)
+        for event, year, weekday in ((periods[0], 2026, "Wednesday"), (end, 2027, "Thursday")):
+            label, url = event.description.splitlines()[-2:]
+            self.assertEqual(f"{reason} — {year}-09-02", label)
+            self.assertEqual(feeds.SOURCES["bgs"] + f"#:~:text={weekday}%202nd%20September%20%2D%20"
+                             f"Years%207%20and%2012%20only%20in%20school&text={year}%2D{year + 1}", url)
+
     def test_summer_markers_and_separate_ordinary_closures(self):
-        for school, first, last, final_start in (("lsa", 22, 2, 22), ("bgs", 21, 1, 24)):
+        for school, first, last, final_start in (("lsa", 22, 2, 22), ("bgs", 21, 2, 24)):
             with self.subTest(school=school):
                 years = feeds.parse(school, read_capture(school))
                 ordinary, markers = feeds.no_school_events(years)
@@ -216,6 +425,8 @@ class CalendarTest(unittest.TestCase):
                 for (year, edge), when in expected.items():
                     event = wire[f"{school}-{year}-summer-{edge}.1@beila.github.io"]
                     suffix = " · INSET day" if school == "bgs" or edge == "end" else ""
+                    if school == "bgs" and edge == "end":
+                        suffix = " · Years 7 and 12 only in school"
                     self.assertEqual(f"{school.upper()} Summer holiday {edge}s{suffix}", event["SUMMARY"])
                     self.assertEqual(when.strftime("%Y%m%d"), event["DTSTART;VALUE=DATE"])
                     self.assertEqual((when + feeds.DAY).strftime("%Y%m%d"), event["DTEND;VALUE=DATE"])
@@ -229,20 +440,23 @@ class CalendarTest(unittest.TestCase):
         years = feeds.parse("bgs", read_capture("bgs"))
         periods, markers = feeds.no_school_events(years)
         old = feeds.render_no_school("bgs", (periods, markers), {}, OBSERVED)
-        # The next bank holidays extend the existing INSET closures inside the two terms.
-        for year, when in ((2026, date(2027, 7, 20)), (2027, date(2027, 9, 2))):
+        # These bank holidays extend both ends of the summer break.
+        for year, when in ((2026, date(2027, 7, 20)), (2027, date(2027, 9, 3))):
             years[year].append(feeds.day_event("bank-extra", "Bank holiday", when))
         # A separate INSET day in the final term remains an ordinary closure.
         years[2026].append(feeds.day_event("inset", "INSET day", date(2027, 7, 16)))
         current = feeds.render_no_school("bgs", feeds.no_school_events(years),
                                          feeds.previous_revisions("bgs", old), OBSERVED + feeds.DAY)
         before, after = events_by_uid(old), events_by_uid(current)
-        for edge, expected in (("start", "20270720"), ("end", "20270902")):
+        for edge, expected in (("start", "20270720"), ("end", "20270903")):
             uid = f"bgs-2027-summer-{edge}.1@beila.github.io"
             self.assertEqual("0", before[uid]["SEQUENCE"])
             self.assertEqual(("1", expected, "20270101T150737Z"),
                              (after[uid]["SEQUENCE"], after[uid]["DTSTART;VALUE=DATE"], after[uid]["DTSTAMP"]))
-            self.assertEqual(f"BGS Summer holiday {edge}s · Bank holiday", after[uid]["SUMMARY"])
+            reason = "Bank holiday" if edge == "start" else "Bank holiday + Years 7 and 12 only in school"
+            self.assertEqual(f"BGS Summer holiday {edge}s · {reason}", after[uid]["SUMMARY"])
+        self.assertIn(r"Years 7 and 12 only in school — 2027-09-02\nhttps://www.bexleygs.co.uk/",
+                      after["bgs-2027-summer-end.1@beila.github.io"]["DESCRIPTION"])
         self.assertTrue(any(v["DTSTART;VALUE=DATE"] == "20270716" and v["SUMMARY"] == "BGS No school · INSET day"
                             for v in after.values()))
         self.assertEqual(current, feeds.render_no_school("bgs", feeds.no_school_events(years),
@@ -415,11 +629,13 @@ class CalendarTest(unittest.TestCase):
         html = read_capture("bgs")
         parsed = feeds.parse("bgs", html)
         # Shift the fixture dates to exercise the cutoff before the school publishes these years.
-        years = {year + 3: [feeds.Event(e.slot, e.title, e.start.replace(year=e.start.year + 3),
-                                        e.last.replace(year=e.last.year + 3)) for e in events]
+        years = {year + 3: [replace(e, start=e.start.replace(year=e.start.year + 3),
+                                    last=e.last.replace(year=e.last.year + 3), refs=()) for e in events]
                  for year, events in parsed.items()}
-        for year, day in [(2029, date(2030, 7, 20)), (2030, date(2030, 9, 2))]:
-            years[year].append(feeds.day_event("bank-extra", "Bank holiday", day))
+        years[2029].append(feeds.day_event("bank-extra", "Bank holiday", date(2030, 7, 20)))
+        restricted = next(e for e in years[2030] if e.cohort_day_off)
+        later = date(2030, 9, 6)
+        years[2030].append(replace(restricted, start=later, last=later))
         start = "bgs-2030-summer-start.1@beila.github.io"
         end = "bgs-2030-summer-end.1@beila.github.io"
         observed = datetime(2030, 1, 10, tzinfo=timezone.utc)
@@ -440,7 +656,9 @@ class CalendarTest(unittest.TestCase):
             self.assertEqual(partial, {uid: event for uid, event in complete.items() if uid != end})
             self.assertEqual(("20300902", "20300903"), (complete[end]["DTSTART;VALUE=DATE"],
                                                        complete[end]["DTEND;VALUE=DATE"]))
-            self.assertTrue(any(e["DTSTART;VALUE=DATE"] > "20300902" for e in events_by_uid(raw.read_bytes()).values()))
+            self.assertEqual("BGS Summer holiday ends · Years 7 and 12 only in school", complete[end]["SUMMARY"])
+            self.assertTrue(any(e["DTSTART;VALUE=DATE"] == "20300906" and e["SUMMARY"] == "BGS " + restricted.title
+                                for e in events_by_uid(raw.read_bytes()).values()))
 
             feeds.update("bgs", html, out, datetime(2030, 9, 3, tzinfo=timezone.utc))
             self.assertEqual(final, derived.read_bytes())

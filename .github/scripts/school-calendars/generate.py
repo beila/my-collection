@@ -2,16 +2,27 @@
 
 import argparse
 import calendar
+import errno
 import os
 import re
+import signal
+import socket
+import ssl
+import sys
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
+from http.client import HTTPException, IncompleteRead
 from itertools import chain, count
 from pathlib import Path
+from threading import current_thread, main_thread
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -20,6 +31,9 @@ SOURCES = {
     "bgs": "https://www.bexleygs.co.uk/page/?title=Term+Dates&pid=329",
 }
 NAMES = {"lsa": "Leigh Stationers' Academy", "bgs": "Bexley Grammar School"}
+RETRY_DELAYS = (20, 60, 120)
+FETCH_BUDGET = 330
+REQUEST_TIMEOUT = 25
 LSA_LAST_SUMMER = 2027
 BGS_LAST_SUMMER = 2030
 DAY = timedelta(days=1)
@@ -176,6 +190,7 @@ class Event:
     last: date
     description: str = ""
     refs: tuple[SourceText, ...] = ()
+    cohort_day_off: bool = False
 
 
 def day_event(slot, title, start, refs=()):
@@ -318,7 +333,10 @@ def bgs_table(table, year, refs, year_label):
             n = TERMS.index(section) + 1
             note = re.fullmatch(r"(.+?)\s*[-–—]\s*(" + COHORT + r" (?:only )?in school)", value, re.I)
             if note:
-                events.append(attendance(note[1], note[2], year, f"t{n}"))
+                event = attendance(note[1], note[2], year, f"t{n}")
+                cohort_day_off = (event.title.casefold().endswith(" only in school")
+                                  and set(re.findall(r"\d+", event.title)) == {"7", "12"})
+                events.append(replace(event, refs=(ref,), cohort_day_off=cohort_day_off))
             else:
                 holiday = re.fullmatch(r"(Half Term|Christmas Holiday|Easter Holiday) (.+) inclusive", value)
                 require(holiday and n <= 5 and holiday[1] == BGS_BREAKS[n - 1], f"unknown {section} row {value!r}")
@@ -376,7 +394,7 @@ def no_school_periods(years):
         for e in events:
             if e.slot.endswith("-term"):
                 in_term.update(days_inclusive(e.start, e.last))
-            elif {"inset", "bank"}.intersection(e.slot.split("-")):
+            elif e.cohort_day_off or {"inset", "bank"}.intersection(e.slot.split("-")):
                 closures.update(days_inclusive(e.start, e.last))
 
     # Combine advertised years before subtraction. Two years can cover the same dates in August.
@@ -393,11 +411,12 @@ def no_school_periods(years):
     return periods
 
 
-def with_closure_reasons(closure, source_events):
+def with_closure_reasons(closure, source_events, *, cohort_range=None):
     ordinary = closure.slot == "no-school"
     reasons = []
     for event in source_events:
-        if event.last < closure.start or event.start > closure.last:
+        first, last = cohort_range if event.cohort_day_off and cohort_range else (closure.start, closure.last)
+        if event.last < first or event.start > last:
             continue
         if ordinary and event.slot.endswith("-break"):
             order, name = 0, event.title
@@ -406,11 +425,13 @@ def with_closure_reasons(closure, source_events):
         elif "bank" in event.slot.split("-"):
             name = event.title.removeprefix("Bank holiday – ").replace(" (substitute day)", " (substitute)")
             order, name = 2, "Bank holiday" if name.casefold() == "bank holiday" else name
+        elif event.cohort_day_off:
+            order, name = 3, event.title
         else:
             continue
-        reasons.append((order, event.start, name, event.last, event.refs))
+        reasons.append((order, max(first, event.start), name, min(last, event.last), event.refs))
 
-    occurrences = [(name, max(first, closure.start), min(last, closure.last), refs)
+    occurrences = [(name, first, last, refs)
                    for _, first, name, last, refs in sorted(reasons)]
     if ordinary and not occurrences:
         weekend = all(day.weekday() >= 5 for day in days_inclusive(closure.start, closure.last))
@@ -449,6 +470,7 @@ def no_school_events(years, through_summer_start=None, *, through_summer_end=Non
             last_marker = (through_summer_end, "summer-end")
         years = eligible
     periods = no_school_periods(years)
+    source_events = list(chain.from_iterable(years.values()))
     summers, markers = set(), []
     for year, events in sorted(years.items()):
         final = one([e for e in events if e.slot in ("m6-term", "t6-term")], "final term")
@@ -464,18 +486,20 @@ def no_school_events(years, through_summer_start=None, *, through_summer_end=Non
         block = next((p for p in periods if p.start <= final.last + DAY and p.last >= through), None)
         if block is not None:
             summers.add(block)
-            markers.append((summer_year, day_event("summer-start", "Summer holiday starts", block.start, final.refs[-1:])))
+            start = day_event("summer-start", "Summer holiday starts", block.start, final.refs[-1:])
+            start = with_closure_reasons(start, source_events, cohort_range=(block.start, final.last))
+            markers.append((summer_year, start))
             if summer_year in years:
-                markers.append((summer_year, day_event("summer-end", "Summer holiday ends", block.last, opening.refs[:1])))
+                end = day_event("summer-end", "Summer holiday ends", block.last, opening.refs[:1])
+                end = with_closure_reasons(end, source_events, cohort_range=(opening.start, block.last))
+                markers.append((summer_year, end))
     periods = [period for period in periods if period not in summers]
     if last_marker is not None:
         last = one([marker.start for year, marker in markers if (year, marker.slot) == last_marker],
                    f"{last_marker[0]} {last_marker[1]} marker")
         periods = [period for period in periods if period.last <= last]
         markers = [(year, marker) for year, marker in markers if marker.start <= last]
-    source_events = list(chain.from_iterable(years.values()))
-    return ([with_closure_reasons(period, source_events) for period in periods],
-            [(year, with_closure_reasons(marker, source_events)) for year, marker in markers])
+    return [with_closure_reasons(period, source_events) for period in periods], markers
 
 
 def ical_text(text):
@@ -624,15 +648,99 @@ class NoRedirects(HTTPRedirectHandler):
         return None
 
 
-def fetch(school):
-    request = Request(SOURCES[school], headers={"User-Agent": "my-collection-school-term-dates/1.0"})
+class RequestDeadlineExpired(Exception):
+    pass
+
+
+@contextmanager
+def request_deadline(seconds):
+    # The socket timeout applies to each operation. Limit the entire request on the workflow runner.
+    if (not hasattr(signal, "setitimer") or current_thread() is not main_thread()
+            or signal.getitimer(signal.ITIMER_REAL)[0]):
+        yield
+        return
+
+    def expire(signum, frame):
+        raise RequestDeadlineExpired
+
+    previous = signal.signal(signal.SIGALRM, expire)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, seconds)
+        yield
+    except RequestDeadlineExpired:
+        raise TimeoutError("timed out") from None
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def read_page(school, response):
+    require(response.status == 200 and response.headers.get_content_type() == "text/html",
+            f"unexpected HTTP response for {school}")
     limit = 2 * 1024 * 1024
-    with build_opener(NoRedirects).open(request, timeout=25) as response:
-        require(response.status == 200 and response.headers.get_content_type() == "text/html",
-                f"unexpected HTTP response for {school}")
-        data = response.read(limit + 1)
-        require(len(data) <= limit, "unexpectedly large school page")
-        return data.decode(response.headers.get_content_charset() or "utf-8")
+    length = response.length
+    require(length is None or length <= limit, "unexpectedly large school page")
+    data = response.read(limit + 1)
+    require(len(data) <= limit, "unexpectedly large school page")
+    if length is not None and len(data) < length:
+        raise IncompleteRead(data, length - len(data))
+    return data.decode(response.headers.get_content_charset() or "utf-8")
+
+
+def retry_reason(school, exc):
+    if isinstance(exc, HTTPError):
+        if exc.code in (408, 429, 500, 502, 503, 504) or (school == "lsa" and exc.code == 403):
+            return f"HTTP {exc.code}"
+        return None
+    reason = exc.reason if isinstance(exc, URLError) else exc
+    if isinstance(reason, (TimeoutError, ConnectionError, IncompleteRead, ssl.SSLEOFError)):
+        return type(reason).__name__
+    if isinstance(reason, socket.gaierror):
+        return "gaierror" if reason.errno == socket.EAI_AGAIN else None
+    if isinstance(reason, OSError) and reason.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN):
+        return "OSError"
+    return None
+
+
+def retry_after(value):
+    value = value.strip()
+    if not value:
+        return 0
+    if re.fullmatch(r"[0-9]+", value):
+        return float(value)
+    try:
+        when = parsedate_to_datetime(value)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        return when.timestamp() - time.time()
+    except (TypeError, ValueError, OverflowError, OSError):
+        return 0
+
+
+def fetch(school):
+    deadline = time.monotonic() + FETCH_BUDGET
+    request = Request(SOURCES[school], headers={"User-Agent": "my-collection-school-term-dates/1.0"})
+    opener = build_opener(NoRedirects)
+    timeout = REQUEST_TIMEOUT
+    for delay in (*RETRY_DELAYS, None):
+        try:
+            with request_deadline(timeout), opener.open(request, timeout=timeout) as response:
+                return read_page(school, response)
+        except (OSError, IncompleteRead) as exc:
+            if isinstance(exc, HTTPError):
+                exc.close()
+            reason = retry_reason(school, exc)
+            if reason is None or delay is None:
+                raise
+            if isinstance(exc, HTTPError) and exc.headers:
+                delay = max(delay, retry_after(exc.headers.get("Retry-After", "")))
+            if delay >= deadline - time.monotonic():
+                raise
+            print(f"{school.upper()} {reason}, retrying in {delay:g}s", file=sys.stderr)
+            time.sleep(delay)
+            timeout = min(REQUEST_TIMEOUT, deadline - time.monotonic())
+            if timeout <= 0:
+                raise
 
 
 def replace_calendars(output_dir, changes):
@@ -707,7 +815,7 @@ def main():
         epoch = os.environ.get("SOURCE_DATE_EPOCH")
         now = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
         update(args.school, html, args.output_dir, now)
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, LookupError, HTTPException) as exc:
         parser.exit(1, f"{args.school.upper()} refresh failed: {exc}\n")
 
 

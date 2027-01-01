@@ -15,7 +15,7 @@ jobs:
   refresh:
     if: github.repository == 'beila/my-collection' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     permissions:
       contents: write
     steps:
@@ -33,7 +33,7 @@ jobs:
           python3 -B -m unittest discover -s "$scripts"
           failed=0
           for school in lsa bgs; do
-            if timeout --kill-after=5s 60s python3 -B "$scripts/generate.py" "$school"; then
+            if timeout --kill-after=5s 6m python3 -B "$scripts/generate.py" "$school"; then
               git add -- "school-term-dates/$school.ics" "school-term-dates/$school-no-school.ics"
             else
               failed=1

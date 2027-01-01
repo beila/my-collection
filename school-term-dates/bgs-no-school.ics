@@ -5,14 +5,16 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Bexley Grammar School no school
 BEGIN:VEVENT
 UID:bgs-2026-no-school.20260901@beila.github.io
-DTSTAMP:20261231T165324Z
-SEQUENCE:2
+DTSTAMP:20270101T114914Z
+SEQUENCE:3
 DTSTART;VALUE=DATE:20260901
-DTEND;VALUE=DATE:20260902
-SUMMARY:BGS No school · INSET day
+DTEND;VALUE=DATE:20260903
+SUMMARY:BGS No school · INSET day + Years 7 and 12 only in school
 DESCRIPTION:INSET day — 2026-09-01\nhttps://www.bexleygs.co.uk/page/?titl
  e=Term+Dates&pid=329#:~:text=Tuesday%201st%20September%202026&text=2026%2D
- 2027
+ 2027\nYears 7 and 12 only in school — 2026-09-02\nhttps://www.bexleygs.c
+ o.uk/page/?title=Term+Dates&pid=329#:~:text=Wednesday%202nd%20September%20
+ %2D%20Years%207%20and%2012%20only%20in%20school&text=2026%2D2027
 TRANSP:TRANSPARENT
 URL:https://www.bexleygs.co.uk/page/?title=Term+Dates&pid=329
 END:VEVENT
@@ -170,16 +172,17 @@ URL:https://www.bexleygs.co.uk/page/?title=Term+Dates&pid=329
 END:VEVENT
 BEGIN:VEVENT
 UID:bgs-2027-summer-end.1@beila.github.io
-DTSTAMP:20261231T165324Z
-SEQUENCE:2
-DTSTART;VALUE=DATE:20270901
-DTEND;VALUE=DATE:20270902
-SUMMARY:BGS Summer holiday ends · INSET day
-DESCRIPTION:Summer holiday ends — 2027-09-01\nhttps://www.bexleygs.co.uk/
+DTSTAMP:20270101T114914Z
+SEQUENCE:3
+DTSTART;VALUE=DATE:20270902
+DTEND;VALUE=DATE:20270903
+SUMMARY:BGS Summer holiday ends · Years 7 and 12 only in school
+DESCRIPTION:Summer holiday ends — 2027-09-02\nhttps://www.bexleygs.co.uk/
  page/?title=Term+Dates&pid=329#:~:text=Autumn%20Term%201%20%28Wednesday%20
  1st%20September%20%2D%20Thursday%2021st%20October%202027%29&text=2027%2D20
- 28\nINSET day — 2027-09-01\nhttps://www.bexleygs.co.uk/page/?title=Term+
- Dates&pid=329#:~:text=Wednesday%201st%20September%202027&text=2027%2D2028
+ 28\nYears 7 and 12 only in school — 2027-09-02\nhttps://www.bexleygs.co.
+ uk/page/?title=Term+Dates&pid=329#:~:text=Thursday%202nd%20September%20%2D
+ %20Years%207%20and%2012%20only%20in%20school&text=2027%2D2028
 TRANSP:TRANSPARENT
 URL:https://www.bexleygs.co.uk/page/?title=Term+Dates&pid=329
 END:VEVENT

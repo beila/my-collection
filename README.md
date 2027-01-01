@@ -31,8 +31,12 @@ The **No school** feeds cover each advertised academic year from 1 September
 through the following 31 August. An earlier August date published for that year
 extends coverage back to that date. Gaps between advertised years stay empty.
 Every date outside the inclusive module or term ranges counts as a day off,
-including weekends. Within a term, only published INSET days and bank holidays
-count. A staggered return still counts as a school day if a year group attends.
+including weekends. Within a term, published INSET days and bank holidays
+count. The BGS feed also counts a published “Years 7 and 12 only in school”
+day as a day off. Other BGS cohort returns and all LSA cohort returns
+follow the usual term dates. For example, the BGS closure on 1–2 September
+2026 combines the INSET day on 1 September with the restricted return on
+2 September. All year groups attend on 3 September.
 Consecutive days off form one event except during the summer holiday.
 Each **No school** title lists the reasons that apply during its date range.
 For example, **BGS No school · Autumn half-term + INSET day** includes the
@@ -43,36 +47,51 @@ falls on a weekend, or **Between terms** otherwise.
 Open an event to see the exact dates for each reason. The description lists
 each occurrence on its own line. For example, BGS lists “Autumn half-term —
 2026-10-23 to 2026-11-02 (inclusive)” and “INSET day — 2026-11-02” for
-the same closure. Each INSET day and bank holiday has its own date, even
-when several share a name. The link below each date points to the school's
-published wording. For a summer marker or an unlabelled gap, it points to
-the term boundary used to calculate the date. The link also targets the
+the same closure. Each INSET day, bank holiday and BGS restricted return
+has its own date, even when several share a name. Each date links to the
+school's published wording. Summer markers and unlabelled gaps link to
+the term boundaries used to calculate their dates. Each link also targets the
 academic year heading. If the date is hidden, select the LSA year tab or
 expand the BGS year accordion. Text highlighting depends on the browser.
 
 Summer has one-day **Summer holiday starts** and **Summer holiday ends**
-markers on the first and last days off. A marker also names any INSET day
-or bank holiday on that exact date. INSET days and bank holidays can
-extend the break into either term. For example, BGS summer 2027 starts on
-21 July and ends on 1 September. The start can appear as soon as the school
-publishes its final term. The end appears once the school publishes the
-following academic year's first term.
+markers on the first and last days off. Adjoining INSET days, bank holidays
+and BGS “Years 7 and 12 only in school” days extend the break. Each marker
+names any INSET day or bank holiday on its date and lists each BGS restricted
+date that extends that end of the break. BGS summer 2027 starts on 21 July
+and ends on 2 September, the restricted return day. All year groups attend on
+3 September. The start can appear as soon as the school publishes its final
+term. The end appears once the school publishes the following academic
+year's first term.
 The LSA no-school feed ends with its 2027 summer start marker.
 It retains the published dates if LSA retires the 2026–27 source year.
 
 The last BGS no-school year is 2029–30. Its summer 2030 start appears
 when BGS publishes the final term. The 2030–31 first term can confirm the
-end marker, including adjoining INSET days and bank holidays. That marker
-closes the feed. Earlier years retire with their source tables. Once BGS
-retires all eligible years, the last published no-school feed stays available.
+end marker, including any adjoining INSET day, bank holiday or day limited
+to Years 7 and 12. That marker closes the feed. Earlier years retire with
+their source tables. Once BGS retires all eligible years, the last published
+no-school feed stays available.
 The BGS term dates subscription continues to cover all advertised years.
 
 **Refresh school term dates** runs daily at 05:17 UTC and supports manual
-dispatch on `main`. Each school refreshes independently. One validated page
-supplies both feeds for that school, and the workflow stages the pair together.
-A malformed page or missing current or future academic year keeps that
-school's last good pair and fails the run. A complete source can remove an
-optional event.
+dispatch on `main`. Each school refreshes independently. The workflow makes
+up to four requests to the same official URL, each with a 25-second limit
+and a 330-second budget for all requests and waits per school. It waits
+20, 60 and 120 seconds after successive transient connection or read
+failures and HTTP 408, 429, 500, 502, 503 or 504 responses. LSA also
+retries HTTP 403 because its official page has recovered on a later
+identical request. A valid `Retry-After` in seconds or as an HTTP date
+can extend the wait. If the wait leaves no time for another request,
+the refresh reports the original failure.
+
+Each request is anonymous and rejects redirects. Both feeds come from
+one HTTP 200 HTML page of at most 2,097,152 bytes. The refresh validates the
+school's page structure, term dates and academic years before staging
+the pair. Other HTTP errors and validation failures end that school's
+refresh immediately. A failed fetch, malformed page or missing current
+or future academic year keeps that school's last verified feeds and
+fails the run. A complete source can remove an optional event.
 A retired year can drop after 31 August if later years are available.
 Corrected term dates keep their UIDs. Each summer marker keeps its UID
 for that school and summer year when its date changes. Other no-school
