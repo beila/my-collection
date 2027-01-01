@@ -490,23 +490,30 @@ restoreView();
 if(translatedDetails){const sections=[...document.querySelectorAll("details")];if(sections.length===translatedDetails.length)sections.forEach((el,i)=>{el.open=translatedDetails[i];});}
 
 if (["http:", "https:"].includes(location.protocol)) {
+  // The sandboxed preview permits navigation but cannot read the authenticated file with fetch.
+  const navigationOnly = window.origin === "null";
+  const interval = navigationOnly ? 30000 : 5000;
+  const firstPreviewReload = Date.now() + interval;
   let checking = false;
   let validator = {};
+  async function reportChanged() {
+    const response = await fetch(location.href, {headers: validator, cache: "reload", signal: AbortSignal.timeout(10000)});
+    if (response.status === 304 || !response.ok) return false;
+    const next = new DOMParser().parseFromString(await response.text(), "text/html");
+    if (!next.getElementById("school-data")) return false;
+    const etag = response.headers.get("etag");
+    const modified = response.headers.get("last-modified");
+    const serverDate = response.headers.get("date");
+    // Wait one second before using a timestamp with one-second resolution.
+    validator = etag ? {"If-None-Match": etag} :
+      Date.parse(serverDate) > Date.parse(modified) ? {"If-Modified-Since": modified} : {};
+    return reportMarkup(next) !== initialMarkup;
+  }
   async function checkForUpdate() {
-    if (checking || document.hidden) return;
+    if (checking || document.hidden || (navigationOnly && Date.now() < firstPreviewReload)) return;
     checking = true;
     try {
-      const response = await fetch(location.href, {headers: validator, cache: "reload", signal: AbortSignal.timeout(10000)});
-      if (response.status === 304 || !response.ok) return;
-      const next = new DOMParser().parseFromString(await response.text(), "text/html");
-      if (!next.getElementById("school-data")) return;
-      const etag = response.headers.get("etag");
-      const modified = response.headers.get("last-modified");
-      const serverDate = response.headers.get("date");
-      // Wait one second before using a timestamp with one-second resolution.
-      validator = etag ? {"If-None-Match": etag} :
-        Date.parse(serverDate) > Date.parse(modified) ? {"If-Modified-Since": modified} : {};
-      if (reportMarkup(next) === initialMarkup) return;
+      if (!navigationOnly && !(await reportChanged())) return;
       rememberView();
       location.reload();
     } catch {
@@ -515,7 +522,7 @@ if (["http:", "https:"].includes(location.protocol)) {
       checking = false;
     }
   }
-  setInterval(checkForUpdate, 5000);
+  setInterval(checkForUpdate, interval);
   document.addEventListener("visibilitychange", checkForUpdate);
   checkForUpdate();
 }
