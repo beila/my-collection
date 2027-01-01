@@ -410,7 +410,8 @@ function updateGradeButtons() {
   const rows = candidates.filter(s => matchesGrade(s, level, subject)
    && (!family || matchingCourses(s, family).some(c => level !== "anyCourse" || c.status === "yes")));
   rowsByLevel.set(level, rows);
-  button.querySelector(".grade-count").textContent = "(" + rows.length + ")";
+  const count = rows.length === 1 ? "1 school" : rows.length + " schools";
+  button.querySelector(".grade-count").textContent = "· " + count;
   button.setAttribute("aria-pressed", String(level === selectedLevel));
  }
  return rowsByLevel.get(metric === "results" ? "" : selectedLevel);
